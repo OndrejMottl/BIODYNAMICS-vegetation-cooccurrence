@@ -1,0 +1,107 @@
+---
+format: html
+title: resolve_modern_community_resolution()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>resolve_modern_community_resolution</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Resolve Modern Community Records to a Model Resolution</h2>
+
+<h3>Description</h3>
+
+<p>Routes modern community records to the classifier of one model
+resolution. Taxonomic resolutions (&quot;genus&quot;, &quot;family&quot;) are classified
+from the Plantae records with their original taxon names; the modern
+functional-type resolution (&quot;ft_modern&quot;) is classified from the
+genus-level records.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>resolve_modern_community_resolution(
+  resolution_id,
+  data_community_plantae,
+  data_community_classified,
+  data_combined_classification_table,
+  file_functional_type_classification_modern
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="resolution_id">resolution_id</code></td>
+<td>
+<p>A character string: &quot;ft_modern&quot; or a taxonomic rank accepted by
+'classify_taxonomic_resolution()', typically &quot;genus&quot; or &quot;family&quot;.</p>
+</td></tr>
+<tr><td><code id="data_community_plantae">data_community_plantae</code></td>
+<td>
+<p>A data frame of Plantae community records with their original taxon
+names (target 'data_community_plantae').</p>
+</td></tr>
+<tr><td><code id="data_community_classified">data_community_classified</code></td>
+<td>
+<p>A data frame of community records classified to genus (target
+'data_community_classified'). Used only for &quot;ft_modern&quot;.</p>
+</td></tr>
+<tr><td><code id="data_combined_classification_table">data_combined_classification_table</code></td>
+<td>
+<p>A data frame mapping original taxon names ('sel_name') to ranks.</p>
+</td></tr>
+<tr><td><code id="file_functional_type_classification_modern">file_functional_type_classification_modern</code></td>
+<td>
+<p>Path to the '.qs' file with the modern functional-type
+classification. Read only for &quot;ft_modern&quot;.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The classification table maps original taxon names only. Classifying
+genus-level records a second time would therefore drop every genus
+whose name never occurs as an original name, so taxonomic resolutions
+start from 'data_community_plantae'. At genus resolution the result
+equals 'data_community_classified'.
+</p>
+<p>The body calls only the two classifiers, because
+'is_sjsdm_cv_preparation_mapping_current()' re-evaluates this function
+on cached targets and accepts only those calls.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A data frame of community records at the requested resolution.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[classify_taxonomic_resolution()],
+[classify_to_functional_type()],
+[is_sjsdm_cv_preparation_mapping_current()]
+</p>
+
+</main>
+
+</div>
+</body></html>

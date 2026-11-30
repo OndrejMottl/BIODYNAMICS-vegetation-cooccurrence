@@ -7,7 +7,8 @@
 #' @param read_target_function
 #' Injectable cached target reader.
 #' @param mapping_function
-#' Optional test mapping function. Production loads the tracked inline mapper.
+#' Optional test mapping function. Production loads the tracked mapper from
+#' the source file of `resolve_modern_community_resolution()`.
 #' @return A logical scalar. Unknown commands and reconstruction errors fail.
 #' @examples
 #' \dontrun{
@@ -34,8 +35,9 @@ is_sjsdm_cv_preparation_mapping_current <- function(
           base::is.null(mapping_function)
         ) {
           list_expressions <-
-            base::parse(file = here::here("R/Pipelines/_pipes/",
-              "pipe_segment_community_by_resolution_modern.R"))
+            base::parse(file = here::here(
+              "R/Functions/Data/Community/Classification/Taxonomic_resolution",
+              "resolve_modern_community_resolution.R"))
           expression_definition <-
             purrr::keep(base::as.list(list_expressions), .p = ~
               base::is.call(.x) &&

@@ -11,38 +11,9 @@
 #----------------------------------------------------------#
 # Pipe segment that collapses modern community data to a target
 #   taxonomic or functional-type resolution.
-
-
-#----------------------------------------------------------#
-# 0. Helpers -----
-#----------------------------------------------------------#
-
-resolve_modern_community_resolution <- function(
-  resolution_id,
-  data_community_classified,
-  data_combined_classification_table,
-  file_functional_type_classification_modern) {
-  if (
-    resolution_id == "ft_modern"
-  ) {
-    res <-
-      classify_to_functional_type(
-        data_source = data_community_classified,
-        data_functional_type_classification = qs2::qs_read(
-          file_functional_type_classification_modern
-        )
-      )
-  } else {
-    res <-
-      classify_taxonomic_resolution(
-        data_source = data_community_classified,
-        data_classification_table = data_combined_classification_table,
-        vec_taxonomic_resolution = resolution_id
-      )
-  }
-
-  return(res)
-}
+#
+# Taxonomic resolutions are classified from the Plantae records with
+#   their original names (see resolve_modern_community_resolution()).
 
 
 #----------------------------------------------------------#
@@ -79,10 +50,12 @@ pipe_segment_community_by_resolution_modern <-
       name = "data_community_by_resolution",
       command = resolve_modern_community_resolution(
         resolution_id = resolution_id,
+        data_community_plantae = data_community_plantae,
         data_community_classified = data_community_classified,
         data_combined_classification_table =
           data_combined_classification_table,
-        file_functional_type_classification_modern = file_functional_type_classification_modern
+        file_functional_type_classification_modern =
+          file_functional_type_classification_modern
       )
     ),
     make_community_filter_targets(
