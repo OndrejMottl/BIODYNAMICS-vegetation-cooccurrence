@@ -17,8 +17,13 @@
 # 0. Helpers -----
 #----------------------------------------------------------#
 
+# Taxonomic resolutions are classified from the Plantae records with
+#   their original names. The classification table maps original names
+#   only, so classifying the genus-level records again would drop every
+#   genus whose name was never recorded as such.
 resolve_modern_community_resolution <- function(
   resolution_id,
+  data_community_plantae,
   data_community_classified,
   data_combined_classification_table,
   file_functional_type_classification_modern) {
@@ -35,7 +40,7 @@ resolve_modern_community_resolution <- function(
   } else {
     res <-
       classify_taxonomic_resolution(
-        data_source = data_community_classified,
+        data_source = data_community_plantae,
         data_classification_table = data_combined_classification_table,
         vec_taxonomic_resolution = resolution_id
       )
@@ -79,6 +84,7 @@ pipe_segment_community_by_resolution_modern <-
       name = "data_community_by_resolution",
       command = resolve_modern_community_resolution(
         resolution_id = resolution_id,
+        data_community_plantae = data_community_plantae,
         data_community_classified = data_community_classified,
         data_combined_classification_table =
           data_combined_classification_table,

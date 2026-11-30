@@ -66,11 +66,13 @@ pipe_segment_community_by_resolution_paleo <-
     # ── 1. Resolve community taxa to the target resolution ──
     # Routes between the standard taxonomic classifier and the
     #   FT classifier depending on the `resolution_id` value injected
-    #   by tar_map().  For "genus" this is effectively a no-op
-    #   re-classification (genus -> genus), which is intentional:
-    #   it keeps the genus branch structurally identical to the
-    #   family and FT branches so all targets have consistent
-    #   names after tar_map() suffixing.
+    #   by tar_map(). Taxonomic resolutions are classified from the
+    #   Plantae records with their original names: the classification
+    #   table maps original names only, so classifying the genus-level
+    #   records again would drop every genus whose name was never
+    #   recorded as such. For "genus" the result equals
+    #   data_community_classified; the branch is kept so that all
+    #   resolutions have consistent target names after tar_map().
     targets::tar_target(
       description = stringr::str_c(
         "Resolve community taxa to the target taxonomic ",
@@ -89,7 +91,7 @@ pipe_segment_community_by_resolution_paleo <-
           )
         } else {
           classify_taxonomic_resolution(
-            data_source = data_community_classified,
+            data_source = data_community_plantae,
             data_classification_table = data_combined_classification_table,
             vec_taxonomic_resolution = resolution_id,
             verbose = FALSE
