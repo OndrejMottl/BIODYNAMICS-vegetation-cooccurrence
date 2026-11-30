@@ -280,6 +280,7 @@
       "/Documentation/Website/Documentation/Functions/prepare_matched_paleo_modern_plot_data.html",
       "/Documentation/Website/Documentation/Functions/prepare_model_fold_input.html",
       "/Documentation/Website/Documentation/Functions/prepare_ordered_fold_partition.html",
+      "/Documentation/Website/Documentation/Functions/prepare_plot_relative_abundance.html",
       "/Documentation/Website/Documentation/Functions/prepare_sjsdm_artifact_hash_payload.html",
       "/Documentation/Website/Documentation/Functions/prepare_sjsdm_cross_validation_fold.html",
       "/Documentation/Website/Documentation/Functions/prepare_sjsdm_cv_calibration_hash_folds.html",

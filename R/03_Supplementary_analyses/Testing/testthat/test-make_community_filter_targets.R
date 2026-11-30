@@ -69,3 +69,68 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "make_community_filter_targets() keeps the pollen threshold by default",
+  {
+    list_targets <-
+      make_community_filter_targets(input_name = "data_community_classified")
+
+    target_expected <-
+      targets::tar_target_raw(
+        name = "data_community_rare_filtered",
+        command = quote(
+          filter_community_by_minimum_proportion(
+            data_community = data_community_classified,
+            minimum_proportion = purrr::chuck(
+              config_data_processing,
+              "minimal_proportion_of_pollen"
+            )
+          )
+        )
+      )
+
+    testthat::expect_identical(
+      list_targets[[1L]][["command"]][["hash"]],
+      target_expected[["command"]][["hash"]]
+    )
+  }
+)
+
+testthat::test_that(
+  "make_community_filter_targets() injects a supplied minimum proportion",
+  {
+    list_targets <-
+      make_community_filter_targets(
+        input_name = "data_community_by_resolution",
+        minimum_proportion_expr = quote(
+          config_minimal_relative_abundance_plots
+        )
+      )
+
+    command_string <-
+      list_targets[[1L]][["command"]][["string"]]
+
+    testthat::expect_match(
+      command_string,
+      "minimum_proportion = config_minimal_relative_abundance_plots",
+      fixed = TRUE
+    )
+    testthat::expect_false(
+      stringr::str_detect(command_string, "minimal_proportion_of_pollen")
+    )
+  }
+)
+
+testthat::test_that(
+  "make_community_filter_targets() validates the minimum proportion",
+  {
+    testthat::expect_error(
+      make_community_filter_targets(
+        input_name = "data_community_classified",
+        minimum_proportion_expr = 0.01
+      ),
+      regexp = "unevaluated expression"
+    )
+  }
+)

@@ -86,3 +86,7 @@ Persisted targets, artifact fields, stores, and configuration keys are not local
 ## Baseline interpretation
 
 `r_function_inventory_v1.csv` records current symbols and paths without authorising immediate repository-wide renames. `review_in_owning_issue` means the owning domain must inspect behavior, callers, tests, persisted consequences, and generated documentation before recording an intended replacement.
+
+## New functions in migrated domains
+
+A new function in a migrated domain folder (`R/Functions/Data/Community/`, `R/Functions/Data/Traits/`) is registered at its active path, with its current path equal to its intended path and migration status `migrated`: the function in `r_function_inventory_v1.csv` (owning issue `#153`) and its test in `r_script_path_inventory_v1.csv` (owning issue `#155`). `check_r_architecture.R` accepts such registered files; an unregistered function or test file in these folders remains a blocking finding. The rule for `R/Functions/Data/Community/` was added on 2026-11-27 for `prepare_plot_relative_abundance()`, matching the existing rule for trait functions.
