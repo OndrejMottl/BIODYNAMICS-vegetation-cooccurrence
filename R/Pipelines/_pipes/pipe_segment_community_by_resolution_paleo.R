@@ -15,9 +15,12 @@
 # This segment sits downstream of the community extract, taxonomy
 #   classification, and paleo preprocess segments. It receives:
 #
+#   - data_community_plantae  (Plantae records with their original
+#       taxon names; source of the "genus" and "family" resolutions)
 #   - data_community_classified  (produced by the community
 #       data segment at the config-level resolution, typically
-#       "genus" for project_cz_paleo)
+#       "genus" for project_cz_paleo; source of the
+#       "functional_type" resolution)
 #   - data_combined_classification_table  (shared)
 #   - file_functional_type_classification_paleo  (tar_file target; tracked path to
 #       the best-guess .qs FT classification for this continent)
@@ -32,8 +35,8 @@
 #
 # NOTE: the community extract, taxonomy classification, and paleo
 #   preprocess segments must be sourced BEFORE this segment so that
-#   data_community_classified and data_combined_classification_table
-#   are already declared.
+#   data_community_plantae, data_community_classified and
+#   data_combined_classification_table are already declared.
 
 
 #----------------------------------------------------------#

@@ -1,57 +1,7 @@
 # -- Helpers ---------------------------------------------------------------
 
-# Returns the command of the first target call named `target_name` within
-#   a parsed expression, or NULL
-find_target_command <- function(expression_current, target_name) {
-  if (
-    !base::is.call(expression_current)
-  ) {
-    return(NULL)
-  }
-
-  list_arguments <-
-    base::as.list(expression_current)
-
-  if (
-    base::identical(list_arguments[["name"]], target_name)
-  ) {
-    return(list_arguments[["command"]])
-  }
-
-  res_command <-
-    list_arguments |>
-    purrr::map(
-      .f = ~ find_target_command(
-        expression_current = .x,
-        target_name = target_name
-      )
-    ) |>
-    purrr::compact() |>
-    purrr::pluck(1L)
-
-  return(res_command)
-}
-
-# The command of the data_community_by_resolution target in the fossil
-#   pipe segment, read without sourcing the segment
-select_paleo_resolution_command <- function() {
-  list_expressions <-
-    base::parse(
-      file = here::here(
-        "R/Pipelines/_pipes/pipe_segment_community_by_resolution_paleo.R"
-      )
-    )
-
-  res_command <-
-    find_target_command(
-      expression_current = base::as.call(
-        base::c(base::as.name("{"), base::as.list(list_expressions))
-      ),
-      target_name = "data_community_by_resolution"
-    )
-
-  return(res_command)
-}
+# find_target_command() and select_segment_target_command() are defined in
+#   helper-pipe-segment-commands.R
 
 evaluate_paleo_resolution <- function(resolution_id) {
   data_plantae <-
@@ -100,7 +50,10 @@ evaluate_paleo_resolution <- function(resolution_id) {
     base::list(
       classified = data_classified,
       resolved = base::eval(
-        select_paleo_resolution_command(),
+        select_segment_target_command(
+          segment_file = "pipe_segment_community_by_resolution_paleo.R",
+          target_name = "data_community_by_resolution"
+        ),
         envir = environment_command
       )
     )

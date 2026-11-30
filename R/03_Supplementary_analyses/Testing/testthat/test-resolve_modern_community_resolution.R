@@ -101,6 +101,48 @@ testthat::test_that(
 )
 
 testthat::test_that(
+  "modern target command keeps every genus at genus resolution",
+  {
+    data_plantae <-
+      build_plantae_fixture()
+
+    data_classified <-
+      classify_taxonomic_resolution(
+        data_source = data_plantae,
+        data_classification_table = build_classification_fixture(),
+        vec_taxonomic_resolution = "genus",
+        verbose = FALSE
+      )
+
+    # The command is read from the segment, so the test also covers which
+    #   targets the pipeline passes to the resolver
+    environment_command <-
+      base::list2env(
+        base::list(
+          resolve_modern_community_resolution = load_modern_resolver(),
+          resolution_id = "genus",
+          data_community_plantae = data_plantae,
+          data_community_classified = data_classified,
+          data_combined_classification_table = build_classification_fixture(),
+          file_functional_type_classification_modern = NA_character_
+        ),
+        parent = base::globalenv()
+      )
+
+    res <-
+      base::eval(
+        select_segment_target_command(
+          segment_file = "pipe_segment_community_by_resolution_modern.R",
+          target_name = "data_community_by_resolution"
+        ),
+        envir = environment_command
+      )
+
+    testthat::expect_identical(res, data_classified)
+  }
+)
+
+testthat::test_that(
   "modern resolver keeps genera missing from the table at family level",
   {
     resolve_modern_community_resolution <-
