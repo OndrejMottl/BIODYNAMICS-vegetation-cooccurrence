@@ -22,8 +22,9 @@
 #       "genus" for project_cz_paleo; source of the
 #       "functional_type" resolution)
 #   - data_combined_classification_table  (shared)
-#   - file_functional_type_classification_paleo  (tar_file target; tracked path to
-#       the best-guess .qs FT classification for this continent)
+#   - file_functional_type_classification_paleo  (tar_file target;
+#       tracked path to the best-guess .qs FT classification for this
+#       continent)
 #   - resolution_id  (injected by tarchetypes::tar_map())
 #
 # Routing logic:
@@ -107,7 +108,7 @@ pipe_segment_community_by_resolution_paleo <-
     #   one produced by pipe_segment_community_filter.R.  When used
     #   inside tar_map() it becomes data_community_analysis_subset_genus,
     #   data_community_analysis_subset_family, etc., and the downstream
-    #   segments (alignment -> list_jsdm_variance_partition) reference the correct
-    #   branch-suffixed version automatically.
+    #   segments (alignment -> list_jsdm_variance_partition) reference the
+    #   correct branch-suffixed version automatically.
     make_community_filter_targets("data_community_by_resolution")
   )

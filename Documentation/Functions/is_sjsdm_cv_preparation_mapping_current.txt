@@ -24,7 +24,8 @@ store_path, target_name, command: Existing store, mapping endpoint and
 read_target_function: Injectable cached target reader.
 
 mapping_function: Optional test mapping function. Production loads the
-          tracked inline mapper.
+          tracked mapper from the source file of
+          `resolve_modern_community_resolution()`.
 
 Value:
 
