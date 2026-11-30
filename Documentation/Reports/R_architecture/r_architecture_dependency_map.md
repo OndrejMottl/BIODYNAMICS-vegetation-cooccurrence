@@ -35,14 +35,14 @@ flowchart TD
 | scientific_reference | 2 |
 | sensitivity | 1 |
 | supplementary_or_processing | 54 |
-| test | 494 |
+| test | 498 |
 
 ## Function capabilities
 
 | Capability | Active functions |
 |---|---:|
 | Data/Abiotic | 5 |
-| Data/Community | 41 |
+| Data/Community | 42 |
 | Data/Samples | 7 |
 | Data/Spatial | 6 |
 | Data/Time | 12 |
@@ -77,7 +77,7 @@ flowchart TD
 | Pipe segment | Function capability | Active functions |
 |---|---|---:|
 | `R/Pipelines/_pipes/_helpers/make_community_filter_targets.R` | Data/Community | 4 |
-| `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Data/Community | 7 |
+| `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Data/Community | 4 |
 | `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Data/Traits | 10 |
 | `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Pipeline/Configuration | 3 |
 | `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Pipeline/Stores | 3 |

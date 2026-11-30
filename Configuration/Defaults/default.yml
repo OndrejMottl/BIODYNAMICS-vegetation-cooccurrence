@@ -30,8 +30,9 @@ default:
     minimal_proportion_of_pollen: 0.01
     # Minimum relative abundance of a taxon in a vegetation plot (value
     #   divided by the plot total), read only by the modern pipelines.
-    #   0 applies no filter.
-    minimal_relative_abundance_plots: 0
+    #   Chosen from the threshold diagnostics in Documentation/Reports/
+    #   Model_evaluation/plot_relative_abundance_threshold_2026-11/.
+    minimal_relative_abundance_plots: 0.0025
     min_n_cores: 5
     n_cores: 12
     n_interpolation_workers: 4

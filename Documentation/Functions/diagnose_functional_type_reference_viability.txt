@@ -1,0 +1,68 @@
+Diagnose Whether the Latest Functional-Type Reference Is Viable
+
+Description:
+
+     Checks whether the latest saved functional-type classification of
+     a spatial unit still yields enough functional types after the
+     community filter chain. The result tells the pipeline whether it
+     can reuse the reference or must build a new classification.
+
+Usage:
+
+     diagnose_functional_type_reference_viability(
+       data_community_classified,
+       continent_id,
+       minimum_proportion,
+       minimum_core_count,
+       minimum_sample_count,
+       maximum_taxon_count,
+       minimum_taxon_count,
+       dir_reference = here::here("Data/Processed/Traits")
+     )
+
+Arguments:
+
+data_community_classified: A data frame of community records classified
+          to genus, with columns `dataset_name`, `taxon`, `age` and
+          `value`.
+
+continent_id: A single string naming the spatial unit; the reference
+          files are named
+          `data_functional_type_classification_<continent_id>_<date>__<hash>__.qs`.
+
+minimum_proportion: Minimum proportion of a record, passed to
+          `filter_community_by_minimum_proportion()`.
+
+minimum_core_count: Minimum number of datasets, passed to
+          `filter_community_by_minimum_core_count()`.
+
+minimum_sample_count: Minimum number of samples, passed to
+          `filter_community_by_minimum_sample_count()`.
+
+maximum_taxon_count: Maximum number of taxa kept, passed to
+          `select_top_taxa_by_group_occurrence()`.
+
+minimum_taxon_count: Minimum number of functional types the filtered
+          reference must keep to be viable.
+
+dir_reference: Folder holding the saved functional-type
+          classifications. Defaults to `Data/Processed/Traits`.
+
+Details:
+
+     When no reference file exists, `reference_available` and `viable`
+     are `FALSE`. When classifying or filtering with the reference
+     fails, the reference is not viable and `error_message` holds the
+     condition message, so the pipeline builds a new classification
+     instead of stopping.
+
+Value:
+
+     A one-row tibble with `reference_available`, `reference_path`,
+     `taxon_count_after_filters`, `minimum_taxon_count`, `viable` and
+     `error_message`.
+
+See Also:
+
+     [classify_to_functional_type()],
+     [filter_community_by_minimum_proportion()]

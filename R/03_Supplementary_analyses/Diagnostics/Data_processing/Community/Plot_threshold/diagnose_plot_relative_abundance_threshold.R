@@ -14,8 +14,10 @@
 # For each continental window of spatial_grid.csv, it builds the modern
 #   community data on VegVault 2.0.0 up to data_community_classified
 #   (plot values as relative abundance per plot) in temporary stores,
+#   resolves genus and family with the pipeline's per-resolution step
+#   (resolve_modern_community_resolution(), from the Plantae records),
 #   then applies the community filter chain of the modern pipelines at
-#   each candidate threshold, at genus and family resolution:
+#   each candidate threshold:
 #   the minimum-proportion filter, the minimum core and sample counts,
 #   and the top-taxa selection. It reports the records and plots the
 #   threshold removes, the taxa left after the core and sample filters,
@@ -108,6 +110,7 @@ if (
     .x = vec_store_paths,
     .f = ~ targets::tar_make(
       names = base::c(
+        "data_community_plantae",
         "data_community_classified",
         "data_combined_classification_table"
       ),
@@ -130,21 +133,27 @@ data_combinations <-
     resolution = vec_resolutions
   )
 
+# The per-resolution step of the pipeline: taxonomic resolutions are
+#   classified from the Plantae records with their original names
 list_community_by_resolution <-
   purrr::map2(
     .x = data_combinations[["continent"]],
     .y = data_combinations[["resolution"]],
-    .f = ~ classify_taxonomic_resolution(
-      data_source = targets::tar_read_raw(
+    .f = ~ resolve_modern_community_resolution(
+      resolution_id = .y,
+      data_community_plantae = targets::tar_read_raw(
+        name = "data_community_plantae",
+        store = vec_store_paths[[.x]]
+      ),
+      data_community_classified = targets::tar_read_raw(
         name = "data_community_classified",
         store = vec_store_paths[[.x]]
       ),
-      data_classification_table = targets::tar_read_raw(
+      data_combined_classification_table = targets::tar_read_raw(
         name = "data_combined_classification_table",
         store = vec_store_paths[[.x]]
       ),
-      vec_taxonomic_resolution = .y,
-      verbose = FALSE
+      file_functional_type_classification_modern = NA_character_
     )
   )
 

@@ -89,97 +89,15 @@ make_pipe_segment_ft_classification_continental <- function(
               "is viable for this project testbed"
             ),
             name = data_functional_type_reference_validation_paleo,
-            command = {
-              path_processed <-
-                here::here("Data/Processed/Traits")
-
-              continent_id <-
-                load_active_config_value("continent_id")
-
-              file_name_base <-
-                stringr::str_glue(
-                  "data_functional_type_classification_{continent_id}"
-                )
-
-              latest_file_name <-
-                RUtilpol::get_latest_file_name(
-                  file_name = file_name_base,
-                  dir = path_processed,
-                  verbose = FALSE
-                )
-
-              if (
-                base::is.na(latest_file_name)
-              ) {
-                return(
-                  tibble::tibble(
-                    reference_available = FALSE,
-                    reference_path = NA_character_,
-                    taxon_count_after_filters = NA_integer_,
-                    minimum_taxon_count = config_min_n_taxa,
-                    viable = FALSE,
-                    error_message = NA_character_
-                  )
-                )
-              }
-
-              reference_path <-
-                base::file.path(path_processed, latest_file_name)
-
-              data_ft_reference <-
-                qs2::qs_read(reference_path)
-
-              build_reference_filter_failure <- function(condition) {
-                tibble::tibble(
-                  reference_available = TRUE,
-                  reference_path = reference_path,
-                  taxon_count_after_filters = 0L,
-                  minimum_taxon_count = config_min_n_taxa,
-                  viable = FALSE,
-                  error_message = base::conditionMessage(condition)
-                )
-              }
-
-              base::tryCatch(
-                {
-                  data_reference_filtered <-
-                    classify_to_functional_type(
-                      data_source = data_community_classified,
-                      data_functional_type_classification =
-                        data_ft_reference
-                    ) |>
-                    filter_community_by_minimum_proportion(
-                      minimum_proportion = !!minimum_proportion_expr
-                    ) |>
-                    filter_community_by_minimum_core_count(
-                      minimum_core_count = config_min_n_cores
-                    ) |>
-                    filter_community_by_minimum_sample_count(
-                      minimum_sample_count = config_min_n_samples
-                    ) |>
-                    select_top_taxa_by_group_occurrence(
-                      maximum_taxon_count = config_number_of_taxa
-                    )
-
-                  taxon_count_after_filters <-
-                    data_reference_filtered |>
-                    dplyr::pull("taxon") |>
-                    base::unique() |>
-                    base::length()
-
-                  tibble::tibble(
-                    reference_available = TRUE,
-                    reference_path = reference_path,
-                    taxon_count_after_filters = taxon_count_after_filters,
-                    minimum_taxon_count = config_min_n_taxa,
-                    viable = taxon_count_after_filters >=
-                      config_min_n_taxa,
-                    error_message = NA_character_
-                  )
-                },
-                error = build_reference_filter_failure
-              )
-            }
+            command = diagnose_functional_type_reference_viability(
+              data_community_classified = data_community_classified,
+              continent_id = load_active_config_value("continent_id"),
+              minimum_proportion = !!minimum_proportion_expr,
+              minimum_core_count = config_min_n_cores,
+              minimum_sample_count = config_min_n_samples,
+              maximum_taxon_count = config_number_of_taxa,
+              minimum_taxon_count = config_min_n_taxa
+            )
           )
         )
       )

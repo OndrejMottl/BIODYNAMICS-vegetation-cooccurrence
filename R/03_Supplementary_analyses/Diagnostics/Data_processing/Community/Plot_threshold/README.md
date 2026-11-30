@@ -22,7 +22,8 @@ Add the argument `no_build` to reuse the temporary stores without rebuilding the
 
 - `Data/Input/VegVault.sqlite`, read by the modern pipeline through its extraction targets.
 - The profile `project_modern_spatial_continental`, which sets the dataset types, the abiotic variables and the minimum core and sample counts, and the continental rows of `Data/Input/spatial_grid.csv`.
-- The script builds `data_community_classified` and `data_combined_classification_table` of `R/Pipelines/pipeline_modern_spatial_resolution.R` for each continent in temporary stores under `Data/Temp/plot_threshold/stores/<continent>/pipeline_modern_spatial_resolution`. The store path names the continent, from which the pipeline takes its spatial unit. No production store is touched.
+- The script builds `data_community_plantae`, `data_community_classified` and `data_combined_classification_table` of `R/Pipelines/pipeline_modern_spatial_resolution.R` for each continent in temporary stores under `Data/Temp/plot_threshold/stores/<continent>/pipeline_modern_spatial_resolution`. The store path names the continent, from which the pipeline takes its spatial unit. No production store is touched.
+- Genus and family are resolved with the pipeline's own per-resolution step, `resolve_modern_community_resolution()`, which classifies the Plantae records with their original names.
 
 ## Outputs and interpretation
 
