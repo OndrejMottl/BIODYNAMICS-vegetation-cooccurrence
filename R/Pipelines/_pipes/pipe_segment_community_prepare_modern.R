@@ -125,14 +125,35 @@ pipe_segment_community_prepare_modern <-
         "data_dropped_records"
       )
     ),
+    # Plot sources record cover or counts; relative abundance puts every
+    #   plot on the scale of the pollen proportions. The plot total
+    #   includes every recorded taxon, as the pollen sum does, so the
+    #   conversion comes before the Plantae filter.
+    targets::tar_target(
+      description = "Convert modern plot values to relative abundance",
+      name = "data_community_relative_abundance",
+      command = data_community_analysis |>
+        dplyr::rename(value = "pollen_count") |>
+        prepare_plot_relative_abundance()
+    ),
+    # Minimum relative abundance for plot records. It is read here, and
+    #   not added to config_data_processing, so that the fossil stores
+    #   are not invalidated.
+    targets::tar_target(
+      description = "Configuration: minimum relative abundance in plots",
+      name = "config_minimal_relative_abundance_plots",
+      command = load_active_config_value(
+        value = c("data_processing", "minimal_relative_abundance_plots")
+      ),
+      cue = targets::tar_cue(mode = "always")
+    ),
     targets::tar_target(
       description = "Remove non-Plantae taxa from modern community data",
       name = "data_community_plantae",
-      command = data_community_analysis |>
-        dplyr::rename(value = "pollen_count") |>
-        filter_community_to_plantae(
-          data_classification_table = data_combined_classification_table
-        )
+      command = filter_community_to_plantae(
+        data_community = data_community_relative_abundance,
+        data_classification_table = data_combined_classification_table
+      )
     ),
     targets::tar_target(
       description = "Classify modern community data to configured resolution",

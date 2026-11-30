@@ -48,7 +48,8 @@ named 'value' with numeric proportions or abundances.</p>
 <tr><td><code id="minimum_proportion">minimum_proportion</code></td>
 <td>
 <p>Numeric value between 0 and 1 specifying the minimum proportion
-threshold for retaining taxa. Default is 0.01 (one percent).</p>
+threshold for retaining taxa. Default is 0.01 (one percent). A
+threshold of 0 keeps every record (no filter).</p>
 </td></tr>
 </table>
 

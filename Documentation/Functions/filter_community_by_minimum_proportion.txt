@@ -20,7 +20,8 @@ data_community: A data frame containing taxon abundance data. Must
 
 minimum_proportion: Numeric value between 0 and 1 specifying the
           minimum proportion threshold for retaining taxa. Default is
-          0.01 (one percent).
+          0.01 (one percent). A threshold of 0 keeps every record (no
+          filter).
 
 Details:
 

@@ -59,6 +59,9 @@ pipe_segment_community_by_resolution_modern <-
       )
     ),
     make_community_filter_targets(
-      input_name = "data_community_by_resolution"
+      input_name = "data_community_by_resolution",
+      minimum_proportion_expr = quote(
+        config_minimal_relative_abundance_plots
+      )
     )
   )

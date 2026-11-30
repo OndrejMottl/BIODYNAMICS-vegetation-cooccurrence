@@ -486,7 +486,7 @@
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/filter_community_by_minimum_proportion.html</loc>
-    <lastmod>2026-11-11T10:18:41.704Z</lastmod>
+    <lastmod>2026-11-30T14:23:50.876Z</lastmod>
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/extract_spatial_mev_basis_component.html</loc>
@@ -1751,5 +1751,13 @@
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/resolve_modern_community_resolution.html</loc>
     <lastmod>2026-11-30T13:53:43.899Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/prepare_plot_relative_abundance.html</loc>
+    <lastmod>2026-11-30T14:23:50.876Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/diagnose_functional_type_reference_viability.html</loc>
+    <lastmod>2026-11-30T14:53:26.672Z</lastmod>
   </url>
 </urlset>

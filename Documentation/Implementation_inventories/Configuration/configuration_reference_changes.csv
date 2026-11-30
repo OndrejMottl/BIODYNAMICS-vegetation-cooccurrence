@@ -30,3 +30,4 @@ issue204_continent_cz_modern,project_cz_modern,continent_id,#204,The Czech smoke
 vegvault_version_block,*,vegvault_data,#180,New default block holding the required VegVault release.
 vegvault_version_key,*,vegvault_data.vegvault_version,#180,Release that Data/Input/VegVault.sqlite must hold; read by the config_vegvault_release target.
 vegvault_version_order,*,[order],#180,The new default vegvault_data block moves the top-level key order.
+plot_relative_abundance_key,*,data_processing.minimal_relative_abundance_plots,#205,Minimum relative abundance of a taxon in a vegetation plot; read only by the modern pipelines. Value 0.0025 chosen from the threshold diagnostics (Documentation/Reports/Model_evaluation/plot_relative_abundance_threshold_2026-11/).

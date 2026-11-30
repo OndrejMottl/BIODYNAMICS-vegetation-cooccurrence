@@ -2255,6 +2255,10 @@ vec_workflow_readme_paths <-
     "R/03_Supplementary_analyses/Classification/README.md",
     stringr::str_c(
       "R/03_Supplementary_analyses/Diagnostics/Data_processing/",
+      "Community/Plot_threshold/README.md"
+    ),
+    stringr::str_c(
+      "R/03_Supplementary_analyses/Diagnostics/Data_processing/",
       "Spatial/Modern/README.md"
     ),
     stringr::str_c(

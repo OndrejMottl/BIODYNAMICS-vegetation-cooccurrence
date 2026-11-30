@@ -25,7 +25,7 @@ flowchart TD
 
 | Classification | Active inventory rows |
 |---|---:|
-| diagnostic | 20 |
+| diagnostic | 21 |
 | issue_reproduction | 6 |
 | main_analysis | 37 |
 | one_time | 4 |
@@ -35,14 +35,14 @@ flowchart TD
 | scientific_reference | 2 |
 | sensitivity | 1 |
 | supplementary_or_processing | 54 |
-| test | 492 |
+| test | 498 |
 
 ## Function capabilities
 
 | Capability | Active functions |
 |---|---:|
 | Data/Abiotic | 5 |
-| Data/Community | 40 |
+| Data/Community | 42 |
 | Data/Samples | 7 |
 | Data/Spatial | 6 |
 | Data/Time | 12 |
@@ -77,7 +77,7 @@ flowchart TD
 | Pipe segment | Function capability | Active functions |
 |---|---|---:|
 | `R/Pipelines/_pipes/_helpers/make_community_filter_targets.R` | Data/Community | 4 |
-| `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Data/Community | 7 |
+| `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Data/Community | 4 |
 | `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Data/Traits | 10 |
 | `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Pipeline/Configuration | 3 |
 | `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Pipeline/Stores | 3 |
@@ -87,7 +87,8 @@ flowchart TD
 | `R/Pipelines/_pipes/pipe_segment_community_by_resolution_paleo.R` | Data/Community | 2 |
 | `R/Pipelines/_pipes/pipe_segment_community_extract.R` | Data/Community | 2 |
 | `R/Pipelines/_pipes/pipe_segment_community_extract.R` | Data/Time | 2 |
-| `R/Pipelines/_pipes/pipe_segment_community_prepare_modern.R` | Data/Community | 5 |
+| `R/Pipelines/_pipes/pipe_segment_community_prepare_modern.R` | Data/Community | 6 |
+| `R/Pipelines/_pipes/pipe_segment_community_prepare_modern.R` | Pipeline/Configuration | 1 |
 | `R/Pipelines/_pipes/pipe_segment_community_prepare_paleo.R` | Data/Community | 3 |
 | `R/Pipelines/_pipes/pipe_segment_community_prepare_paleo.R` | Data/Time | 3 |
 | `R/Pipelines/_pipes/pipe_segment_community_prepare_paleo.R` | Data_access/Vegvault | 2 |
@@ -181,7 +182,7 @@ flowchart TD
 
 | Contract type | Scope | Contracts |
 |---|---|---:|
-| literal_target | persisted_internal | 407 |
+| literal_target | persisted_internal | 409 |
 | literal_target | public_or_frozen_cv_review | 72 |
 
 ## Architecture exceptions
