@@ -13,7 +13,7 @@
 # Validation / testbed pipeline.
 # Runs the full modelling workflow for three taxonomic
 #   resolutions on a single CZ test project to verify
-#   that pipe_segment_community_by_resolution_paleo routes correctly
+#   that the community re-aggregation by resolution routes correctly
 #   before the technique is rolled out to the full spatial
 #   scale.
 #
@@ -24,9 +24,11 @@
 #       main spatial resolution pipeline, with local test-pipeline
 #       checks for the non-spatial store and whole-Europe FT coverage
 #
-# The three resolutions are created by tarchetypes::tar_map()
-#   over pipe_segment_community_by_resolution_paleo and all downstream
-#   pipe segments (alignment -> list_jsdm_variance_partition), producing targets:
+# The three resolutions are created by two tarchetypes::tar_map()
+#   calls: genus and family over pipe_segment_community_by_resolution_paleo,
+#   functional type over pipe_segment_community_by_functional_type_paleo,
+#   each followed by the same downstream pipe segments
+#   (alignment -> list_jsdm_variance_partition), producing targets:
 #     data_community_analysis_subset_genus, list_jsdm_variance_partition_genus
 #     data_community_analysis_subset_family, list_jsdm_variance_partition_family
 #     data_community_analysis_subset_functional_type,

@@ -100,10 +100,14 @@ if (
         base::length(vec_preparation_files)
       ),
       environment = base::rep(
-        base::list(vec_spatial_environment),
+        base::list(base::character(0)),
         base::length(vec_preparation_files)
       )
     )
+
+  data_preparation_components$environment[
+    stringr::str_detect(vec_preparation_files, "_spatial_")
+  ] <- base::list(vec_spatial_environment)
 
   data_preparation_status <-
     run_main_analysis_stage(
@@ -141,10 +145,14 @@ if (
         vec_fitting_files
       ),
       environment = base::rep(
-        base::list(vec_spatial_environment),
+        base::list(base::character(0)),
         base::length(vec_fitting_files)
       )
     )
+
+  data_fitting_components$environment[
+    stringr::str_detect(vec_fitting_files, "_spatial_")
+  ] <- base::list(vec_spatial_environment)
 
   data_fitting_status <-
     run_main_analysis_stage(

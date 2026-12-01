@@ -32,9 +32,13 @@
 #     file_functional_type_classification_paleo
 #       — functional-type file tracker with continent lookup
 #
-#   PER-RESOLUTION (via tar_map over "genus", "family", "functional_type"):
+#   PER-RESOLUTION (two tar_map() calls sharing the downstream segments):
+#     "genus", "family": pipe_segment_community_by_resolution_paleo
+#       - taxonomic re-aggregation; no functional-type dependency
+#     "functional_type": pipe_segment_community_by_functional_type_paleo
+#       - functional-type re-aggregation from the classification file
+#   then, for every resolution:
 #     pipe_segment_config_model_by_resolution — per-resolution fitting config
-#     pipe_segment_community_by_resolution_paleo — taxonomic re-aggregation
 #     pipe_segment_sample_alignment — site alignment
 #     pipe_segment_model_input — model matrix preparation
 #     model prepare/spatial/assemble segments — model input setup
