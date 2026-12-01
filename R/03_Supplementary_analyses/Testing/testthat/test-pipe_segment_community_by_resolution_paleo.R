@@ -68,3 +68,22 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "fossil taxonomic step does not depend on the FT classification",
+  {
+    vec_command_symbols <-
+      select_segment_target_command(
+        segment_file = "pipe_segment_community_by_resolution_paleo.R",
+        target_name = "data_community_by_resolution"
+      ) |>
+      base::all.names()
+
+    testthat::expect_false(
+      "file_functional_type_classification_paleo" %in% vec_command_symbols
+    )
+    testthat::expect_false(
+      "data_community_classified" %in% vec_command_symbols
+    )
+  }
+)

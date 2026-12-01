@@ -13,7 +13,7 @@
 # Validation / testbed pipeline.
 # Runs the full modelling workflow for three taxonomic
 #   resolutions on a single CZ test project to verify
-#   that pipe_segment_community_by_resolution_paleo routes correctly
+#   that the community re-aggregation by resolution routes correctly
 #   before the technique is rolled out to the full spatial
 #   scale.
 #
@@ -24,9 +24,11 @@
 #       main spatial resolution pipeline, with local test-pipeline
 #       checks for the non-spatial store and whole-Europe FT coverage
 #
-# The three resolutions are created by tarchetypes::tar_map()
-#   over pipe_segment_community_by_resolution_paleo and all downstream
-#   pipe segments (alignment -> list_jsdm_variance_partition), producing targets:
+# The three resolutions are created by two tarchetypes::tar_map()
+#   calls: genus and family over pipe_segment_community_by_resolution_paleo,
+#   functional type over pipe_segment_community_by_functional_type_paleo,
+#   each followed by the same downstream pipe segments
+#   (alignment -> list_jsdm_variance_partition), producing targets:
 #     data_community_analysis_subset_genus, list_jsdm_variance_partition_genus
 #     data_community_analysis_subset_family, list_jsdm_variance_partition_family
 #     data_community_analysis_subset_functional_type,
@@ -142,6 +144,7 @@ c(
 c(
   "_helpers/make_community_filter_targets.R",
   "pipe_segment_community_by_resolution_paleo.R",
+  "pipe_segment_community_by_functional_type_paleo.R",
   "pipe_segment_model_spatial_shared.R",
   "pipe_segment_model_cross_validation_shared.R",
   "pipe_segment_model_cross_validation_from_shared.R",
@@ -184,13 +187,12 @@ pipe_segment_ft_classification_resolution_test <-
 ## 1.3 Build per-resolution target map -----
 #--------------------------------------------------#
 
-# Segment list that is replicated for each resolution.
+# Segments replicated for each resolution after the community step.
 # All target names inside these segments are suffixed by
 #   tar_map() with the resolution value, e.g. _genus or _family.
 #   Cross-references within the map block are updated automatically.
-targets_per_resolution <-
+targets_per_resolution_downstream <-
   list(
-    pipe_segment_community_by_resolution_paleo,
     pipe_segment_sample_alignment,
     pipe_segment_model_input,
     pipe_segment_model_prepare_response,
@@ -202,12 +204,25 @@ targets_per_resolution <-
     pipe_segment_model_anova
   )
 
-targets_models_by_resolution <-
+# The taxonomic and functional-type resolutions are mapped separately,
+#   as in pipeline_paleo_spatial_resolution.R, so that only the
+#   functional-type branch depends on the FT classification file.
+targets_models_by_taxonomic_resolution <-
   tarchetypes::tar_map(
     values = list(
-      resolution_id = c("genus", "family", "functional_type")
+      resolution_id = c("genus", "family")
     ),
-    targets_per_resolution
+    pipe_segment_community_by_resolution_paleo,
+    targets_per_resolution_downstream
+  )
+
+targets_models_by_functional_type <-
+  tarchetypes::tar_map(
+    values = list(
+      resolution_id = "functional_type"
+    ),
+    pipe_segment_community_by_functional_type_paleo,
+    targets_per_resolution_downstream
   )
 
 
@@ -226,5 +241,6 @@ list(
   pipe_segment_ft_classification_resolution_test,
   pipe_segment_model_spatial_shared,
   pipe_segment_model_cross_validation_shared,
-  targets_models_by_resolution
+  targets_models_by_taxonomic_resolution,
+  targets_models_by_functional_type
 )

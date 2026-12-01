@@ -1,0 +1,72 @@
+---
+format: html
+title: resolve_paleo_spatial_resolution_ids()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>resolve_paleo_spatial_resolution_ids</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Resolve the Fossil Spatial Resolutions to Run</h2>
+
+<h3>Description</h3>
+
+<p>Resolves which resolutions of the fossil spatial pipeline a preparation
+or fitting component runs, from an optional comma-separated request.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>resolve_paleo_spatial_resolution_ids(
+  resolution_ids_text = base::Sys.getenv("BIODYNAMICS_PALEO_RESOLUTION_IDS")
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="resolution_ids_text">resolution_ids_text</code></td>
+<td>
+<p>A single string with a comma-separated subset of 'genus', 'family' and
+'functional_type', or an empty string for all three. Defaults to the
+environment variable 'BIODYNAMICS_PALEO_RESOLUTION_IDS'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>A staged rebuild can fit the genus and family branches before the
+functional-type classification is ready, by setting
+'BIODYNAMICS_PALEO_RESOLUTION_IDS=genus,family' for the components of
+the fossil spatial pipeline. Without the variable, every resolution runs.
+Spaces around names are ignored. Unknown or duplicated names are errors,
+so a typing error cannot silently drop a resolution.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A character vector of resolution IDs in the pipeline order 'genus',
+'family', 'functional_type'.
+</p>
+
+</main>
+
+</div>
+</body></html>

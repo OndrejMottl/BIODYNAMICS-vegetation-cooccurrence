@@ -1,0 +1,104 @@
+---
+format: html
+title: select_pipeline_target_names_for_resolutions()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>select_pipeline_target_names_for_resolutions</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Select Pipeline Targets for a Subset of Resolutions</h2>
+
+<h3>Description</h3>
+
+<p>Selects the targets to request from a pipeline whose per-resolution
+targets are mapped with a resolution suffix, so that a run builds the
+selected resolutions and every shared target they or the pipeline's
+shared end points need, but nothing that only the other resolutions
+need.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>select_pipeline_target_names_for_resolutions(
+  data_network_edges = NULL,
+  vec_target_names = NULL,
+  vec_resolution_ids = NULL,
+  vec_all_resolution_ids = NULL,
+  vec_excluded_target_names = base::character()
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_network_edges">data_network_edges</code></td>
+<td>
+<p>A data frame with character columns 'from' and 'to', one row per
+dependency between targets (as 'targets::tar_network()$edges' with
+'targets_only = TRUE').</p>
+</td></tr>
+<tr><td><code id="vec_target_names">vec_target_names</code></td>
+<td>
+<p>Character vector of every target name in the pipeline (as the 'name'
+column of 'targets::tar_network()$vertices' or of
+'targets::tar_manifest()').</p>
+</td></tr>
+<tr><td><code id="vec_resolution_ids">vec_resolution_ids</code></td>
+<td>
+<p>Character vector of the resolution IDs to build; a non-empty subset of
+'vec_all_resolution_ids'.</p>
+</td></tr>
+<tr><td><code id="vec_all_resolution_ids">vec_all_resolution_ids</code></td>
+<td>
+<p>Character vector of every resolution ID mapped in the pipeline. A
+per-resolution target name ends in '_&lt;resolution_id&gt;'.</p>
+</td></tr>
+<tr><td><code id="vec_excluded_target_names">vec_excluded_target_names</code></td>
+<td>
+<p>Character vector of further targets to leave out together with every
+target downstream of them, for inputs that must not be read in this run.
+Names absent from 'vec_target_names' are ignored. Defaults to none.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>A target is left out when it belongs to an unselected resolution (its
+name ends in '_&lt;resolution_id&gt;') or is named in
+'vec_excluded_target_names', when it depends on such a target, or, unless
+it belongs to a selected resolution, when every target downstream of it
+is left out. All other targets are kept, including shared end points that
+no resolution depends on, such as validation flags and provenance
+records. Passing the result to 'targets::tar_make(names = ...)' builds
+them and their upstream targets. The function stops if a target of a
+selected resolution depends on a left-out target, because the selected
+resolutions could then not be built.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A character vector of target names, in the order of 'vec_target_names'.
+</p>
+
+</main>
+
+</div>
+</body></html>
