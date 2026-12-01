@@ -29,13 +29,13 @@ flowchart TD
 | issue_reproduction | 6 |
 | main_analysis | 37 |
 | one_time | 4 |
-| pipeline_definition | 46 |
+| pipeline_definition | 47 |
 | project_setup | 3 |
 | reference | 14 |
 | scientific_reference | 2 |
 | sensitivity | 1 |
-| supplementary_or_processing | 54 |
-| test | 498 |
+| supplementary_or_processing | 55 |
+| test | 501 |
 
 ## Function capabilities
 
@@ -56,9 +56,9 @@ flowchart TD
 | Modelling/Fitting | 10 |
 | Modelling/Spatial_effects | 12 |
 | Modelling/Variance_partitioning | 10 |
-| Pipeline/Configuration | 16 |
+| Pipeline/Configuration | 17 |
 | Pipeline/Definitions | 5 |
-| Pipeline/Orchestration | 9 |
+| Pipeline/Orchestration | 10 |
 | Pipeline/Stores | 14 |
 | Prediction/Climate | 1 |
 | Prediction/Grids | 1 |
@@ -83,8 +83,9 @@ flowchart TD
 | `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Pipeline/Stores | 3 |
 | `R/Pipelines/_pipes/pipe_segment_abiotic_extract.R` | Data/Abiotic | 4 |
 | `R/Pipelines/_pipes/pipe_segment_abiotic_extract.R` | Data/Time | 2 |
+| `R/Pipelines/_pipes/pipe_segment_community_by_functional_type_paleo.R` | Data/Community | 1 |
 | `R/Pipelines/_pipes/pipe_segment_community_by_resolution_modern.R` | Data/Community | 1 |
-| `R/Pipelines/_pipes/pipe_segment_community_by_resolution_paleo.R` | Data/Community | 2 |
+| `R/Pipelines/_pipes/pipe_segment_community_by_resolution_paleo.R` | Data/Community | 1 |
 | `R/Pipelines/_pipes/pipe_segment_community_extract.R` | Data/Community | 2 |
 | `R/Pipelines/_pipes/pipe_segment_community_extract.R` | Data/Time | 2 |
 | `R/Pipelines/_pipes/pipe_segment_community_prepare_modern.R` | Data/Community | 6 |
@@ -182,7 +183,7 @@ flowchart TD
 
 | Contract type | Scope | Contracts |
 |---|---|---:|
-| literal_target | persisted_internal | 409 |
+| literal_target | persisted_internal | 410 |
 | literal_target | public_or_frozen_cv_review | 72 |
 
 ## Architecture exceptions
