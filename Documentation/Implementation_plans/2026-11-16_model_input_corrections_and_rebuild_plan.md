@@ -146,7 +146,7 @@ Stage B runs in four phases. Each phase starts only after Ondřej's go-ahead for
    This is the follow-up pull request announced in [#217].
 4. **Evidence.** Save the modern compute estimate and the CZ timing comparison as an evidence README under `Documentation/Reports/Model_evaluation/`.
 5. **Run set-up for B1.**
-   - The fossil spatial pipeline maps genus, family and functional type in every store (`pipeline_paleo_spatial_resolution.R`). B1 builds only the genus and family branches. *Implemented in [#223] (draft, 1 Dec 2026):*
+   - The fossil spatial pipeline maps genus, family and functional type in every store (`pipeline_paleo_spatial_resolution.R`). B1 builds only the genus and family branches. *Implemented in [#223] (1 Dec 2026):*
      - the pipeline maps genus and family separately from functional type, so the genus and family branches no longer depend on the functional-type classification file or the trait store; target names are unchanged;
      - the six fossil spatial components (preparation and fitting, three tiers) read an optional `BIODYNAMICS_PALEO_RESOLUTION_IDS` (for example `genus,family`); with it they prepare and tune only those resolutions, tier tuning reads only their tuning results, and each unit requests every target except those only functional type or the trait store need (`select_pipeline_target_names_for_resolutions()`); without it nothing changes;
      - the one-time driver `R/03_Supplementary_analyses/One_time/Staged_rebuild/run_fossil_genus_family_rebuild.R` runs B1 steps 1 and 2 with the variable set for the spatial components only.
@@ -203,7 +203,7 @@ After B1 the GPU runs, in this order: B2 (about 4 h), the fossil analysis fits t
 - Delete `Data/Input/VegVault_1.0.0.sqlite` once the published and rebuilt results have been compared (Ondřej).
 - The methods disclose the AI first round of the trait and taxonomy reviews.
 
-**Done:** the validator passes with an empty ledger on every store, and every published table has provenance columns and build dates. PR relationships: B1 closes [#181] and [#207]; B3 closes [#204], [#205] and [#208].
+**Done:** the validator passes with an empty ledger on every store, and every published table has provenance columns and build dates. PR relationships: B1 closes [#181]; [#207] closes once its last item, the corrected calibration statements (After Stage B), is done; B3 closes [#204], [#205] and [#208].
 
 ### Issue updates (1 Dec 2026)
 
