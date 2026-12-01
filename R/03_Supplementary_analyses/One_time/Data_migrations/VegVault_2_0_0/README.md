@@ -48,6 +48,14 @@ The counts use direct SQL with the windows and age ranges of the pipelines, not 
 
 A returned sheet is a review submission: keep it unchanged, and change the auxiliary table only where the review gives a reason.
 
+## Review rounds
+
+- **AI first round (1 Dec 2026).** An AI agent that had not drafted the rows filled the reviewer columns: `taxa_classification_review_response_ai_round_2026-12-01.csv` in `Outputs/Reports/Taxa_classification/`. It agreed with 56 rows and disagreed with 9. Ondřej approved all nine as reviewer of record, and the auxiliary table was changed accordingly:
+  - cases 29 and 30 (`Ilex Nemopanthus`, `Ilex Nemopanthus Undiff`, fossil pollen): family Aquifoliaceae to genus *Ilex*, because *Nemopanthus* is a synonym of *Ilex* in the GBIF backbone;
+  - cases 1 and 3-8 (one trait sample each, from the Midwestern and Southern US Herbaceous Species Trait Database): read by the species epithet, because that source pairs real epithets with a wrong genus and the correctly named species is in the same source. They now sit at species level: *Heterotheca camporum*, *Euphorbia corollata*, *Silphium laciniatum*, *Arnoglossum plantagineum*, *Crotalaria sagittalis*, *Desmodium ciliare* and *Pycnanthemum tenuifolium*.
+- **Student check: pending.** The original sheet and packet stay as reviewed; do not rerun the review runner for the nine changed rows.
+- **Open, outside the 65 rows:** other names of the same trait source that the automatic lookup classified probably carry the same genus error (for example `Eragrostis yuccifolium`, `Sporobolus flava`). They belong to the trait review.
+
 ## Regeneration and retirement
 
 Rerun the comparison scripts only if either database file changes. Rerun the review runner only if the evidence tables or the 65 rows change. Retire the folder with the 1.0.0 file, after the rebuild on 2.0.0 is finished and published.

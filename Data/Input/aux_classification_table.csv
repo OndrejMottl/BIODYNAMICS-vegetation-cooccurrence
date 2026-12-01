@@ -502,8 +502,8 @@ Elaeagnus Shepherdia Argentea,Plantae,Tracheophyta,Magnoliopsida,Rosales,Elaeagn
 Fagus Nyssa,Plantae,Tracheophyta,Magnoliopsida,NA,NA,NA,NA
 Genista Cytisus,Plantae,Tracheophyta,Magnoliopsida,Fabales,Fabaceae,NA,NA
 Halimium Tuberaria,Plantae,Tracheophyta,Magnoliopsida,Malvales,Cistaceae,NA,NA
-Ilex Nemopanthus,Plantae,Tracheophyta,Magnoliopsida,Aquifoliales,Aquifoliaceae,NA,NA
-Ilex Nemopanthus Undiff,Plantae,Tracheophyta,Magnoliopsida,Aquifoliales,Aquifoliaceae,NA,NA
+Ilex Nemopanthus,Plantae,Tracheophyta,Magnoliopsida,Aquifoliales,Aquifoliaceae,Ilex,NA
+Ilex Nemopanthus Undiff,Plantae,Tracheophyta,Magnoliopsida,Aquifoliales,Aquifoliaceae,Ilex,NA
 Juniperus Calocedrus,Plantae,Tracheophyta,Pinopsida,Cupressales,Cupressaceae,NA,NA
 Juniperus Thuja,Plantae,Tracheophyta,Pinopsida,Cupressales,Cupressaceae,NA,NA
 Lonicera Symphoricarpos,Plantae,Tracheophyta,Magnoliopsida,Dipsacales,Caprifoliaceae,NA,NA
@@ -545,12 +545,12 @@ Chamaechristae fasiculata,Plantae,Tracheophyta,Magnoliopsida,Fabales,Fabaceae,Ch
 Desmanthus illinoi,Plantae,Tracheophyta,Magnoliopsida,Fabales,Fabaceae,Desmanthus,Desmanthus illinoensis
 Composite sp,Plantae,Tracheophyta,Magnoliopsida,Asterales,Asteraceae,NA,NA
 Moss,NA,NA,NA,NA,NA,NA,NA
-Desmanthus ciliare,Plantae,Tracheophyta,Magnoliopsida,Fabales,Fabaceae,NA,NA
-Prunella tenuifolium,Plantae,Tracheophyta,Magnoliopsida,Lamiales,Lamiaceae,NA,NA
-Chrysopsis sagatalis,Plantae,Tracheophyta,Magnoliopsida,Asterales,Asteraceae,NA,NA
-Buchnera plantaginea,Plantae,Tracheophyta,Magnoliopsida,Lamiales,Orobanchaceae,Buchnera,NA
+Desmanthus ciliare,Plantae,Tracheophyta,Magnoliopsida,Fabales,Fabaceae,Desmodium,Desmodium ciliare
+Prunella tenuifolium,Plantae,Tracheophyta,Magnoliopsida,Lamiales,Lamiaceae,Pycnanthemum,Pycnanthemum tenuifolium
+Chrysopsis sagatalis,Plantae,Tracheophyta,Magnoliopsida,Fabales,Fabaceae,Crotalaria,Crotalaria sagittalis
+Buchnera plantaginea,Plantae,Tracheophyta,Magnoliopsida,Asterales,Asteraceae,Arnoglossum,Arnoglossum plantagineum
 Sumac sp,Plantae,Tracheophyta,Magnoliopsida,Sapindales,Anacardiaceae,Rhus,NA
-Eupatorum corollata,NA,NA,NA,NA,NA,NA,NA
-Setaria laciniatum,NA,NA,NA,NA,NA,NA,NA
-Chamae camphorum,NA,NA,NA,NA,NA,NA,NA
+Eupatorum corollata,Plantae,Tracheophyta,Magnoliopsida,Malpighiales,Euphorbiaceae,Euphorbia,Euphorbia corollata
+Setaria laciniatum,Plantae,Tracheophyta,Magnoliopsida,Asterales,Asteraceae,Silphium,Silphium laciniatum
+Chamae camphorum,Plantae,Tracheophyta,Magnoliopsida,Asterales,Asteraceae,Heterotheca,Heterotheca camporum
 Erce sp,NA,NA,NA,NA,NA,NA,NA
