@@ -85,7 +85,7 @@ load_trait_source_scale_rules <- function(
     )
   rule_column_types <-
     rlang::exec(
-      readr::cols,
+      .fn = readr::cols,
       !!!list_rule_column_types[base::names(data_header)]
     )
   data_rules_read <-

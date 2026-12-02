@@ -24,7 +24,10 @@ testthat::test_that(
       )
 
     list_result <-
-      prepare_trait_records_by_source_rules(data_records, data_rules)
+      prepare_trait_records_by_source_rules(
+        data_trait_records = data_records,
+        data_trait_source_scale_rules = data_rules
+      )
     data_corrected <-
       list_result[["data_trait_records_source_scaled"]]
     data_record_audit <-
@@ -179,7 +182,10 @@ testthat::test_that(
       )
 
     testthat::expect_error(
-      prepare_trait_records_by_source_rules(data_records, data_rules),
+      prepare_trait_records_by_source_rules(
+        data_trait_records = data_records,
+        data_trait_source_scale_rules = data_rules
+      ),
       regexp = "unique record identifiers"
     )
   }
@@ -213,7 +219,10 @@ testthat::test_that(
       )
 
     list_result <-
-      prepare_trait_records_by_source_rules(data_records, data_rules)
+      prepare_trait_records_by_source_rules(
+        data_trait_records = data_records,
+        data_trait_source_scale_rules = data_rules
+      )
     data_kept <-
       list_result[["data_trait_records_source_scaled"]]
     data_exclusion_audit <-
@@ -274,7 +283,10 @@ testthat::test_that(
       )
 
     list_result <-
-      prepare_trait_records_by_source_rules(data_records, data_rules)
+      prepare_trait_records_by_source_rules(
+        data_trait_records = data_records,
+        data_trait_source_scale_rules = data_rules
+      )
     data_kept <-
       list_result[["data_trait_records_source_scaled"]]
 
@@ -321,7 +333,10 @@ testthat::test_that(
       )
 
     list_result <-
-      prepare_trait_records_by_source_rules(data_records, data_rules)
+      prepare_trait_records_by_source_rules(
+        data_trait_records = data_records,
+        data_trait_source_scale_rules = data_rules
+      )
 
     testthat::expect_equal(
       list_result[["data_trait_records_source_scaled"]][["trait_value"]],
@@ -366,7 +381,10 @@ testthat::test_that(
       )
 
     list_result <-
-      prepare_trait_records_by_source_rules(data_records, data_rules)
+      prepare_trait_records_by_source_rules(
+        data_trait_records = data_records,
+        data_trait_source_scale_rules = data_rules
+      )
 
     testthat::expect_equal(
       list_result[["data_trait_records_source_scaled"]][["trait_value"]],
@@ -383,6 +401,57 @@ testthat::test_that(
     testthat::expect_equal(
       list_result[["data_source_scale_rule_audit"]][["n_scaled"]],
       2L
+    )
+  }
+)
+
+testthat::test_that(
+  "source rule preparation rejects invalid inputs",
+  {
+    data_records <-
+      tibble::tibble(
+        dataset_id = 1L,
+        sample_id = 11L,
+        trait_id = 21L,
+        taxon_id = 31L,
+        taxon_name = "A",
+        data_source_id = 294L,
+        trait_domain_name = "Leaf Area",
+        trait_name = "leaf area",
+        trait_value = 1
+      )
+    data_rules <-
+      tibble::tibble(
+        source_scale_rule_id = "rule-294",
+        data_source_id = 294L,
+        trait_domain_name = "Leaf Area",
+        trait_name = "",
+        scale_factor = 100,
+        review_status = "approved"
+      )
+
+    testthat::expect_error(
+      prepare_trait_records_by_source_rules(
+        data_trait_records = base::as.list(data_records),
+        data_trait_source_scale_rules = data_rules
+      ),
+      regexp = "must be data frames"
+    )
+    testthat::expect_error(
+      prepare_trait_records_by_source_rules(
+        data_trait_records = data_records,
+        data_trait_source_scale_rules = data_rules |>
+          dplyr::select(-"scale_factor")
+      ),
+      regexp = "missing required columns"
+    )
+    testthat::expect_error(
+      prepare_trait_records_by_source_rules(
+        data_trait_records = data_records |>
+          dplyr::select(-"trait_value"),
+        data_trait_source_scale_rules = data_rules
+      ),
+      regexp = "missing required columns"
     )
   }
 )

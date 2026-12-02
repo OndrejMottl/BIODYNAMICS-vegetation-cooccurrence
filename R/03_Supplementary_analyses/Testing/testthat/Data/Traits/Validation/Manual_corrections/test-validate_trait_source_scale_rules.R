@@ -4,7 +4,7 @@ testthat::test_that(
     path_vault <-
       withr::local_tempfile(fileext = ".sqlite")
     connection_vault <-
-      DBI::dbConnect(RSQLite::SQLite(), path_vault)
+      DBI::dbConnect(drv = RSQLite::SQLite(), dbname = path_vault)
     DBI::dbWriteTable(
       connection_vault,
       "version_control",
@@ -109,7 +109,7 @@ testthat::test_that(
     path_vault <-
       withr::local_tempfile(fileext = ".sqlite")
     connection_vault <-
-      DBI::dbConnect(RSQLite::SQLite(), path_vault)
+      DBI::dbConnect(drv = RSQLite::SQLite(), dbname = path_vault)
     DBI::dbWriteTable(
       connection_vault,
       "version_control",
@@ -178,7 +178,7 @@ testthat::test_that(
     path_vault <-
       withr::local_tempfile(fileext = ".sqlite")
     connection_vault <-
-      DBI::dbConnect(RSQLite::SQLite(), path_vault)
+      DBI::dbConnect(drv = RSQLite::SQLite(), dbname = path_vault)
     DBI::dbWriteTable(
       connection_vault,
       "version_control",
@@ -259,7 +259,7 @@ testthat::test_that(
     path_vault <-
       withr::local_tempfile(fileext = ".sqlite")
     connection_vault <-
-      DBI::dbConnect(RSQLite::SQLite(), path_vault)
+      DBI::dbConnect(drv = RSQLite::SQLite(), dbname = path_vault)
     DBI::dbWriteTable(
       connection_vault,
       "version_control",
@@ -332,7 +332,7 @@ testthat::test_that(
     path_vault <-
       withr::local_tempfile(fileext = ".sqlite")
     connection_vault <-
-      DBI::dbConnect(RSQLite::SQLite(), path_vault)
+      DBI::dbConnect(drv = RSQLite::SQLite(), dbname = path_vault)
     DBI::dbWriteTable(
       connection_vault,
       "version_control",
@@ -397,7 +397,7 @@ testthat::test_that(
     path_vault <-
       withr::local_tempfile(fileext = ".sqlite")
     connection_vault <-
-      DBI::dbConnect(RSQLite::SQLite(), path_vault)
+      DBI::dbConnect(drv = RSQLite::SQLite(), dbname = path_vault)
     DBI::dbWriteTable(
       connection_vault,
       "version_control",
@@ -483,7 +483,7 @@ testthat::test_that(
     path_vault <-
       withr::local_tempfile(fileext = ".sqlite")
     connection_vault <-
-      DBI::dbConnect(RSQLite::SQLite(), path_vault)
+      DBI::dbConnect(drv = RSQLite::SQLite(), dbname = path_vault)
     DBI::dbWriteTable(
       connection_vault,
       "version_control",
@@ -579,6 +579,16 @@ testthat::test_that(
     testthat::expect_error(
       validate_trait_source_scale_rules(
         data_trait_source_scale_rules = data_rules |>
+          dplyr::mutate(dataset_id = base::c(0L, NA_integer_)),
+        data_trait_records = data_records,
+        path_vegvault = path_vault,
+        data_vegvault_release = data_release
+      ),
+      regexp = "must be positive"
+    )
+    testthat::expect_error(
+      validate_trait_source_scale_rules(
+        data_trait_source_scale_rules = data_rules |>
           dplyr::mutate(dataset_id = base::c(1L, NA_integer_)),
         data_trait_records = data_records,
         path_vegvault = path_vault,
@@ -615,7 +625,7 @@ testthat::test_that(
     path_vault <-
       withr::local_tempfile(fileext = ".sqlite")
     connection_vault <-
-      DBI::dbConnect(RSQLite::SQLite(), path_vault)
+      DBI::dbConnect(drv = RSQLite::SQLite(), dbname = path_vault)
     DBI::dbWriteTable(
       connection_vault,
       "version_control",

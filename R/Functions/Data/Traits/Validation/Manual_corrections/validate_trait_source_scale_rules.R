@@ -113,8 +113,8 @@ validate_trait_source_scale_rules <- function(
       "reviewed_at"
     )
   has_edge_whitespace <-
+    data_rules_checked[character_columns] |>
     purrr::map_lgl(
-      .x = data_rules_checked[character_columns],
       .f = ~ {
         base::any(
           !base::is.na(.x) &
@@ -141,8 +141,8 @@ validate_trait_source_scale_rules <- function(
       "review_status"
     )
   has_missing_text <-
+    data_rules_checked[required_text_columns] |>
     purrr::map_lgl(
-      .x = data_rules_checked[required_text_columns],
       .f = ~ {
         base::any(base::is.na(.x) | .x == "")
       }
@@ -195,7 +195,8 @@ validate_trait_source_scale_rules <- function(
   }
   is_scale_rule <-
     data_rules_checked[["rule_action"]] == "scale"
-  vec_scale_factor <- data_rules_checked[["scale_factor"]]
+  vec_scale_factor <-
+    data_rules_checked[["scale_factor"]]
   if (
     base::any(
       is_scale_rule &
@@ -213,7 +214,8 @@ validate_trait_source_scale_rules <- function(
   ) {
     cli::cli_abort("Exclusion rules must leave the scale factor blank.")
   }
-  vec_dataset_id <- data_rules_checked[["dataset_id"]]
+  vec_dataset_id <-
+    data_rules_checked[["dataset_id"]]
   if (
     base::any(!base::is.na(vec_dataset_id) & vec_dataset_id <= 0L)
   ) {

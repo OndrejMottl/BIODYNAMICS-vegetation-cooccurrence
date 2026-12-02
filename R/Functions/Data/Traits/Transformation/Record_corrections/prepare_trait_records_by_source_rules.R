@@ -145,20 +145,25 @@ prepare_trait_records_by_source_rules <- function(
   # Each rule selects its records from the untouched input; a rule without
   #   a trait name or dataset matches every trait name or dataset
   list_rule_results <-
+    base::seq_len(base::nrow(data_approved_rules)) |>
     purrr::map(
-      .x = base::seq_len(base::nrow(data_approved_rules)),
       .f = ~ {
-        rule <- data_approved_rules[.x, , drop = FALSE]
-        rule_id <- rule[["source_scale_rule_id"]][[1L]]
-        trait_name <- rule[["trait_name"]][[1L]]
-        dataset_id <- rule[["dataset_id"]][[1L]]
-        rule_action <- rule[["rule_action"]][[1L]]
+        rule <-
+          data_approved_rules[.x, , drop = FALSE]
+        rule_id <-
+          rule[["source_scale_rule_id"]][[1L]]
+        trait_name <-
+          rule[["trait_name"]][[1L]]
+        dataset_id <-
+          rule[["dataset_id"]][[1L]]
+        rule_action <-
+          rule[["rule_action"]][[1L]]
         flag_any_trait_name <-
           base::is.na(trait_name) || trait_name == ""
         flag_any_dataset <-
           base::is.na(dataset_id)
         flag_exclude <-
-          base::identical(rule_action, "exclude")
+          base::identical(x = rule_action, y = "exclude")
         is_match_raw <-
           data_trait_records[["data_source_id"]] ==
             rule[["data_source_id"]][[1L]] &
@@ -176,17 +181,19 @@ prepare_trait_records_by_source_rules <- function(
           dplyr::coalesce(is_match_raw, FALSE)
         scale_factor <-
           dplyr::if_else(
-            flag_exclude,
-            NA_real_,
-            base::as.double(rule[["scale_factor"]][[1L]])
+            condition = flag_exclude,
+            true = NA_real_,
+            false = base::as.double(rule[["scale_factor"]][[1L]])
           )
-        values_before <- data_trait_records[["trait_value"]][is_match]
-        values_after <- values_before * scale_factor
+        values_before <-
+          data_trait_records[["trait_value"]][is_match]
+        values_after <-
+          values_before * scale_factor
         vec_audit_record_ids <-
+          vec_record_keys[is_match] |>
           purrr::map_chr(
-            vec_record_keys[is_match],
-            ~ digest::digest(
-              .x,
+            .f = ~ digest::digest(
+              object = .x,
               algo = "sha256",
               serialize = FALSE
             )
@@ -205,15 +212,15 @@ prepare_trait_records_by_source_rules <- function(
           base::as.integer(base::sum(is_match & flag_exclude))
         value_min_after <-
           dplyr::if_else(
-            flag_exclude,
-            NA_real_,
-            base::min(values_after)
+            condition = flag_exclude,
+            true = NA_real_,
+            false = base::min(values_after)
           )
         value_max_after <-
           dplyr::if_else(
-            flag_exclude,
-            NA_real_,
-            base::max(values_after)
+            condition = flag_exclude,
+            true = NA_real_,
+            false = base::max(values_after)
           )
         res <-
           base::list(
@@ -252,18 +259,19 @@ prepare_trait_records_by_source_rules <- function(
     )
 
   vec_is_excluded <-
+    list_rule_results |>
+    purrr::map(.f = "is_excluded") |>
     purrr::reduce(
-      .x = purrr::map(list_rule_results, "is_excluded"),
       .f = ~ .x | .y,
       .init = base::rep(FALSE, base::nrow(data_trait_records))
     )
   vec_record_scale_factor <-
+    list_rule_results |>
     purrr::reduce(
-      .x = list_rule_results,
       .f = ~ base::replace(
-        .x,
-        purrr::chuck(.y, "is_scaled"),
-        purrr::chuck(.y, "scale_factor")
+        x = .x,
+        list = purrr::chuck(.y, "is_scaled"),
+        values = purrr::chuck(.y, "scale_factor")
       ),
       .init = base::rep(1, base::nrow(data_trait_records))
     )
@@ -276,17 +284,17 @@ prepare_trait_records_by_source_rules <- function(
   data_rule_audit <-
     dplyr::bind_rows(
       data_rule_audit_template,
-      purrr::map(list_rule_results, "data_rule_audit")
+      list_rule_results |> purrr::map(.f = "data_rule_audit")
     )
   data_record_audit <-
     dplyr::bind_rows(
       data_record_audit_template,
-      purrr::map(list_rule_results, "data_record_audit")
+      list_rule_results |> purrr::map(.f = "data_record_audit")
     )
   data_exclusion_audit <-
     dplyr::bind_rows(
       data_exclusion_audit_template,
-      purrr::map(list_rule_results, "data_exclusion_audit")
+      list_rule_results |> purrr::map(.f = "data_exclusion_audit")
     )
 
   res <-

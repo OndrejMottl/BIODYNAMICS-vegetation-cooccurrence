@@ -50,6 +50,7 @@ path_store_v2 <-
     "Data/Temp/vegvault_2_migration/traits_reference_v2",
     "pipeline_traits_reference"
   )
+
 dir_output <-
   here::here("Outputs/Reports/Trait_corrections/raw")
 
@@ -127,11 +128,11 @@ data_lma |>
 data_alpineplants_ratios |>
   dplyr::summarise(
     n_taxa_compared = dplyr::n(),
-    ratio_lwr_80 = stats::quantile(.data[["ratio"]], 0.10),
-    ratio_lwr_50 = stats::quantile(.data[["ratio"]], 0.25),
+    ratio_lwr_80 = stats::quantile(x = .data[["ratio"]], probs = 0.10),
+    ratio_lwr_50 = stats::quantile(x = .data[["ratio"]], probs = 0.25),
     ratio_median = stats::median(.data[["ratio"]]),
-    ratio_upr_50 = stats::quantile(.data[["ratio"]], 0.75),
-    ratio_upr_80 = stats::quantile(.data[["ratio"]], 0.90)
+    ratio_upr_50 = stats::quantile(x = .data[["ratio"]], probs = 0.75),
+    ratio_upr_80 = stats::quantile(x = .data[["ratio"]], probs = 0.90)
   ) |>
   base::print()
 
@@ -234,6 +235,7 @@ data_few_value_datasets |>
 data_height <-
   data_traits_raw |>
   dplyr::filter(.data[["trait_domain_name"]] == "Plant heigh")
+
 data_height_with_source <-
   data_height |>
   dplyr::filter(!base::is.na(.data[["data_source_id"]]))
@@ -241,13 +243,13 @@ data_height_with_source <-
 data_height_sources <-
   data_height |>
   dplyr::summarise(
-    src_records = dplyr::n(),
-    src_datasets = dplyr::n_distinct(.data[["dataset_id"]]),
+    n_source_records = dplyr::n(),
+    n_source_datasets = dplyr::n_distinct(.data[["dataset_id"]]),
     .by = "data_source_id"
   )
 
 # The values column lists up to 12 distinct values (4 significant
-#   digits); the grid share is the share of values on a 0.05 m step
+#   digits); the grid share is the share of values on a 5 cm step
 data_height_few_value_datasets <-
   data_height |>
   dplyr::summarise(
@@ -256,15 +258,17 @@ data_height_few_value_datasets <-
     n_values = dplyr::n_distinct(.data[["trait_value"]]),
     values = stringr::str_c(
       utils::head(
-        base::sort(base::unique(base::signif(.data[["trait_value"]], 4))),
-        12L
+        x = base::sort(
+          base::unique(base::signif(x = .data[["trait_value"]], digits = 4L))
+        ),
+        n = 12L
       ),
       collapse = " "
     ),
-    share_on_0.05m_grid = base::mean(
+    share_on_5cm_grid = base::mean(
       base::abs(
         .data[["trait_value"]] / 0.05 -
-          base::round(.data[["trait_value"]] / 0.05)
+          base::round(x = .data[["trait_value"]] / 0.05)
       ) < 1e-6
     ),
     .by = c(
@@ -300,20 +304,25 @@ readr::write_csv(
 #   it is the only height source
 vec_height_classes_478 <-
   base::c(0.05, 0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1, 1.5, 3, 10)
+
 data_height_478 <-
   data_height |>
   dplyr::filter(.data[["data_source_id"]] == 478L) |>
   dplyr::mutate(
     is_on_class_set =
-      base::round(.data[["trait_value"]], 6) %in% vec_height_classes_478
+      base::round(x = .data[["trait_value"]], digits = 6L) %in%
+      vec_height_classes_478
   )
+
 vec_taxa_478 <-
   base::unique(data_height_478[["taxon_name"]])
+
 vec_taxa_other_sources <-
   data_height |>
   dplyr::filter(.data[["data_source_id"]] != 478L) |>
   dplyr::pull("taxon_name") |>
   base::unique()
+
 data_height_478_datasets <-
   data_height_478 |>
   dplyr::summarise(

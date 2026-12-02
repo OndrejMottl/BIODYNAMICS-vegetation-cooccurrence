@@ -5,11 +5,13 @@ testthat::test_that(
       base::tempfile(fileext = ".csv")
     readr::write_csv(
       tibble::tibble(wrong_column = "value"),
-      path_rules
+      file = path_rules
     )
 
     testthat::expect_error(
-      load_trait_source_scale_rules(path_rules),
+      load_trait_source_scale_rules(
+        path_trait_source_scale_rules = path_rules
+      ),
       regexp = "canonical columns"
     )
   }
@@ -36,11 +38,13 @@ testthat::test_that(
         reviewer = character(),
         reviewed_at = character()
       ),
-      path_rules
+      file = path_rules
     )
 
     data_rules <-
-      load_trait_source_scale_rules(path_rules)
+      load_trait_source_scale_rules(
+        path_trait_source_scale_rules = path_rules
+      )
 
     testthat::expect_s3_class(data_rules, "tbl_df")
     testthat::expect_type(data_rules[["data_source_id"]], "integer")
@@ -71,12 +75,14 @@ testthat::test_that(
         reviewer = "Reviewer",
         reviewed_at = "2026-12-02"
       ),
-      path_rules,
+      file = path_rules,
       na = ""
     )
 
     data_rules <-
-      load_trait_source_scale_rules(path_rules)
+      load_trait_source_scale_rules(
+        path_trait_source_scale_rules = path_rules
+      )
 
     testthat::expect_type(data_rules[["dataset_id"]], "integer")
     testthat::expect_identical(data_rules[["dataset_id"]], 2L)
@@ -106,12 +112,14 @@ testthat::test_that(
         reviewer = "Reviewer",
         reviewed_at = "2026-08-28"
       ),
-      path_rules,
+      file = path_rules,
       na = ""
     )
 
     data_rules <-
-      load_trait_source_scale_rules(path_rules)
+      load_trait_source_scale_rules(
+        path_trait_source_scale_rules = path_rules
+      )
 
     testthat::expect_identical(
       base::names(data_rules),
