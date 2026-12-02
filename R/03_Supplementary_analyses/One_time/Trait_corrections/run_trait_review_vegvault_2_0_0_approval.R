@@ -47,10 +47,12 @@ source(here::here("R/___setup_project___.R"))
 list_approval_records <-
   base::list(
     raw = base::list(
-      proposals_sha256 = NA_character_,
-      resolutions_sha256 = NA_character_,
-      reviewer = NA_character_,
-      reviewed_at = NA_character_
+      proposals_sha256 =
+        "3feb4f3eabd552338a746a53415955761b99a3f97085f5c79b29fa4fdc1dfa8c",
+      resolutions_sha256 =
+        "f054f13b1eeb01733d3d4a7dadc65e823dfd0398f6a8c9daf8d9da5009878892",
+      reviewer = "OndrejMottl",
+      reviewed_at = "2026-12-02"
     ),
     classified = base::list(
       proposals_sha256 = NA_character_,

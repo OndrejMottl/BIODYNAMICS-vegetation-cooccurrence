@@ -2,11 +2,11 @@
 
 ## Status
 
-Proposals only; nothing is approved. Built from VegVault 2.0.0 (manifest `94516fdfe161eb20031708f458e7bacd435841680d0054925a6ec7d8659c98a0`) on 2026-11-27.
+Proposals only; nothing is approved. Built from VegVault 2.0.0 (manifest `94516fdfe161eb20031708f458e7bacd435841680d0054925a6ec7d8659c98a0`) on 2026-12-02.
 
-5223 candidates: 5172 with an automated proposal, 51 in the human review queue. 21 automated proposals set aside a queue suggestion.
+5199 candidates: 5154 with an automated proposal, 45 in the human review queue. 21 automated proposals set aside a queue suggestion.
 
-Proposal file: `trait_review_proposals.csv` in `Data/Temp/Trait_corrections/raw/vegvault_2_0_0_triage/`, SHA-256 `239c7bce684d911c8261f2c4a86dcaf4175e7151c15132018348c37b9a6c9ee2`.
+Proposal file: `trait_review_proposals.csv` in `Data/Temp/Trait_corrections/raw/vegvault_2_0_0_triage/`, SHA-256 `3feb4f3eabd552338a746a53415955761b99a3f97085f5c79b29fa4fdc1dfa8c`.
 
 ## Proposals by domain, source and action
 
@@ -14,13 +14,13 @@ Proposal file: `trait_review_proposals.csv` in `Data/Temp/Trait_corrections/raw/
 |:-----------------------------------|:---------------|:-------|------------:|
 |Diaspore mass                       |policy          |none    |           84|
 |Diaspore mass                       |queue           |NA      |            1|
-|Leaf Area                           |closure         |none    |            7|
+|Leaf Area                           |closure         |none    |            6|
 |Leaf Area                           |policy          |exclude |            3|
-|Leaf Area                           |policy          |none    |         1420|
+|Leaf Area                           |policy          |none    |         1414|
 |Leaf Area                           |queue           |scale   |            1|
-|Leaf Area                           |queue           |NA      |           13|
-|Leaf mass per area                  |policy          |none    |         1636|
-|Leaf mass per area                  |queue           |NA      |           10|
+|Leaf Area                           |queue           |NA      |           11|
+|Leaf mass per area                  |policy          |none    |         1625|
+|Leaf mass per area                  |queue           |NA      |            6|
 |Leaf nitrogen content per unit mass |closure         |none    |            2|
 |Leaf nitrogen content per unit mass |policy          |none    |          625|
 |Leaf nitrogen content per unit mass |queue           |NA      |            1|
