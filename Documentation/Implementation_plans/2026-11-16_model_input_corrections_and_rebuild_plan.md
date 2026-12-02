@@ -144,7 +144,7 @@ Stage B runs in four phases. Each phase starts only after Ondřej's go-ahead for
    - the raw approval, the classified sorting, an AI round on the classified queue, the classified approval, and the trait analysis release;
    - every approval record names the AI round and "student check pending".
    This is the follow-up pull request announced in [#217].
-4. **Evidence.** Save the modern compute estimate and the CZ timing comparison as an evidence README under `Documentation/Reports/Model_evaluation/`.
+4. **Evidence.** Save the modern compute estimate and the CZ timing comparison as an evidence README under `Documentation/Reports/Model_evaluation/`. *Done 1 Dec 2026:* `Documentation/Reports/Model_evaluation/modern_genus_refit_cost_2026-12/`, written by `R/03_Supplementary_analyses/One_time/Staged_rebuild/estimate_modern_genus_refit_cost.R`; about 206 GPU hours (121-363 h) for the modern genus units, against 34 h recorded in October.
 5. **Run set-up for B1.**
    - The fossil spatial pipeline maps genus, family and functional type in every store (`pipeline_paleo_spatial_resolution.R`). B1 builds only the genus and family branches. *Implemented in [#223] (1 Dec 2026):*
      - the pipeline maps genus and family separately from functional type, so the genus and family branches no longer depend on the functional-type classification file or the trait store; target names are unchanged;
