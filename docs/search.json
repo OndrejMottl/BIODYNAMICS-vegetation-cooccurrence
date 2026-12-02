@@ -2607,18 +2607,6 @@
     ]
   },
   {
-    "objectID": "Documentation/Website/Documentation/Functions/apply_trait_source_scale_rules.html",
-    "href": "Documentation/Website/Documentation/Functions/apply_trait_source_scale_rules.html",
-    "title": "apply_trait_source_scale_rules()",
-    "section": "",
-    "text": "apply_trait_source_scale_rules\n\n\nR Documentation\n\n\n\n\nApply Trait Source Scale Rules\n\n\nDescription\n\n\nApplies approved whole-source scaling rules once and records each changed trait value with its stable VegVault identifiers.\n\n\nUsage\n\napply_trait_source_scale_rules(\n  data_trait_records,\n  data_trait_source_scale_rules\n)\n\n\nArguments\n\n\n\n\ndata_trait_records\n\n\n\nUntouched trait records containing source and record identifiers.\n\n\n\n\n\ndata_trait_source_scale_rules\n\n\n\nValidated source-scale rules.\n\n\n\n\n\nValue\n\n\nA named list with source-scaled records and rule- and record-level audits.\n\n\n\n\n\n\n\n\n Back to top",
-    "crumbs": [
-      "Code Reference",
-      "Functions",
-      "apply_trait_source_scale_rules()"
-    ]
-  },
-  {
     "objectID": "Documentation/Website/Documentation/Functions/apply_r_architecture_exceptions.html",
     "href": "Documentation/Website/Documentation/Functions/apply_r_architecture_exceptions.html",
     "title": "apply_r_architecture_exceptions()",
@@ -5622,6 +5610,18 @@
       "Code Reference",
       "Functions",
       "select_pipeline_target_names_for_resolutions()"
+    ]
+  },
+  {
+    "objectID": "Documentation/Website/Documentation/Functions/prepare_trait_records_by_source_rules.html",
+    "href": "Documentation/Website/Documentation/Functions/prepare_trait_records_by_source_rules.html",
+    "title": "prepare_trait_records_by_source_rules()",
+    "section": "",
+    "text": "prepare_trait_records_by_source_rules\n\n\nR Documentation\n\n\n\n\nPrepare Trait Records by Source Rules\n\n\nDescription\n\n\nPrepares trait records with the approved source rules: ‘\"scale\"’ rules multiply the selected trait values, ‘\"exclude\"’ rules remove the selected records. Each changed or removed record is recorded with its stable VegVault identifiers.\n\n\nUsage\n\nprepare_trait_records_by_source_rules(\n  data_trait_records,\n  data_trait_source_scale_rules\n)\n\n\nArguments\n\n\n\n\ndata_trait_records\n\n\n\nUntouched trait records containing source and record identifiers. Records without a data source (‘NA’) match no rule.\n\n\n\n\n\ndata_trait_source_scale_rules\n\n\n\nValidated source rules. Rules that are not ‘approved’ are ignored, and the rule set may have no rows. Without the ‘rule_action’ and ‘dataset_id’ columns, every rule scales a whole source.\n\n\n\n\n\nDetails\n\n\nEvery rule selects records from the untouched input, so the order of the rules does not matter; [validate_trait_source_scale_rules()] rejects approved rules that select the same record. The list element names keep the word \"scale\" because the pipeline targets that expose them are persisted under those names; they hold scaled and excluded records alike.\n\n\nValue\n\n\nA named list with the source-corrected records (‘data_trait_records_source_scaled’), a rule-level audit (‘data_source_scale_rule_audit’), a record-level audit of scaled records (‘data_source_scale_record_audit’) and a record-level audit of excluded records (‘data_source_exclusion_record_audit’). Without approved rules, the records are returned unchanged and the audits have no rows but the same columns and types as when rules apply.\n\n\nSee Also\n\n\n[validate_trait_source_scale_rules()], [save_trait_source_scale_report()]\n\n\n\n\n\n\n\n\n Back to top",
+    "crumbs": [
+      "Code Reference",
+      "Functions",
+      "prepare_trait_records_by_source_rules()"
     ]
   }
 ]

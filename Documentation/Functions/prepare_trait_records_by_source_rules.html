@@ -1,4 +1,4 @@
-<!DOCTYPE html><html><head><title>R: Apply Trait Source Scale Rules</title>
+<!DOCTYPE html><html><head><title>R: Prepare Trait Records by Source Rules</title>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
@@ -14,22 +14,22 @@ function processMathHTML() {
 <link rel="stylesheet" type="text/css" href="R.css" />
 </head><body><div class="container"><main>
 
-<table style="width: 100%;"><tr><td>apply_trait_source_scale_rules</td><td style="text-align: right;">R Documentation</td></tr></table>
+<table style="width: 100%;"><tr><td>prepare_trait_records_by_source_rules</td><td style="text-align: right;">R Documentation</td></tr></table>
 
-<h2>Apply Trait Source Scale Rules</h2>
+<h2>Prepare Trait Records by Source Rules</h2>
 
 <h3>Description</h3>
 
-<p>Applies approved source rules once: '&quot;scale&quot;' rules multiply the
-selected trait values, '&quot;exclude&quot;' rules remove the selected records.
-Each changed or removed record is recorded with its stable VegVault
-identifiers.
+<p>Prepares trait records with the approved source rules: '&quot;scale&quot;' rules
+multiply the selected trait values, '&quot;exclude&quot;' rules remove the
+selected records. Each changed or removed record is recorded with its
+stable VegVault identifiers.
 </p>
 
 
 <h3>Usage</h3>
 
-<pre><code class='language-R'>apply_trait_source_scale_rules(
+<pre><code class='language-R'>prepare_trait_records_by_source_rules(
   data_trait_records,
   data_trait_source_scale_rules
 )
@@ -57,7 +57,10 @@ and the rule set may have no rows. Without the 'rule_action' and
 
 <p>Every rule selects records from the untouched input, so the order of
 the rules does not matter; [validate_trait_source_scale_rules()]
-rejects approved rules that select the same record.
+rejects approved rules that select the same record. The list element
+names keep the word &quot;scale&quot; because the pipeline targets that expose
+them are persisted under those names; they hold scaled and excluded
+records alike.
 </p>
 
 

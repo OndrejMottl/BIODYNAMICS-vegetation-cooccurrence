@@ -2,9 +2,9 @@ Validate Trait Source Scale Rules
 
 Description:
 
-     Fails closed unless source rules match the VegVault release,
-     source metadata, selectors, and expected record counts exactly. A
-     rule either scales or excludes the records it selects.
+     Stops with an error unless source rules match the VegVault
+     release, source metadata, selectors, and expected record counts
+     exactly. A rule either scales or excludes the records it selects.
 
 Usage:
 
@@ -56,4 +56,5 @@ Value:
 See Also:
 
      [load_trait_source_scale_rules()],
-     [apply_trait_source_scale_rules()], [validate_vegvault_release()]
+     [prepare_trait_records_by_source_rules()],
+     [validate_vegvault_release()]

@@ -20,13 +20,13 @@ Usage:
 Arguments:
 
 data_trait_source_scale_rule_audit: Rule-level audit from
-          [apply_trait_source_scale_rules()]. When it has an
+          [prepare_trait_records_by_source_rules()]. When it has an
           `n_excluded` column, the report also states how many records
           exclusion rules removed.
 
 data_trait_source_scale_record_audit: Record-level audit of scaled
-          records from [apply_trait_source_scale_rules()]; the count
-          table covers these only.
+          records from [prepare_trait_records_by_source_rules()]; the
+          count table covers these only.
 
 data_trait_review_application_audit: Review-layer application audit
           with `n_source_satisfied`.
@@ -52,5 +52,5 @@ Value:
 
 See Also:
 
-     [apply_trait_source_scale_rules()],
+     [prepare_trait_records_by_source_rules()],
      [validate_trait_source_scale_rules()]

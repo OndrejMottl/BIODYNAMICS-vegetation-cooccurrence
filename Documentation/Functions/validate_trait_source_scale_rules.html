@@ -20,9 +20,9 @@ function processMathHTML() {
 
 <h3>Description</h3>
 
-<p>Fails closed unless source rules match the VegVault release, source
-metadata, selectors, and expected record counts exactly. A rule either
-scales or excludes the records it selects.
+<p>Stops with an error unless source rules match the VegVault release,
+source metadata, selectors, and expected record counts exactly. A rule
+either scales or excludes the records it selects.
 </p>
 
 
@@ -91,7 +91,7 @@ identifiers of earlier whole-source scale rules are unchanged.
 <h3>See Also</h3>
 
 <p>[load_trait_source_scale_rules()],
-[apply_trait_source_scale_rules()], [validate_vegvault_release()]
+[prepare_trait_records_by_source_rules()], [validate_vegvault_release()]
 </p>
 
 </main>

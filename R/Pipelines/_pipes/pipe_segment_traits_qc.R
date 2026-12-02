@@ -120,7 +120,7 @@ pipe_segment_traits_qc <-
     targets::tar_target(
       description = "Apply approved VegVault source-scale rules",
       name = list_trait_source_scale_application,
-      command = apply_trait_source_scale_rules(
+      command = prepare_trait_records_by_source_rules(
         data_trait_records = data_traits_raw,
         data_trait_source_scale_rules =
           data_trait_source_scale_rules_validated

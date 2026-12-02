@@ -49,7 +49,7 @@
 #'
 #' Only positive per-taxon medians enter the ratios.
 #' @seealso [validate_trait_source_scale_rules()],
-#'   [apply_trait_source_scale_rules()]
+#'   [prepare_trait_records_by_source_rules()]
 #' @export
 classify_trait_source_rule_retirement <- function(
     data_source_scale_rules,

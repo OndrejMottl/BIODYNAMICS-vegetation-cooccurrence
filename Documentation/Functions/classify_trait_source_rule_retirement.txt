@@ -77,4 +77,4 @@ Value:
 See Also:
 
      [validate_trait_source_scale_rules()],
-     [apply_trait_source_scale_rules()]
+     [prepare_trait_records_by_source_rules()]

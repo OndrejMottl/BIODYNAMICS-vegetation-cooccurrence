@@ -44,14 +44,14 @@ VegVault release.
 <table role = "presentation">
 <tr><td><code id="data_trait_source_scale_rule_audit">data_trait_source_scale_rule_audit</code></td>
 <td>
-<p>Rule-level audit from [apply_trait_source_scale_rules()]. When it has an
-'n_excluded' column, the report also states how many records exclusion
-rules removed.</p>
+<p>Rule-level audit from [prepare_trait_records_by_source_rules()]. When
+it has an 'n_excluded' column, the report also states how many records
+exclusion rules removed.</p>
 </td></tr>
 <tr><td><code id="data_trait_source_scale_record_audit">data_trait_source_scale_record_audit</code></td>
 <td>
 <p>Record-level audit of scaled records from
-[apply_trait_source_scale_rules()]; the count table covers these only.</p>
+[prepare_trait_records_by_source_rules()]; the count table covers these only.</p>
 </td></tr>
 <tr><td><code id="data_trait_review_application_audit">data_trait_review_application_audit</code></td>
 <td>
@@ -89,7 +89,7 @@ count table is then written with its header only.
 
 <h3>See Also</h3>
 
-<p>[apply_trait_source_scale_rules()],
+<p>[prepare_trait_records_by_source_rules()],
 [validate_trait_source_scale_rules()]
 </p>
 

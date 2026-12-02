@@ -24,7 +24,7 @@ testthat::test_that(
       )
 
     list_result <-
-      apply_trait_source_scale_rules(data_records, data_rules)
+      prepare_trait_records_by_source_rules(data_records, data_rules)
     data_corrected <-
       list_result[["data_trait_records_source_scaled"]]
     data_record_audit <-
@@ -72,7 +72,7 @@ testthat::test_that(
       )
 
     list_result <-
-      apply_trait_source_scale_rules(
+      prepare_trait_records_by_source_rules(
         data_trait_records = data_records,
         data_trait_source_scale_rules = data_rules
       )
@@ -117,17 +117,17 @@ testthat::test_that(
       )
 
     list_reference <-
-      apply_trait_source_scale_rules(
+      prepare_trait_records_by_source_rules(
         data_trait_records = data_records,
         data_trait_source_scale_rules = data_rules
       )
     list_no_rules <-
-      apply_trait_source_scale_rules(
+      prepare_trait_records_by_source_rules(
         data_trait_records = data_records,
         data_trait_source_scale_rules = data_rules[0L, ]
       )
     list_unapproved <-
-      apply_trait_source_scale_rules(
+      prepare_trait_records_by_source_rules(
         data_trait_records = data_records,
         data_trait_source_scale_rules = data_rules |>
           dplyr::mutate(review_status = "proposed")
@@ -179,7 +179,7 @@ testthat::test_that(
       )
 
     testthat::expect_error(
-      apply_trait_source_scale_rules(data_records, data_rules),
+      prepare_trait_records_by_source_rules(data_records, data_rules),
       regexp = "unique record identifiers"
     )
   }
@@ -213,7 +213,7 @@ testthat::test_that(
       )
 
     list_result <-
-      apply_trait_source_scale_rules(data_records, data_rules)
+      prepare_trait_records_by_source_rules(data_records, data_rules)
     data_kept <-
       list_result[["data_trait_records_source_scaled"]]
     data_exclusion_audit <-
@@ -274,7 +274,7 @@ testthat::test_that(
       )
 
     list_result <-
-      apply_trait_source_scale_rules(data_records, data_rules)
+      prepare_trait_records_by_source_rules(data_records, data_rules)
     data_kept <-
       list_result[["data_trait_records_source_scaled"]]
 
@@ -321,7 +321,7 @@ testthat::test_that(
       )
 
     list_result <-
-      apply_trait_source_scale_rules(data_records, data_rules)
+      prepare_trait_records_by_source_rules(data_records, data_rules)
 
     testthat::expect_equal(
       list_result[["data_trait_records_source_scaled"]][["trait_value"]],
@@ -334,6 +334,55 @@ testthat::test_that(
     testthat::expect_equal(
       base::nrow(list_result[["data_source_exclusion_record_audit"]]),
       0L
+    )
+  }
+)
+
+testthat::test_that(
+  "a scale rule with a dataset scales only that dataset",
+  {
+    data_records <-
+      tibble::tibble(
+        dataset_id = base::c(1L, 2L, 2L),
+        sample_id = base::c(11L, 12L, 13L),
+        trait_id = base::c(21L, 22L, 23L),
+        taxon_id = base::c(31L, 32L, 33L),
+        taxon_name = base::c("A", "B", "C"),
+        data_source_id = 137L,
+        trait_domain_name = "Leaf Area",
+        trait_name = "leaf area",
+        trait_value = base::c(1, 2, 3)
+      )
+    data_rules <-
+      tibble::tibble(
+        source_scale_rule_id = "rule-137-2",
+        data_source_id = 137L,
+        dataset_id = 2L,
+        trait_domain_name = "Leaf Area",
+        trait_name = "",
+        rule_action = "scale",
+        scale_factor = 10,
+        review_status = "approved"
+      )
+
+    list_result <-
+      prepare_trait_records_by_source_rules(data_records, data_rules)
+
+    testthat::expect_equal(
+      list_result[["data_trait_records_source_scaled"]][["trait_value"]],
+      base::c(1, 20, 30)
+    )
+    testthat::expect_equal(
+      list_result[["data_source_scale_record_audit"]][["sample_id"]],
+      base::c(12L, 13L)
+    )
+    testthat::expect_equal(
+      list_result[["data_source_scale_rule_audit"]][["dataset_id"]],
+      2L
+    )
+    testthat::expect_equal(
+      list_result[["data_source_scale_rule_audit"]][["n_scaled"]],
+      2L
     )
   }
 )

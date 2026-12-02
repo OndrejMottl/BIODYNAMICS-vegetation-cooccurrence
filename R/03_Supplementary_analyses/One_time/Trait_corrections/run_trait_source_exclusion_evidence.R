@@ -11,16 +11,23 @@
 #----------------------------------------------------------#
 # One-time runner of the VegVault 2.0.0 trait review. It writes the
 #   evidence behind the approved exclusion rules in
-#   Data/Input/Trait_corrections/VegVault_2_0_0/trait_source_scale_rules.csv:
+#   Data/Input/Trait_corrections/VegVault_2_0_0/trait_source_scale_rules.csv
+#   and behind the decision to keep the plant-height values:
 #   - AlpinePlants_Austria (data source 122): leaf mass per area values
 #     compared with the same taxa from other sources;
-#   - leaf-area datasets that hold leaf-size class values instead of
-#     measurements (at least 10 taxa and at most 8 distinct values).
+#   - datasets of every trait domain with at least 10 taxa and at most 8
+#     distinct values, and the values of such leaf-area datasets, which
+#     hold leaf-size classes instead of measurements;
+#   - plant-height datasets with few distinct values, and how the values
+#     of The Xylem/Phloem Database (data source 478) lie on a class set.
 # Inputs: data_traits_raw of the VegVault 2.0.0 trait store under
 #   Data/Temp (read-only).
 # Outputs (Outputs/Reports/Trait_corrections/raw/):
 #   - trait_source_exclusion_alpineplants_lma_ratios.csv
 #   - trait_source_exclusion_class_valued_values.csv
+#   - trait_class_valued_datasets_2026-12-01.csv
+#   - trait_height_few_value_datasets_2026-12-02.csv
+#   - trait_height_source_478_summary.csv
 # The rule rows themselves are written by hand and approved by the
 #   reviewer of record; this runner changes no input file.
 
@@ -120,11 +127,11 @@ data_lma |>
 data_alpineplants_ratios |>
   dplyr::summarise(
     n_taxa_compared = dplyr::n(),
-    ratio_q10 = stats::quantile(.data[["ratio"]], 0.10),
-    ratio_q25 = stats::quantile(.data[["ratio"]], 0.25),
+    ratio_lwr_80 = stats::quantile(.data[["ratio"]], 0.10),
+    ratio_lwr_50 = stats::quantile(.data[["ratio"]], 0.25),
     ratio_median = stats::median(.data[["ratio"]]),
-    ratio_q75 = stats::quantile(.data[["ratio"]], 0.75),
-    ratio_q90 = stats::quantile(.data[["ratio"]], 0.90)
+    ratio_upr_50 = stats::quantile(.data[["ratio"]], 0.75),
+    ratio_upr_80 = stats::quantile(.data[["ratio"]], 0.90)
   ) |>
   base::print()
 
@@ -152,7 +159,7 @@ data_class_values <-
   dplyr::filter(.data[["trait_domain_name"]] == "Leaf Area") |>
   dplyr::semi_join(
     data_class_datasets,
-    by = c("dataset_id", "dataset_name", "data_source_id")
+    by = dplyr::join_by("dataset_id", "dataset_name", "data_source_id")
   ) |>
   dplyr::count(
     .data[["data_source_id"]],
@@ -179,3 +186,165 @@ readr::write_csv(
 data_class_datasets |>
   dplyr::arrange(.data[["data_source_id"]], .data[["dataset_id"]]) |>
   base::print(n = Inf)
+
+
+#----------------------------------------------------------#
+# 3. Datasets with few distinct values in every domain -----
+#----------------------------------------------------------#
+
+data_few_value_datasets <-
+  data_traits_raw |>
+  dplyr::summarise(
+    n_records = dplyr::n(),
+    n_taxa = dplyr::n_distinct(.data[["taxon_name"]]),
+    n_values = dplyr::n_distinct(.data[["trait_value"]]),
+    .by = c(
+      "dataset_id",
+      "dataset_name",
+      "data_source_id",
+      "trait_domain_name"
+    )
+  ) |>
+  dplyr::filter(
+    .data[["n_taxa"]] >= 10L,
+    .data[["n_values"]] <= 8L
+  ) |>
+  dplyr::arrange(
+    .data[["trait_domain_name"]],
+    .data[["n_values"]]
+  )
+
+readr::write_csv(
+  data_few_value_datasets,
+  base::file.path(
+    dir_output,
+    "trait_class_valued_datasets_2026-12-01.csv"
+  )
+)
+
+data_few_value_datasets |>
+  dplyr::count(.data[["trait_domain_name"]], name = "n_datasets") |>
+  base::print()
+
+
+#----------------------------------------------------------#
+# 4. Plant height: few-value datasets and source 478 -----
+#----------------------------------------------------------#
+
+data_height <-
+  data_traits_raw |>
+  dplyr::filter(.data[["trait_domain_name"]] == "Plant heigh")
+data_height_with_source <-
+  data_height |>
+  dplyr::filter(!base::is.na(.data[["data_source_id"]]))
+
+data_height_sources <-
+  data_height |>
+  dplyr::summarise(
+    src_records = dplyr::n(),
+    src_datasets = dplyr::n_distinct(.data[["dataset_id"]]),
+    .by = "data_source_id"
+  )
+
+# The values column lists up to 12 distinct values (4 significant
+#   digits); the grid share is the share of values on a 0.05 m step
+data_height_few_value_datasets <-
+  data_height |>
+  dplyr::summarise(
+    n_records = dplyr::n(),
+    n_taxa = dplyr::n_distinct(.data[["taxon_name"]]),
+    n_values = dplyr::n_distinct(.data[["trait_value"]]),
+    values = stringr::str_c(
+      utils::head(
+        base::sort(base::unique(base::signif(.data[["trait_value"]], 4))),
+        12L
+      ),
+      collapse = " "
+    ),
+    share_on_0.05m_grid = base::mean(
+      base::abs(
+        .data[["trait_value"]] / 0.05 -
+          base::round(.data[["trait_value"]] / 0.05)
+      ) < 1e-6
+    ),
+    .by = c(
+      "data_source_id",
+      "dataset_id",
+      "dataset_name",
+      "conversion_rule_key"
+    )
+  ) |>
+  dplyr::filter(
+    .data[["n_taxa"]] >= 10L,
+    .data[["n_values"]] <= 8L
+  ) |>
+  dplyr::arrange(
+    .data[["data_source_id"]],
+    .data[["n_values"]],
+    .data[["dataset_id"]]
+  ) |>
+  dplyr::left_join(
+    data_height_sources,
+    by = dplyr::join_by("data_source_id")
+  )
+
+readr::write_csv(
+  data_height_few_value_datasets,
+  base::file.path(
+    dir_output,
+    "trait_height_few_value_datasets_2026-12-02.csv"
+  )
+)
+
+# Source 478: share of values on its class set, and the taxa for which
+#   it is the only height source
+vec_height_classes_478 <-
+  base::c(0.05, 0.1, 0.2, 0.3, 0.4, 0.6, 0.8, 1, 1.5, 3, 10)
+data_height_478 <-
+  data_height |>
+  dplyr::filter(.data[["data_source_id"]] == 478L) |>
+  dplyr::mutate(
+    is_on_class_set =
+      base::round(.data[["trait_value"]], 6) %in% vec_height_classes_478
+  )
+vec_taxa_478 <-
+  base::unique(data_height_478[["taxon_name"]])
+vec_taxa_other_sources <-
+  data_height |>
+  dplyr::filter(.data[["data_source_id"]] != 478L) |>
+  dplyr::pull("taxon_name") |>
+  base::unique()
+data_height_478_datasets <-
+  data_height_478 |>
+  dplyr::summarise(
+    share_on_class_set = base::mean(.data[["is_on_class_set"]]),
+    .by = "dataset_id"
+  )
+
+data_height_478_summary <-
+  tibble::tibble(
+    data_source_id = 478L,
+    class_set_m = stringr::str_c(vec_height_classes_478, collapse = " "),
+    n_records = base::nrow(data_height_478),
+    n_datasets = base::nrow(data_height_478_datasets),
+    n_taxa = base::length(vec_taxa_478),
+    share_on_class_set = base::mean(data_height_478[["is_on_class_set"]]),
+    n_datasets_all_on_class_set = base::sum(
+      data_height_478_datasets[["share_on_class_set"]] == 1
+    ),
+    n_taxa_only_source = base::sum(
+      !vec_taxa_478 %in% vec_taxa_other_sources
+    ),
+    n_taxa_all_sources =
+      dplyr::n_distinct(data_height_with_source[["taxon_name"]])
+  )
+
+readr::write_csv(
+  data_height_478_summary,
+  base::file.path(
+    dir_output,
+    "trait_height_source_478_summary.csv"
+  )
+)
+
+base::print(data_height_478_summary, width = Inf)

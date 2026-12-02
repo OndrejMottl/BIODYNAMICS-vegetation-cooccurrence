@@ -1,8 +1,8 @@
 #' @title Validate Trait Source Scale Rules
 #' @description
-#' Fails closed unless source rules match the VegVault release, source
-#' metadata, selectors, and expected record counts exactly. A rule either
-#' scales or excludes the records it selects.
+#' Stops with an error unless source rules match the VegVault release,
+#' source metadata, selectors, and expected record counts exactly. A rule
+#' either scales or excludes the records it selects.
 #' @param data_trait_source_scale_rules
 #' Rules loaded by [load_trait_source_scale_rules()]. A rule set with no
 #' rows is valid. Without the `dataset_id` and `rule_action` columns, every
@@ -33,7 +33,7 @@
 #' dataset selector, `|rule_action|dataset_id` is appended, so the
 #' identifiers of earlier whole-source scale rules are unchanged.
 #' @seealso [load_trait_source_scale_rules()],
-#'   [apply_trait_source_scale_rules()], [validate_vegvault_release()]
+#'   [prepare_trait_records_by_source_rules()], [validate_vegvault_release()]
 #' @export
 validate_trait_source_scale_rules <- function(
     data_trait_source_scale_rules,
@@ -76,18 +76,22 @@ validate_trait_source_scale_rules <- function(
     msg = "Source-scale inputs are missing required columns."
   )
 
-  # Rules written before exclusion rules existed scale whole sources
-  data_rules_checked <- data_trait_source_scale_rules
-  if (
-    !"dataset_id" %in% base::names(data_rules_checked)
-  ) {
-    data_rules_checked[["dataset_id"]] <- NA_integer_
-  }
-  if (
-    !"rule_action" %in% base::names(data_rules_checked)
-  ) {
-    data_rules_checked[["rule_action"]] <- "scale"
-  }
+  # Rule files without the dataset and action columns scale whole sources
+  list_rule_defaults <-
+    base::list(
+      dataset_id = NA_integer_,
+      rule_action = "scale"
+    )
+  vec_missing_rule_columns <-
+    base::setdiff(
+      base::names(list_rule_defaults),
+      base::names(data_trait_source_scale_rules)
+    )
+  data_rules_checked <-
+    data_trait_source_scale_rules |>
+    dplyr::mutate(
+      !!!list_rule_defaults[vec_missing_rule_columns]
+    )
 
   validate_vegvault_release(
     path_to_vegvault = path_vegvault,
@@ -109,16 +113,15 @@ validate_trait_source_scale_rules <- function(
       "reviewed_at"
     )
   has_edge_whitespace <-
-    base::vapply(
-      data_rules_checked[character_columns],
-      function(column_value) {
+    purrr::map_lgl(
+      .x = data_rules_checked[character_columns],
+      .f = ~ {
         base::any(
-          !base::is.na(column_value) &
-            column_value != stringr::str_trim(column_value),
+          !base::is.na(.x) &
+            .x != stringr::str_trim(.x),
           na.rm = TRUE
         )
-      },
-      logical(1L)
+      }
     )
   if (
     base::any(has_edge_whitespace)
@@ -138,12 +141,11 @@ validate_trait_source_scale_rules <- function(
       "review_status"
     )
   has_missing_text <-
-    base::vapply(
-      data_rules_checked[required_text_columns],
-      function(column_value) {
-        base::any(base::is.na(column_value) | column_value == "")
-      },
-      logical(1L)
+    purrr::map_lgl(
+      .x = data_rules_checked[required_text_columns],
+      .f = ~ {
+        base::any(base::is.na(.x) | .x == "")
+      }
     )
   if (
     base::any(has_missing_text)
@@ -340,6 +342,20 @@ validate_trait_source_scale_rules <- function(
     cli::cli_abort("Source-scale rule hashes do not match their contract.")
   }
 
+  # Records without a trait-name or dataset column match only rules that
+  #   select any trait name or dataset
+  vec_record_trait_name <-
+    purrr::pluck(
+      data_trait_records,
+      "trait_name",
+      .default = NA_character_
+    )
+  vec_record_dataset_id <-
+    purrr::pluck(
+      data_trait_records,
+      "dataset_id",
+      .default = NA_integer_
+    )
   matched_record_ids <-
     base::vector(
       "list",
@@ -351,31 +367,36 @@ validate_trait_source_scale_rules <- function(
   ) {
     rule <-
       data_rules_checked[rule_index, , drop = FALSE]
-    is_match <-
-      data_trait_records[["data_source_id"]] ==
-        rule[["data_source_id"]][[1L]] &
-      data_trait_records[["trait_domain_name"]] ==
-        rule[["trait_domain_name"]][[1L]]
     trait_name <- rule[["trait_name"]][[1L]]
+    dataset_id <- rule[["dataset_id"]][[1L]]
+    flag_any_trait_name <-
+      base::is.na(trait_name) || trait_name == ""
+    flag_any_dataset <-
+      base::is.na(dataset_id)
     if (
-      !base::is.na(trait_name) && trait_name != ""
+      !flag_any_trait_name
     ) {
       assertthat::assert_that(
         "trait_name" %in% base::names(data_trait_records),
         msg = "A source trait-name selector cannot match records."
       )
-      is_match <-
-        is_match & data_trait_records[["trait_name"]] == trait_name
     }
-    dataset_id <- rule[["dataset_id"]][[1L]]
-    if (
-      !base::is.na(dataset_id)
-    ) {
-      is_match <-
-        is_match & data_trait_records[["dataset_id"]] == dataset_id
-    }
-    is_match[base::is.na(is_match)] <- FALSE
-    matched_record_ids[[rule_index]] <- base::which(is_match)
+    # A rule without a trait name or dataset matches every one of them
+    is_match_raw <-
+      data_trait_records[["data_source_id"]] ==
+        rule[["data_source_id"]][[1L]] &
+      data_trait_records[["trait_domain_name"]] ==
+        rule[["trait_domain_name"]][[1L]] &
+      (
+        flag_any_trait_name |
+          vec_record_trait_name == trait_name
+      ) &
+      (
+        flag_any_dataset |
+          vec_record_dataset_id == dataset_id
+      )
+    matched_record_ids[[rule_index]] <-
+      base::which(is_match_raw)
   }
   vec_match_counts <- base::lengths(matched_record_ids)
   if (

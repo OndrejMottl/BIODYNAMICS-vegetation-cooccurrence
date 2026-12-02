@@ -4,12 +4,12 @@
 #' the approved VegVault source rules (scaling and exclusion) of one
 #' VegVault release.
 #' @param data_trait_source_scale_rule_audit
-#' Rule-level audit from [apply_trait_source_scale_rules()]. When it has an
-#' `n_excluded` column, the report also states how many records exclusion
-#' rules removed.
+#' Rule-level audit from [prepare_trait_records_by_source_rules()]. When
+#' it has an `n_excluded` column, the report also states how many records
+#' exclusion rules removed.
 #' @param data_trait_source_scale_record_audit
 #' Record-level audit of scaled records from
-#' [apply_trait_source_scale_rules()]; the count table covers these only.
+#' [prepare_trait_records_by_source_rules()]; the count table covers these only.
 #' @param data_trait_review_application_audit
 #' Review-layer application audit with `n_source_satisfied`.
 #' @param vegvault_version
@@ -25,7 +25,7 @@
 #' When no approved rule applies, the rule-level audit has no rows and the
 #' report states that the release has no approved source-scale rules. The
 #' count table is then written with its header only.
-#' @seealso [apply_trait_source_scale_rules()],
+#' @seealso [prepare_trait_records_by_source_rules()],
 #'   [validate_trait_source_scale_rules()]
 #' @export
 save_trait_source_scale_report <- function(

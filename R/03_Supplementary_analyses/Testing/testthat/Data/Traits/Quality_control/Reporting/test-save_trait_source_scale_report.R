@@ -83,7 +83,7 @@ testthat::test_that(
         review_status = base::character()
       )
     list_application <-
-      apply_trait_source_scale_rules(
+      prepare_trait_records_by_source_rules(
         data_trait_records = data_records,
         data_trait_source_scale_rules = data_rules
       )
