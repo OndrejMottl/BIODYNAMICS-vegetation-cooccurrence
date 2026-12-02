@@ -34,7 +34,7 @@ flowchart TD
 | reference | 14 |
 | scientific_reference | 2 |
 | sensitivity | 1 |
-| supplementary_or_processing | 55 |
+| supplementary_or_processing | 56 |
 | test | 501 |
 
 ## Function capabilities
@@ -183,7 +183,7 @@ flowchart TD
 
 | Contract type | Scope | Contracts |
 |---|---|---:|
-| literal_target | persisted_internal | 410 |
+| literal_target | persisted_internal | 411 |
 | literal_target | public_or_frozen_cv_review | 72 |
 
 ## Architecture exceptions

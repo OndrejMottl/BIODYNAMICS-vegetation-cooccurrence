@@ -25,7 +25,8 @@ function processMathHTML() {
 <h3>Description</h3>
 
 <p>Writes a durable Markdown audit and source-domain-taxon count table for
-the approved VegVault source-scaling rules of one VegVault release.
+the approved VegVault source rules (scaling and exclusion) of one
+VegVault release.
 </p>
 
 
@@ -47,11 +48,14 @@ the approved VegVault source-scaling rules of one VegVault release.
 <table role = "presentation">
 <tr><td><code id="data_trait_source_scale_rule_audit">data_trait_source_scale_rule_audit</code></td>
 <td>
-<p>Rule-level audit from [apply_trait_source_scale_rules()].</p>
+<p>Rule-level audit from [apply_trait_source_scale_rules()]. When it has an
+'n_excluded' column, the report also states how many records exclusion
+rules removed.</p>
 </td></tr>
 <tr><td><code id="data_trait_source_scale_record_audit">data_trait_source_scale_record_audit</code></td>
 <td>
-<p>Record-level audit from [apply_trait_source_scale_rules()].</p>
+<p>Record-level audit of scaled records from
+[apply_trait_source_scale_rules()]; the count table covers these only.</p>
 </td></tr>
 <tr><td><code id="data_trait_review_application_audit">data_trait_review_application_audit</code></td>
 <td>

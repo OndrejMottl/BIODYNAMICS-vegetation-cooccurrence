@@ -3,8 +3,8 @@ Save Trait Source Scale Report
 Description:
 
      Writes a durable Markdown audit and source-domain-taxon count
-     table for the approved VegVault source-scaling rules of one
-     VegVault release.
+     table for the approved VegVault source rules (scaling and
+     exclusion) of one VegVault release.
 
 Usage:
 
@@ -20,10 +20,13 @@ Usage:
 Arguments:
 
 data_trait_source_scale_rule_audit: Rule-level audit from
-          [apply_trait_source_scale_rules()].
+          [apply_trait_source_scale_rules()]. When it has an
+          `n_excluded` column, the report also states how many records
+          exclusion rules removed.
 
-data_trait_source_scale_record_audit: Record-level audit from
-          [apply_trait_source_scale_rules()].
+data_trait_source_scale_record_audit: Record-level audit of scaled
+          records from [apply_trait_source_scale_rules()]; the count
+          table covers these only.
 
 data_trait_review_application_audit: Review-layer application audit
           with `n_source_satisfied`.

@@ -2,8 +2,10 @@ Apply Trait Source Scale Rules
 
 Description:
 
-     Applies approved whole-source scaling rules once and records each
-     changed trait value with its stable VegVault identifiers.
+     Applies approved source rules once: `"scale"` rules multiply the
+     selected trait values, `"exclude"` rules remove the selected
+     records. Each changed or removed record is recorded with its
+     stable VegVault identifiers.
 
 Usage:
 
@@ -18,16 +20,28 @@ data_trait_records: Untouched trait records containing source and
           record identifiers. Records without a data source (`NA`)
           match no rule.
 
-data_trait_source_scale_rules: Validated source-scale rules. Rules that
-          are not `approved` are ignored, and the rule set may have no
-          rows.
+data_trait_source_scale_rules: Validated source rules. Rules that are
+          not `approved` are ignored, and the rule set may have no
+          rows. Without the `rule_action` and `dataset_id` columns,
+          every rule scales a whole source.
+
+Details:
+
+     Every rule selects records from the untouched input, so the order
+     of the rules does not matter;
+     [validate_trait_source_scale_rules()] rejects approved rules that
+     select the same record.
 
 Value:
 
-     A named list with source-scaled records and rule- and record-level
-     audits. Without approved rules, the records are returned unchanged
-     and both audits have no rows but the same columns and types as
-     when rules apply.
+     A named list with the source-corrected records
+     (`data_trait_records_source_scaled`), a rule-level audit
+     (`data_source_scale_rule_audit`), a record-level audit of scaled
+     records (`data_source_scale_record_audit`) and a record-level
+     audit of excluded records (`data_source_exclusion_record_audit`).
+     Without approved rules, the records are returned unchanged and the
+     audits have no rows but the same columns and types as when rules
+     apply.
 
 See Also:
 

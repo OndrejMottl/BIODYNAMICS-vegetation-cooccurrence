@@ -2,8 +2,9 @@ Validate Trait Source Scale Rules
 
 Description:
 
-     Fails closed unless source-scale rules match the VegVault release,
-     source metadata, selectors, and expected record counts exactly.
+     Fails closed unless source rules match the VegVault release,
+     source metadata, selectors, and expected record counts exactly. A
+     rule either scales or excludes the records it selects.
 
 Usage:
 
@@ -18,11 +19,12 @@ Arguments:
 
 data_trait_source_scale_rules: Rules loaded by
           [load_trait_source_scale_rules()]. A rule set with no rows is
-          valid.
+          valid. Without the `dataset_id` and `rule_action` columns,
+          every rule scales a whole source.
 
 data_trait_records: Untouched extracted trait records containing
-          `data_source_id`. Records without a data source (`NA`) match
-          no rule.
+          `data_source_id`, and `dataset_id` when a rule selects a
+          dataset. Records without a data source (`NA`) match no rule.
 
 path_vegvault: Character scalar path to the VegVault SQLite database.
 
@@ -37,6 +39,15 @@ Details:
      the release in `data_vegvault_release`. Every rule must then name
      that release in `vegvault_version`. The source descriptions are
      read from the file with a read-only connection.
+
+     A `"scale"` rule needs a positive finite `scale_factor`; an
+     `"exclude"` rule must leave it blank. `dataset_id`, when given,
+     restricts the rule to one dataset of the source. The rule
+     identifier is the SHA-256 of
+     `vegvault_version|data_source_id|trait_domain_name|`
+     `trait_name|scale_factor`; for an exclusion rule or a rule with a
+     dataset selector, `|rule_action|dataset_id` is appended, so the
+     identifiers of earlier whole-source scale rules are unchanged.
 
 Value:
 

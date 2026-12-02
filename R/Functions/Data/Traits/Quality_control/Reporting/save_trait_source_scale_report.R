@@ -1,11 +1,15 @@
 #' @title Save Trait Source Scale Report
 #' @description
 #' Writes a durable Markdown audit and source-domain-taxon count table for
-#' the approved VegVault source-scaling rules of one VegVault release.
+#' the approved VegVault source rules (scaling and exclusion) of one
+#' VegVault release.
 #' @param data_trait_source_scale_rule_audit
-#' Rule-level audit from [apply_trait_source_scale_rules()].
+#' Rule-level audit from [apply_trait_source_scale_rules()]. When it has an
+#' `n_excluded` column, the report also states how many records exclusion
+#' rules removed.
 #' @param data_trait_source_scale_record_audit
-#' Record-level audit from [apply_trait_source_scale_rules()].
+#' Record-level audit of scaled records from
+#' [apply_trait_source_scale_rules()]; the count table covers these only.
 #' @param data_trait_review_application_audit
 #' Review-layer application audit with `n_source_satisfied`.
 #' @param vegvault_version
@@ -90,6 +94,15 @@ save_trait_source_scale_report <- function(
     n_uniquely_scaled <- NA_integer_
   }
 
+  n_source_excluded <-
+    if (
+      "n_excluded" %in% base::names(data_trait_source_scale_rule_audit)
+    ) {
+      base::sum(data_trait_source_scale_rule_audit[["n_excluded"]])
+    } else {
+      0L
+    }
+
   flag_has_rules <-
     base::nrow(data_trait_source_scale_rule_audit) > 0L
 
@@ -100,9 +113,12 @@ save_trait_source_scale_report <- function(
       data_trait_source_scale_rule_audit |>
       dplyr::select(
         "data_source_id",
+        dplyr::any_of("dataset_id"),
         "trait_domain_name",
+        dplyr::any_of("rule_action"),
         "scale_factor",
         "n_scaled",
+        dplyr::any_of("n_excluded"),
         "value_min_before",
         "value_max_before",
         "value_min_after",
@@ -128,6 +144,11 @@ save_trait_source_scale_report <- function(
       stringr::str_glue(
         "Approved source rules scaled ",
         "{scales::comma(n_source_scaled, accuracy = 1)} records."
+      ),
+      "",
+      stringr::str_glue(
+        "Approved source exclusion rules excluded ",
+        "{scales::comma(n_source_excluded, accuracy = 1)} records."
       ),
       "",
       stringr::str_glue(

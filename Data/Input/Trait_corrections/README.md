@@ -22,7 +22,7 @@ The pipeline chooses the folder from the release record of `Data/Input/VegVault.
 | File | Content |
 | --- | --- |
 | `trait_domain_units.csv` | One row per trait domain: the unit of all its values, the evidence status, inclusion in the primary analysis, and the review fields. |
-| `trait_source_scale_rules.csv` | Whole-source scaling factors, applied before the taxon review. |
+| `trait_source_scale_rules.csv` | Source rules that scale or exclude the values of a data source (optionally of one dataset), applied before the taxon review. |
 | `trait_review_decisions_raw.csv`, `trait_review_decisions_classified.csv` | The approved taxon review decisions of each stage. Only the approval runner writes them. |
 | `trait_review_manual_resolutions_raw.csv`, `trait_review_manual_resolutions_classified.csv` | The reviewer's resolutions of the cases that the automated sorting leaves open, in the columns of the decision files. |
 
@@ -32,11 +32,16 @@ VegVault 2.0.0 stores every trait value in one unit per trait domain, and each v
 
 The pipeline checks that the table belongs to the release in the release record, and that every trait record carries the unit of its domain (`validate_trait_domain_units()`). It stops with an error otherwise.
 
-### Source-scale rules
+### Source rules
 
-A rule scales every value of one data source in one trait domain, optionally of one exact `trait_name`, by a positive finite factor; taxon selectors and value thresholds are not allowed. Each row records a stable SHA-256 rule id, the VegVault version, the data source id and its expected description, the factor, the expected number of matched records, the rationale, the evidence and the review fields. The pipeline stops with an error when an approved rule names another VegVault version or another source description, when its match count changes, when a selector matches nothing, or when approved rules overlap.
+A rule selects every value of one data source in one trait domain, optionally of one dataset (`dataset_id`) and of one exact `trait_name`; taxon selectors and value thresholds are not allowed. Its `rule_action` is `scale`, which multiplies the selected values by a positive finite `scale_factor`, or `exclude`, which removes the selected records and leaves `scale_factor` blank. Each row records a stable SHA-256 rule id, the VegVault version, the data source id and its expected description, the dataset, the action and factor, the expected number of matched records, the rationale, the evidence and the review fields. The rule id is the SHA-256 of `vegvault_version|data_source_id|trait_domain_name|trait_name|scale_factor`, with `|rule_action|dataset_id` appended for an exclusion rule or a rule with a dataset, so a whole-source scale rule keeps the id it had before exclusion rules existed. The pipeline stops with an error when an approved rule names another VegVault version or another source description, when its match count changes, when a selector matches nothing, or when approved rules overlap. Excluded records are listed in the target `data_trait_source_exclusion_record_audit`, and the source-scale report states their number.
 
-For VegVault 2.0.0 the file holds only its header. The retirement check found that VegVault 2.0.0 applies the factor of every one of the ten 1.0.0 rules at the source (`trait_source_rule_retirement.csv` in the evidence folder). An empty rule file passes the check, and the source-scale report then records that no rule applies.
+The VegVault 1.0.0 file predates the `dataset_id` and `rule_action` columns; it is read as whole-source scale rules and was not changed.
+
+For VegVault 2.0.0 no scale rule is needed: the retirement check found that VegVault 2.0.0 applies the factor of every one of the ten 1.0.0 rules at the source (`trait_source_rule_retirement.csv` in the evidence folder). Ondřej approved ten exclusion rules on 2 December 2026 (2,592 records), with the evidence written by `run_trait_source_exclusion_evidence.R`:
+
+- `AlpinePlants_Austria` (source 122), all 1,912 leaf mass per area values. They are about 11 times those of the same taxa in other sources (median ratio 11.4 over 112 taxa, interquartile range 9.6 to 14.2; `trait_source_exclusion_alpineplants_lma_ratios.csv`). No exact unit factor explains the offset, so the values are excluded rather than rescaled.
+- Nine leaf-area datasets that hold leaf-size class values instead of measurements (680 records): `BROT 2.0` (source 137) datasets 118486, 118564, 119719 and 119885, and `Global leaf size dataset` (source 235) datasets 93538, 93539, 93540, 93541 and 93761. Each has at least 10 taxa but only 3 to 7 distinct values, and the same value sets recur across datasets and sources (`trait_source_exclusion_class_valued_values.csv`). Plant-height datasets with few distinct values were checked separately and kept (`trait_height_few_value_datasets_2026-12-02.csv`). In eight sources they hold measured or rounded heights. In `The Xylem/Phloem Database` (source 478), 99% of the 2,882 height values lie on a fixed class set (mainly 0.05, 0.2, 0.4, 0.8, 1.5, 3 and 10 m), but the classes roughly double from step to step, so on the log scale the rounding error is small, and the source is the only height source for 1,650 of 5,521 raw taxon names. Ondřej decided on 2 December 2026 to keep these values.
 
 ### Taxon review decisions
 
@@ -96,7 +101,7 @@ The pipeline freezes the corrected classified records as the target `data_traits
 
 Functional-type sensitivity runs are selected with the run-scoped environment variable `BIODYNAMICS_FT_TRAIT_VARIANT`. Supported values are `all_six` (the default primary analysis), `without_lma`, `without_nitrogen`, `without_lma_nitrogen`, and `without_ssd`. Every saved classification records `trait_variant_id`; non-primary classifications receive the variant ID in their filename so they cannot replace the primary six-trait classification. Use a separate target store for each full-analysis sensitivity run so downstream model outputs remain independently restartable and comparable.
 
-The source-scale audit is `Outputs/Reports/Trait_corrections/raw/trait_source_scale_report.md`, with counts by source, domain, and taxon in `trait_source_scale_taxon_counts.csv`. Record-level provenance retains VegVault identifiers, old value, new value, and factor. When an approved taxon-scale rule describes records already corrected by an identical source factor, the review layer records those matches as source-satisfied and never scales them twice; a different factor fails validation.
+The source-scale audit is `Outputs/Reports/Trait_corrections/raw/trait_source_scale_report.md`, with counts by source, domain, and taxon in `trait_source_scale_taxon_counts.csv`. Record-level provenance retains VegVault identifiers, old value, new value, and factor; records removed by exclusion rules are kept with their value in `data_trait_source_exclusion_record_audit`. When an approved taxon-scale rule describes records already corrected by an identical source factor, the review layer records those matches as source-satisfied and never scales them twice; a different factor fails validation.
 
 ## VegVault 1.0.0 review (provenance)
 

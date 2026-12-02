@@ -155,6 +155,15 @@ pipe_segment_traits_qc <-
     ),
 
     targets::tar_target(
+      description = "Expose records removed by source exclusion rules",
+      name = data_trait_source_exclusion_record_audit,
+      command = purrr::chuck(
+        list_trait_source_scale_application,
+        "data_source_exclusion_record_audit"
+      )
+    ),
+
+    targets::tar_target(
       description = "Generate the durable raw trait QC report",
       name = list_trait_quality_control_report,
       command = write_trait_quality_control_report(

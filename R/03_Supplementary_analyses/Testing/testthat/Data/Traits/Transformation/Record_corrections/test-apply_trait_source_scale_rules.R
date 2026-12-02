@@ -184,3 +184,156 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "exclusion rules remove only the selected source and dataset records",
+  {
+    data_records <-
+      tibble::tibble(
+        dataset_id = base::c(1L, 2L, 2L, 3L),
+        sample_id = base::c(11L, 12L, 13L, 14L),
+        trait_id = base::c(21L, 22L, 23L, 24L),
+        taxon_id = base::c(31L, 32L, 33L, 34L),
+        taxon_name = base::c("A", "B", "C", "D"),
+        data_source_id = base::c(137L, 137L, 137L, 500L),
+        trait_domain_name = "Leaf Area",
+        trait_name = "leaf area",
+        trait_value = base::c(1, 12.5, 125, 3)
+      )
+    data_rules <-
+      tibble::tibble(
+        source_scale_rule_id = "rule-137-2",
+        data_source_id = 137L,
+        dataset_id = 2L,
+        trait_domain_name = "Leaf Area",
+        trait_name = "",
+        rule_action = "exclude",
+        scale_factor = NA_real_,
+        review_status = "approved"
+      )
+
+    list_result <-
+      apply_trait_source_scale_rules(data_records, data_rules)
+    data_kept <-
+      list_result[["data_trait_records_source_scaled"]]
+    data_exclusion_audit <-
+      list_result[["data_source_exclusion_record_audit"]]
+    data_rule_audit <-
+      list_result[["data_source_scale_rule_audit"]]
+
+    testthat::expect_equal(data_kept[["sample_id"]], base::c(11L, 14L))
+    testthat::expect_equal(data_kept[["trait_value"]], base::c(1, 3))
+    testthat::expect_equal(
+      data_exclusion_audit[["sample_id"]],
+      base::c(12L, 13L)
+    )
+    testthat::expect_equal(
+      data_exclusion_audit[["trait_value"]],
+      base::c(12.5, 125)
+    )
+    testthat::expect_equal(
+      base::nrow(list_result[["data_source_scale_record_audit"]]),
+      0L
+    )
+    testthat::expect_equal(data_rule_audit[["rule_action"]], "exclude")
+    testthat::expect_equal(data_rule_audit[["n_matched"]], 2L)
+    testthat::expect_equal(data_rule_audit[["n_excluded"]], 2L)
+    testthat::expect_equal(data_rule_audit[["n_scaled"]], 0L)
+  }
+)
+
+testthat::test_that(
+  "scale and exclusion rules apply together and keep scale audits",
+  {
+    data_records <-
+      tibble::tibble(
+        dataset_id = base::c(1L, 2L, 3L),
+        sample_id = base::c(11L, 12L, 13L),
+        trait_id = base::c(21L, 22L, 23L),
+        taxon_id = base::c(31L, 32L, 33L),
+        taxon_name = base::c("A", "B", "C"),
+        data_source_id = base::c(294L, 122L, 122L),
+        trait_domain_name = base::c(
+          "Leaf Area",
+          "Leaf mass per area",
+          "Leaf Area"
+        ),
+        trait_name = "trait",
+        trait_value = base::c(1, 2, 3)
+      )
+    data_rules <-
+      tibble::tibble(
+        source_scale_rule_id = base::c("rule-294", "rule-122"),
+        data_source_id = base::c(294L, 122L),
+        dataset_id = NA_integer_,
+        trait_domain_name = base::c("Leaf Area", "Leaf mass per area"),
+        trait_name = "",
+        rule_action = base::c("scale", "exclude"),
+        scale_factor = base::c(100, NA_real_),
+        review_status = "approved"
+      )
+
+    list_result <-
+      apply_trait_source_scale_rules(data_records, data_rules)
+    data_kept <-
+      list_result[["data_trait_records_source_scaled"]]
+
+    testthat::expect_equal(data_kept[["sample_id"]], base::c(11L, 13L))
+    testthat::expect_equal(data_kept[["trait_value"]], base::c(100, 3))
+    testthat::expect_equal(
+      list_result[["data_source_scale_record_audit"]][["sample_id"]],
+      11L
+    )
+    testthat::expect_equal(
+      list_result[["data_source_exclusion_record_audit"]][["sample_id"]],
+      12L
+    )
+    testthat::expect_equal(
+      list_result[["data_source_scale_rule_audit"]][["n_scaled"]],
+      base::c(1L, 0L)
+    )
+  }
+)
+
+testthat::test_that(
+  "rules without action or dataset columns scale whole sources",
+  {
+    data_records <-
+      tibble::tibble(
+        dataset_id = base::c(1L, 2L),
+        sample_id = base::c(11L, 12L),
+        trait_id = base::c(21L, 22L),
+        taxon_id = base::c(31L, 32L),
+        taxon_name = base::c("A", "B"),
+        data_source_id = 294L,
+        trait_domain_name = "Leaf Area",
+        trait_name = "leaf area",
+        trait_value = base::c(1, 2)
+      )
+    data_rules <-
+      tibble::tibble(
+        source_scale_rule_id = "rule-294",
+        data_source_id = 294L,
+        trait_domain_name = "Leaf Area",
+        trait_name = "",
+        scale_factor = 100,
+        review_status = "approved"
+      )
+
+    list_result <-
+      apply_trait_source_scale_rules(data_records, data_rules)
+
+    testthat::expect_equal(
+      list_result[["data_trait_records_source_scaled"]][["trait_value"]],
+      base::c(100, 200)
+    )
+    testthat::expect_equal(
+      list_result[["data_source_scale_rule_audit"]][["rule_action"]],
+      "scale"
+    )
+    testthat::expect_equal(
+      base::nrow(list_result[["data_source_exclusion_record_audit"]]),
+      0L
+    )
+  }
+)
