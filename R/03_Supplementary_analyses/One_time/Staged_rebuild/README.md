@@ -2,7 +2,7 @@
 
 ## Purpose and backstory
 
-The rebuild on VegVault 2.0.0 runs in phases (`Documentation/Implementation_plans/2026-11-16_model_input_corrections_and_rebuild_plan.md`, Stage B). The fossil-pollen genus and family models are rebuilt first (phase B1), before the trait release and the functional-type classification (B2) and before the modern models (B3). The production stage runners always run every component and every resolution, so this folder holds the driver for the first phase.
+The rebuild on VegVault 2.0.0 runs in phases (`Documentation/Implementation_plans/2026-11-16_model_input_corrections_and_rebuild_plan.md`, Stage B). The fossil-pollen genus and family models are rebuilt first (phase B1), before the trait release and the functional-type classification (B2) and before the modern models (B3). The production stage runners always run every component and every resolution, so this folder holds the driver for the first phase. It also holds the script behind the cost estimate that set the order: the modern genus models are fitted last because their refit is expected to take about 206 GPU hours.
 
 ## Status and entry point
 
@@ -15,6 +15,14 @@ rig run -r 4.5.1 R/03_Supplementary_analyses/One_time/Staged_rebuild/run_fossil_
 ```
 
 Optional arguments: the stages (`preparation`, `fitting` or `both`, default `both`) and the preparation resource profile (`shared` or `dedicated`, default `shared`). For example, `... run_fossil_genus_family_rebuild.R fitting` resumes with stage 03 after an interruption; completed targets are reused.
+
+The cost estimate of the modern genus refit (status: one-time evidence, already run on 1 Dec 2026) only reads stores:
+
+```powershell
+rig run -r 4.5.1 R/03_Supplementary_analyses/One_time/Staged_rebuild/estimate_modern_genus_refit_cost.R
+```
+
+It writes the four tables and the README in `Documentation/Reports/Model_evaluation/modern_genus_refit_cost_2026-12/`. It needs the CZ trial store before the November corrections, which lies under `Data/Temp/` and may since have been deleted; the saved tables keep its numbers.
 
 ## Prerequisites and configuration
 
