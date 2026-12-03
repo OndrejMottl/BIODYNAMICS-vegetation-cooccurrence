@@ -117,7 +117,7 @@ exponent near neither 0 nor 1.
 <h3>See Also</h3>
 
 <p>[validate_trait_source_scale_rules()],
-[apply_trait_source_scale_rules()]
+[prepare_trait_records_by_source_rules()]
 </p>
 
 </main>

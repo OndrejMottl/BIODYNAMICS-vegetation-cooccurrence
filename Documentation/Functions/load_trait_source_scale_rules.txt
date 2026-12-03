@@ -2,7 +2,10 @@ Load Trait Source Scale Rules
 
 Description:
 
-     Strictly loads the canonical VegVault source-scale rule CSV.
+     Strictly loads the VegVault source-rule CSV of one release. A rule
+     either scales (`rule_action = "scale"`) or excludes (`"exclude"`)
+     the records of one data source and trait domain, optionally of one
+     dataset.
 
 Usage:
 
@@ -10,9 +13,17 @@ Usage:
 
 Arguments:
 
-path_trait_source_scale_rules: Character scalar path to a canonical
-          source-scale rule CSV.
+path_trait_source_scale_rules: Character scalar path to a source-rule
+          CSV.
+
+Details:
+
+     A file may also leave out the `dataset_id` and `rule_action`
+     columns, as the VegVault 1.0.0 rule file does. Every rule of such
+     a file scales a whole source (`dataset_id = NA`, `rule_action =
+     "scale"`).
 
 Value:
 
-     A typed tibble containing the canonical source-scale rule columns.
+     A typed tibble with the source-rule columns in their reference
+     order, including `dataset_id` and `rule_action`.

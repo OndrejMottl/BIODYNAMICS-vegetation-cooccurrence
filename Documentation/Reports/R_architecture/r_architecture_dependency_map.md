@@ -183,7 +183,7 @@ flowchart TD
 
 | Contract type | Scope | Contracts |
 |---|---|---:|
-| literal_target | persisted_internal | 410 |
+| literal_target | persisted_internal | 411 |
 | literal_target | public_or_frozen_cv_review | 72 |
 
 ## Architecture exceptions

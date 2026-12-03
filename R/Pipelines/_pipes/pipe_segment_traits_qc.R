@@ -120,7 +120,7 @@ pipe_segment_traits_qc <-
     targets::tar_target(
       description = "Apply approved VegVault source-scale rules",
       name = list_trait_source_scale_application,
-      command = apply_trait_source_scale_rules(
+      command = prepare_trait_records_by_source_rules(
         data_trait_records = data_traits_raw,
         data_trait_source_scale_rules =
           data_trait_source_scale_rules_validated
@@ -151,6 +151,15 @@ pipe_segment_traits_qc <-
       command = purrr::chuck(
         list_trait_source_scale_application,
         "data_source_scale_record_audit"
+      )
+    ),
+
+    targets::tar_target(
+      description = "Expose records removed by source exclusion rules",
+      name = data_trait_source_exclusion_record_audit,
+      command = purrr::chuck(
+        list_trait_source_scale_application,
+        "data_source_exclusion_record_audit"
       )
     ),
 

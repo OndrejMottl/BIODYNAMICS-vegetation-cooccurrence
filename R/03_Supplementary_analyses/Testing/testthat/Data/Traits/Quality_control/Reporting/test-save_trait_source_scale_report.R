@@ -83,7 +83,7 @@ testthat::test_that(
         review_status = base::character()
       )
     list_application <-
-      apply_trait_source_scale_rules(
+      prepare_trait_records_by_source_rules(
         data_trait_records = data_records,
         data_trait_source_scale_rules = data_rules
       )
@@ -173,5 +173,58 @@ testthat::test_that(
         regexp = "'vegvault_version' must be"
       )
     )
+  }
+)
+
+testthat::test_that(
+  "source-scale report states the records removed by exclusion rules",
+  {
+    data_rule_audit <-
+      tibble::tibble(
+        source_scale_rule_id = base::c("rule-scale", "rule-exclude"),
+        data_source_id = base::c(294L, 122L),
+        dataset_id = NA_integer_,
+        trait_domain_name = base::c("Leaf Area", "Leaf mass per area"),
+        trait_name = "",
+        rule_action = base::c("scale", "exclude"),
+        scale_factor = base::c(100, NA_real_),
+        n_matched = base::c(1L, 3L),
+        n_scaled = base::c(1L, 0L),
+        n_excluded = base::c(0L, 3L),
+        value_min_before = 1,
+        value_max_before = 1,
+        value_min_after = base::c(100, NA_real_),
+        value_max_after = base::c(100, NA_real_)
+      )
+    data_record_audit <-
+      tibble::tibble(
+        data_source_id = 294L,
+        taxon_name = "A",
+        trait_domain_name = "Leaf Area"
+      )
+    data_review_audit <-
+      tibble::tibble(
+        n_source_satisfied = 0L,
+        n_scaled = 0L
+      )
+    path_report <-
+      withr::local_tempfile(fileext = ".md")
+    path_counts <-
+      withr::local_tempfile(fileext = ".csv")
+
+    save_trait_source_scale_report(
+      data_trait_source_scale_rule_audit = data_rule_audit,
+      data_trait_source_scale_record_audit = data_record_audit,
+      data_trait_review_application_audit = data_review_audit,
+      vegvault_version = "2.0.0",
+      path_report = path_report,
+      path_taxon_counts = path_counts
+    )
+    report_text <-
+      readr::read_file(path_report)
+
+    testthat::expect_match(report_text, "scaled 1 records")
+    testthat::expect_match(report_text, "excluded 3 records")
+    testthat::expect_match(report_text, "exclude")
   }
 )

@@ -1,13 +1,16 @@
 #' @title Validate Trait Source Scale Rules
 #' @description
-#' Fails closed unless source-scale rules match the VegVault release,
-#' source metadata, selectors, and expected record counts exactly.
+#' Stops with an error unless source rules match the VegVault release,
+#' source metadata, selectors, and expected record counts exactly. A rule
+#' either scales or excludes the records it selects.
 #' @param data_trait_source_scale_rules
 #' Rules loaded by [load_trait_source_scale_rules()]. A rule set with no
-#' rows is valid.
+#' rows is valid. Without the `dataset_id` and `rule_action` columns, every
+#' rule scales a whole source.
 #' @param data_trait_records
-#' Untouched extracted trait records containing `data_source_id`. Records
-#' without a data source (`NA`) match no rule.
+#' Untouched extracted trait records containing `data_source_id`, and
+#' `dataset_id` when a rule selects a dataset. Records without a data
+#' source (`NA`) match no rule.
 #' @param path_vegvault
 #' Character scalar path to the VegVault SQLite database.
 #' @param data_vegvault_release
@@ -21,8 +24,16 @@
 #' release in `data_vegvault_release`. Every rule must then name that
 #' release in `vegvault_version`. The source descriptions are read from
 #' the file with a read-only connection.
+#'
+#' A `"scale"` rule needs a positive finite `scale_factor`; an
+#' `"exclude"` rule must leave it blank. `dataset_id`, when given,
+#' restricts the rule to one dataset of the source. The rule identifier is
+#' the SHA-256 of `vegvault_version|data_source_id|trait_domain_name|`
+#' `trait_name|scale_factor`; for an exclusion rule or a rule with a
+#' dataset selector, `|rule_action|dataset_id` is appended, so the
+#' identifiers of earlier whole-source scale rules are unchanged.
 #' @seealso [load_trait_source_scale_rules()],
-#'   [apply_trait_source_scale_rules()], [validate_vegvault_release()]
+#'   [prepare_trait_records_by_source_rules()], [validate_vegvault_release()]
 #' @export
 validate_trait_source_scale_rules <- function(
     data_trait_source_scale_rules,
@@ -65,6 +76,23 @@ validate_trait_source_scale_rules <- function(
     msg = "Source-scale inputs are missing required columns."
   )
 
+  # Rule files without the dataset and action columns scale whole sources
+  list_rule_defaults <-
+    base::list(
+      dataset_id = NA_integer_,
+      rule_action = "scale"
+    )
+  vec_missing_rule_columns <-
+    base::setdiff(
+      x = base::names(list_rule_defaults),
+      y = base::names(data_trait_source_scale_rules)
+    )
+  data_rules_checked <-
+    data_trait_source_scale_rules |>
+    dplyr::mutate(
+      !!!list_rule_defaults[vec_missing_rule_columns]
+    )
+
   validate_vegvault_release(
     path_to_vegvault = path_vegvault,
     data_vegvault_release = data_vegvault_release
@@ -77,6 +105,7 @@ validate_trait_source_scale_rules <- function(
       "expected_data_source_desc",
       "trait_domain_name",
       "trait_name",
+      "rule_action",
       "rationale",
       "evidence_reference",
       "review_status",
@@ -84,16 +113,15 @@ validate_trait_source_scale_rules <- function(
       "reviewed_at"
     )
   has_edge_whitespace <-
-    base::vapply(
-      data_trait_source_scale_rules[character_columns],
-      function(column_value) {
+    data_rules_checked[character_columns] |>
+    purrr::map_lgl(
+      .f = ~ {
         base::any(
-          !base::is.na(column_value) &
-            column_value != stringr::str_trim(column_value),
+          !base::is.na(.x) &
+            .x != stringr::str_trim(.x),
           na.rm = TRUE
         )
-      },
-      logical(1L)
+      }
     )
   if (
     base::any(has_edge_whitespace)
@@ -107,17 +135,17 @@ validate_trait_source_scale_rules <- function(
       "vegvault_version",
       "expected_data_source_desc",
       "trait_domain_name",
+      "rule_action",
       "rationale",
       "evidence_reference",
       "review_status"
     )
   has_missing_text <-
-    base::vapply(
-      data_trait_source_scale_rules[required_text_columns],
-      function(column_value) {
-        base::any(base::is.na(column_value) | column_value == "")
-      },
-      logical(1L)
+    data_rules_checked[required_text_columns] |>
+    purrr::map_lgl(
+      .f = ~ {
+        base::any(base::is.na(.x) | .x == "")
+      }
     )
   if (
     base::any(has_missing_text)
@@ -128,17 +156,17 @@ validate_trait_source_scale_rules <- function(
   allowed_statuses <- base::c("proposed", "approved", "rejected")
   if (
     base::any(
-      !data_trait_source_scale_rules[["review_status"]] %in%
+      !data_rules_checked[["review_status"]] %in%
         allowed_statuses
     )
   ) {
     cli::cli_abort("Source-scale review status is invalid.")
   }
   needs_human_metadata <-
-    data_trait_source_scale_rules[["review_status"]] %in%
+    data_rules_checked[["review_status"]] %in%
       base::c("approved", "rejected")
-  reviewer <- data_trait_source_scale_rules[["reviewer"]]
-  reviewed_at <- data_trait_source_scale_rules[["reviewed_at"]]
+  reviewer <- data_rules_checked[["reviewer"]]
+  reviewed_at <- data_rules_checked[["reviewed_at"]]
   invalid_human_metadata <-
     needs_human_metadata &
     (
@@ -159,21 +187,54 @@ validate_trait_source_scale_rules <- function(
   }
   if (
     base::any(
-      base::is.na(data_trait_source_scale_rules[["scale_factor"]]) |
-        !base::is.finite(
-          data_trait_source_scale_rules[["scale_factor"]]
-        ) |
-        data_trait_source_scale_rules[["scale_factor"]] <= 0
+      !data_rules_checked[["rule_action"]] %in%
+        base::c("scale", "exclude")
+    )
+  ) {
+    cli::cli_abort("Source rule action must be scale or exclude.")
+  }
+  vec_is_scale_rule <-
+    data_rules_checked[["rule_action"]] == "scale"
+  vec_scale_factor <-
+    data_rules_checked[["scale_factor"]]
+  if (
+    base::any(
+      vec_is_scale_rule &
+        (
+          base::is.na(vec_scale_factor) |
+            !base::is.finite(vec_scale_factor) |
+            vec_scale_factor <= 0
+        )
     )
   ) {
     cli::cli_abort("Source rules require a positive finite scale factor.")
   }
   if (
+    base::any(!vec_is_scale_rule & !base::is.na(vec_scale_factor))
+  ) {
+    cli::cli_abort("Exclusion rules must leave the scale factor blank.")
+  }
+  vec_dataset_id <-
+    data_rules_checked[["dataset_id"]]
+  if (
+    base::any(!base::is.na(vec_dataset_id) & vec_dataset_id <= 0L)
+  ) {
+    cli::cli_abort("Source rule dataset selectors must be positive.")
+  }
+  if (
+    base::any(!base::is.na(vec_dataset_id)) &&
+      !"dataset_id" %in% base::names(data_trait_records)
+  ) {
+    cli::cli_abort(
+      "A source rule dataset selector needs records with dataset_id."
+    )
+  }
+  if (
     base::any(
       base::is.na(
-        data_trait_source_scale_rules[["expected_match_count"]]
+        data_rules_checked[["expected_match_count"]]
       ) |
-        data_trait_source_scale_rules[["expected_match_count"]] <= 0L
+        data_rules_checked[["expected_match_count"]] <= 0L
     )
   ) {
     cli::cli_abort("Source rules require a positive expected count.")
@@ -192,7 +253,7 @@ validate_trait_source_scale_rules <- function(
   release_version <- data_vegvault_release[["vegvault_version"]][[1L]]
   if (
     base::any(
-      data_trait_source_scale_rules[["vegvault_version"]] !=
+      data_rules_checked[["vegvault_version"]] !=
         release_version
     )
   ) {
@@ -210,12 +271,12 @@ validate_trait_source_scale_rules <- function(
     )
   source_index <-
     base::match(
-      data_trait_source_scale_rules[["data_source_id"]],
+      data_rules_checked[["data_source_id"]],
       data_source_lookup[["data_source_id"]]
     )
   invalid_source <-
     base::is.na(source_index) |
-    data_trait_source_scale_rules[["expected_data_source_desc"]] !=
+    data_rules_checked[["expected_data_source_desc"]] !=
       data_source_lookup[["data_source_desc"]][source_index]
   if (
     base::any(invalid_source)
@@ -229,27 +290,44 @@ validate_trait_source_scale_rules <- function(
   if (
     base::any(
       !stringr::str_detect(
-        data_trait_source_scale_rules[["source_scale_rule_id"]],
+        data_rules_checked[["source_scale_rule_id"]],
         valid_hash
       )
     ) ||
       base::anyDuplicated(
-        data_trait_source_scale_rules[["source_scale_rule_id"]]
+        data_rules_checked[["source_scale_rule_id"]]
       ) > 0L
   ) {
     cli::cli_abort("Source-scale rule identifiers must be unique hashes.")
   }
-  vec_rule_keys <-
+  vec_rule_keys_whole_source_scale <-
     stringr::str_c(
-      data_trait_source_scale_rules[["vegvault_version"]],
-      data_trait_source_scale_rules[["data_source_id"]],
-      data_trait_source_scale_rules[["trait_domain_name"]],
+      data_rules_checked[["vegvault_version"]],
+      data_rules_checked[["data_source_id"]],
+      data_rules_checked[["trait_domain_name"]],
       tidyr::replace_na(
-        data_trait_source_scale_rules[["trait_name"]],
-        ""
+        data = data_rules_checked[["trait_name"]],
+        replace = ""
       ),
-      data_trait_source_scale_rules[["scale_factor"]],
+      tidyr::replace_na(
+        data = base::as.character(vec_scale_factor),
+        replace = ""
+      ),
       sep = "|"
+    )
+  vec_rule_keys <-
+    dplyr::if_else(
+      condition = vec_is_scale_rule & base::is.na(vec_dataset_id),
+      true = vec_rule_keys_whole_source_scale,
+      false = stringr::str_c(
+        vec_rule_keys_whole_source_scale,
+        data_rules_checked[["rule_action"]],
+        tidyr::replace_na(
+          data = base::as.character(vec_dataset_id),
+          replace = ""
+        ),
+        sep = "|"
+      )
     )
   vec_expected_hashes <-
     purrr::map_chr(
@@ -262,42 +340,68 @@ validate_trait_source_scale_rules <- function(
     )
   if (
     !base::identical(
-      data_trait_source_scale_rules[["source_scale_rule_id"]],
-      vec_expected_hashes
+      x = data_rules_checked[["source_scale_rule_id"]],
+      y = vec_expected_hashes
     )
   ) {
     cli::cli_abort("Source-scale rule hashes do not match their contract.")
   }
 
+  # Records without a trait-name or dataset column match only rules that
+  #   select any trait name or dataset
+  vec_record_trait_name <-
+    purrr::pluck(
+      data_trait_records,
+      "trait_name",
+      .default = NA_character_
+    )
+  vec_record_dataset_id <-
+    purrr::pluck(
+      data_trait_records,
+      "dataset_id",
+      .default = NA_integer_
+    )
   matched_record_ids <-
     base::vector(
       "list",
-      base::nrow(data_trait_source_scale_rules)
+      base::nrow(data_rules_checked)
     )
   for (
     rule_index in
-      base::seq_len(base::nrow(data_trait_source_scale_rules))
+      base::seq_len(base::nrow(data_rules_checked))
   ) {
     rule <-
-      data_trait_source_scale_rules[rule_index, , drop = FALSE]
-    is_match <-
-      data_trait_records[["data_source_id"]] ==
-        rule[["data_source_id"]][[1L]] &
-      data_trait_records[["trait_domain_name"]] ==
-        rule[["trait_domain_name"]][[1L]]
+      data_rules_checked[rule_index, , drop = FALSE]
     trait_name <- rule[["trait_name"]][[1L]]
+    dataset_id <- rule[["dataset_id"]][[1L]]
+    flag_any_trait_name <-
+      base::is.na(trait_name) || trait_name == ""
+    flag_any_dataset <-
+      base::is.na(dataset_id)
     if (
-      !base::is.na(trait_name) && trait_name != ""
+      !flag_any_trait_name
     ) {
       assertthat::assert_that(
         "trait_name" %in% base::names(data_trait_records),
         msg = "A source trait-name selector cannot match records."
       )
-      is_match <-
-        is_match & data_trait_records[["trait_name"]] == trait_name
     }
-    is_match[base::is.na(is_match)] <- FALSE
-    matched_record_ids[[rule_index]] <- base::which(is_match)
+    # A rule without a trait name or dataset matches every one of them
+    is_match_raw <-
+      data_trait_records[["data_source_id"]] ==
+        rule[["data_source_id"]][[1L]] &
+      data_trait_records[["trait_domain_name"]] ==
+        rule[["trait_domain_name"]][[1L]] &
+      (
+        flag_any_trait_name |
+          vec_record_trait_name == trait_name
+      ) &
+      (
+        flag_any_dataset |
+          vec_record_dataset_id == dataset_id
+      )
+    matched_record_ids[[rule_index]] <-
+      base::which(is_match_raw)
   }
   vec_match_counts <- base::lengths(matched_record_ids)
   if (
@@ -308,13 +412,13 @@ validate_trait_source_scale_rules <- function(
   if (
     base::any(
       vec_match_counts !=
-        data_trait_source_scale_rules[["expected_match_count"]]
+        data_rules_checked[["expected_match_count"]]
     )
   ) {
     cli::cli_abort("A source-scale rule has an unexpected count.")
   }
   approved_rules <-
-    data_trait_source_scale_rules[["review_status"]] == "approved"
+    data_rules_checked[["review_status"]] == "approved"
   approved_record_ids <-
     base::unlist(matched_record_ids[approved_rules])
   if (
