@@ -22,6 +22,9 @@ A, V and C each started only after the previous stage was merged into `main`. Th
 - **The corrected release is VegVault 2.0.0 (25 Nov 2026).** It was published on 27 Nov 2026 (DOI in `Data/Input/README.md`) and comes with vaultkeepr 0.2.0. It is a major release, with a new schema, renumbered ids, trait units standardised at the source and corrected taxonomy, so it does not drop in under the old path. The new Stage V makes the repository changes it needs.
 - **Traits (25 Nov 2026).** Retire the VegVault 1.0.0 trait corrections, regenerate the review queues on 2.0.0 and sort them automatically first; Ondřej decides only what the automated sorting cannot settle. The design that stops with an error on changed input stays.
 - **Functional types (25 Nov 2026).** The functional-type part of Stage B (B2, and `ft_modern` in B3) waits for an adoption decision in [#179], so that the functional-type models are fitted once. [#202] is not added to the rebuild. The decision checkpoint is 4 Dec 2026 (decided 26 Nov 2026). If [#179] has no adoption decision by then, B2 uses the current hierarchical classification.
+- **Fossil stores fixed after B1 (3 Dec 2026).** B1 is the only fit of the fossil genus and family models before submission, so nothing planned may make them outdated:
+  - **Shared functions.** Until submission, the body of a function that a target of a fossil store calls is not changed; new behaviour goes into new functions. This applies to the code of [#182]-[#186], [#193], [#202] and [#209]. The partition definition frozen in [#209] is therefore applied downstream, in Stage 04, and not by editing the partition functions the temporal stores call (`aggregate_jsdm_variance_components()`, `compute_shapley_variance_components()` in `pipe_segment_model_summary_by_age.R`). The check is in Rules for every stage.
+  - **Taxonomy.** The rows of `Data/Input/aux_classification_table.csv` that the fossil stores use stay as B1 used them until submission. The student check of the AI-reviewed rows (After Stage B) records any disagreement with rows that concern fossil pollen types, for example the two types assigned to genus *Ilex* on 1 Dec 2026, but does not apply it to the table before submission. Other rows may still change (for example names from the classified trait review): the table is a tracked file target in every store, so the fossil classification targets then rerun once, and nothing downstream refits as long as their output is unchanged.
 
 ## Rules for every stage
 
@@ -30,6 +33,7 @@ A, V and C each started only after the previous stage was merged into `main`. Th
 - No `git add`, commit, push or merge, and no issue or PR comments, unless Ondřej asks for that operation by name. Draft issue comments as text for him.
 - **Invalidation hazard.** Every pipeline `tar_source()`s all of `R/Functions/` and there is no `tar_cue(depend = FALSE)`. Editing a shared function's body therefore invalidates every target that calls it, in every store. Downstream targets rerun only if the output hash changes. Never change the shape of `config_model_fitting` (passed whole to folds and fits) or `config_data_processing` (feeds the fossil interpolation). Never add locals to `build_jsdm_environment_formula()`: its formula stores the function environment, so new locals would invalidate `mod_jsdm` and all CV tuning in every paleo store.
 - **Production stores.** Never run a production store's pipeline in stages A or C; use copies under `Data/Temp/`. Production stores are rebuilt only in Stage B, one phase at a time, after Ondřej's go-ahead for that phase.
+- **Fossil stores after B1.** Every pull request merged before submission reports in its checks that `Validate_model_stores.R` finds no outdated target in the fossil stores apart from the rows of the freshness ledger (see Decisions, "Fossil stores fixed after B1").
 - **Finishing a stage.** Run `generate_r_architecture_inventories.R`, `Document_functions.R`, `check_r_architecture.R`, `Generate_configuration.R` and `Check_configuration.R`. Then run the full suite with `R/03_Supplementary_analyses/Testing/Run_tests.R`. Report results, anything not verified, and the proposed commits.
 
 ## Stage A: code corrections ([#208], [#206], [#203], [#181], [#204])
@@ -197,7 +201,7 @@ After B1 the GPU runs, in this order: B2 (about 4 h), the fossil analysis fits t
 
 ### After Stage B
 
-- Students check the AI-reviewed taxonomy rows and trait decisions. A changed row reruns only the targets whose output changes; the auxiliary table is a tracked file target in every store.
+- Students check the AI-reviewed taxonomy rows and trait decisions. A changed row reruns only the targets whose output changes; the auxiliary table is a tracked file target in every store. Rows that concern fossil pollen types are not changed before submission (see Decisions, "Fossil stores fixed after B1").
 - Correct the calibration statements in `Documentation/Reports/Third_report/_Project_status_and_direction.qmd`.
 - Add a dated publication-products README for each republication, next to `publication_products_2026-10-22/`, with the VegVault version, DOI and vaultkeepr version.
 - Delete `Data/Input/VegVault_1.0.0.sqlite` once the published and rebuilt results have been compared (Ondřej).
@@ -238,6 +242,7 @@ Not changed: [#179] still mentions the Round 0 briefing; [#184], [#193] and [#20
 [#206]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/206
 [#207]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/207
 [#208]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/208
+[#209]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/209
 [#210]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/210
 [#214]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/pull/214
 [#217]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/pull/217
