@@ -40,7 +40,7 @@ load_trait_source_scale_rules <- function(
       "reviewer",
       "reviewed_at"
     )
-  earlier_columns <-
+  vec_earlier_columns <-
     canonical_columns[
       !canonical_columns %in% base::c("dataset_id", "rule_action")
     ]
@@ -54,9 +54,15 @@ load_trait_source_scale_rules <- function(
       trim_ws = FALSE
     )
   flag_canonical_header <-
-    base::identical(base::names(data_header), canonical_columns)
+    base::identical(
+      x = base::names(data_header),
+      y = canonical_columns
+    )
   flag_earlier_header <-
-    base::identical(base::names(data_header), earlier_columns)
+    base::identical(
+      x = base::names(data_header),
+      y = vec_earlier_columns
+    )
   if (
     !flag_canonical_header && !flag_earlier_header
   ) {
@@ -111,8 +117,8 @@ load_trait_source_scale_rules <- function(
     )
   vec_missing_rule_columns <-
     base::setdiff(
-      base::names(list_rule_defaults),
-      base::names(data_rules_read)
+      x = base::names(list_rule_defaults),
+      y = base::names(data_rules_read)
     )
   res <-
     data_rules_read |>

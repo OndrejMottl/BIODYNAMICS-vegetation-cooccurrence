@@ -54,6 +54,17 @@ path_store_v2 <-
 dir_output <-
   here::here("Outputs/Reports/Trait_corrections/raw")
 
+# A dataset holds class values instead of measurements when it covers
+#   many taxa with few distinct values
+n_min_taxa_class_scan <- 10L
+n_max_values_class_scan <- 8L
+
+config_source_id_alpineplants <- 122L
+config_source_id_xylem_phloem <- 478L
+
+# Step of the grid on which plant-height class values lie (m)
+config_height_grid_step_m <- 0.05
+
 data_traits_raw <-
   targets::tar_read(
     name = "data_traits_raw",
@@ -74,7 +85,7 @@ data_lma <-
     !base::is.na(.data[["data_source_id"]])
   ) |>
   dplyr::mutate(
-    is_alpineplants = .data[["data_source_id"]] == 122L
+    is_alpineplants = .data[["data_source_id"]] == config_source_id_alpineplants
   )
 
 data_alpineplants_ratios <-
@@ -105,8 +116,8 @@ data_alpineplants_ratios <-
   dplyr::arrange(.data[["taxon_name"]])
 
 readr::write_csv(
-  data_alpineplants_ratios,
-  base::file.path(
+  x = data_alpineplants_ratios,
+  file = base::file.path(
     dir_output,
     "trait_source_exclusion_alpineplants_lma_ratios.csv"
   )
@@ -151,15 +162,15 @@ data_class_datasets <-
     .by = c("dataset_id", "dataset_name", "data_source_id")
   ) |>
   dplyr::filter(
-    .data[["n_taxa"]] >= 10L,
-    .data[["n_values"]] <= 8L
+    .data[["n_taxa"]] >= n_min_taxa_class_scan,
+    .data[["n_values"]] <= n_max_values_class_scan
   )
 
 data_class_values <-
   data_traits_raw |>
   dplyr::filter(.data[["trait_domain_name"]] == "Leaf Area") |>
   dplyr::semi_join(
-    data_class_datasets,
+    y = data_class_datasets,
     by = dplyr::join_by("dataset_id", "dataset_name", "data_source_id")
   ) |>
   dplyr::count(
@@ -177,8 +188,8 @@ data_class_values <-
   )
 
 readr::write_csv(
-  data_class_values,
-  base::file.path(
+  x = data_class_values,
+  file = base::file.path(
     dir_output,
     "trait_source_exclusion_class_valued_values.csv"
   )
@@ -207,8 +218,8 @@ data_few_value_datasets <-
     )
   ) |>
   dplyr::filter(
-    .data[["n_taxa"]] >= 10L,
-    .data[["n_values"]] <= 8L
+    .data[["n_taxa"]] >= n_min_taxa_class_scan,
+    .data[["n_values"]] <= n_max_values_class_scan
   ) |>
   dplyr::arrange(
     .data[["trait_domain_name"]],
@@ -216,8 +227,8 @@ data_few_value_datasets <-
   )
 
 readr::write_csv(
-  data_few_value_datasets,
-  base::file.path(
+  x = data_few_value_datasets,
+  file = base::file.path(
     dir_output,
     "trait_class_valued_datasets_2026-12-01.csv"
   )
@@ -267,8 +278,10 @@ data_height_few_value_datasets <-
     ),
     share_on_5cm_grid = base::mean(
       base::abs(
-        .data[["trait_value"]] / 0.05 -
-          base::round(x = .data[["trait_value"]] / 0.05)
+        .data[["trait_value"]] / config_height_grid_step_m -
+          base::round(
+            x = .data[["trait_value"]] / config_height_grid_step_m
+          )
       ) < 1e-6
     ),
     .by = c(
@@ -279,8 +292,8 @@ data_height_few_value_datasets <-
     )
   ) |>
   dplyr::filter(
-    .data[["n_taxa"]] >= 10L,
-    .data[["n_values"]] <= 8L
+    .data[["n_taxa"]] >= n_min_taxa_class_scan,
+    .data[["n_values"]] <= n_max_values_class_scan
   ) |>
   dplyr::arrange(
     .data[["data_source_id"]],
@@ -288,13 +301,13 @@ data_height_few_value_datasets <-
     .data[["dataset_id"]]
   ) |>
   dplyr::left_join(
-    data_height_sources,
+    y = data_height_sources,
     by = dplyr::join_by("data_source_id")
   )
 
 readr::write_csv(
-  data_height_few_value_datasets,
-  base::file.path(
+  x = data_height_few_value_datasets,
+  file = base::file.path(
     dir_output,
     "trait_height_few_value_datasets_2026-12-02.csv"
   )
@@ -307,7 +320,9 @@ vec_height_classes_478 <-
 
 data_height_478 <-
   data_height |>
-  dplyr::filter(.data[["data_source_id"]] == 478L) |>
+  dplyr::filter(
+    .data[["data_source_id"]] == config_source_id_xylem_phloem
+  ) |>
   dplyr::mutate(
     is_on_class_set =
       base::round(x = .data[["trait_value"]], digits = 6L) %in%
@@ -317,9 +332,13 @@ data_height_478 <-
 vec_taxa_478 <-
   base::unique(data_height_478[["taxon_name"]])
 
+# Records without a source count neither as source 478 nor as another
+#   source, as in the total number of taxa
 vec_taxa_other_sources <-
-  data_height |>
-  dplyr::filter(.data[["data_source_id"]] != 478L) |>
+  data_height_with_source |>
+  dplyr::filter(
+    .data[["data_source_id"]] != config_source_id_xylem_phloem
+  ) |>
   dplyr::pull("taxon_name") |>
   base::unique()
 
@@ -332,7 +351,7 @@ data_height_478_datasets <-
 
 data_height_478_summary <-
   tibble::tibble(
-    data_source_id = 478L,
+    data_source_id = config_source_id_xylem_phloem,
     class_set_m = stringr::str_c(vec_height_classes_478, collapse = " "),
     n_records = base::nrow(data_height_478),
     n_datasets = base::nrow(data_height_478_datasets),
@@ -349,8 +368,8 @@ data_height_478_summary <-
   )
 
 readr::write_csv(
-  data_height_478_summary,
-  base::file.path(
+  x = data_height_478_summary,
+  file = base::file.path(
     dir_output,
     "trait_height_source_478_summary.csv"
   )

@@ -151,6 +151,10 @@ testthat::test_that(
           .x[["data_source_scale_record_audit"]],
           list_reference[["data_source_scale_record_audit"]][0L, ]
         )
+        testthat::expect_identical(
+          .x[["data_source_exclusion_record_audit"]],
+          list_reference[["data_source_exclusion_record_audit"]][0L, ]
+        )
       }
     )
   }

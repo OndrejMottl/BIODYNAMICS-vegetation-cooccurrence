@@ -84,8 +84,8 @@ validate_trait_source_scale_rules <- function(
     )
   vec_missing_rule_columns <-
     base::setdiff(
-      base::names(list_rule_defaults),
-      base::names(data_trait_source_scale_rules)
+      x = base::names(list_rule_defaults),
+      y = base::names(data_trait_source_scale_rules)
     )
   data_rules_checked <-
     data_trait_source_scale_rules |>
@@ -193,13 +193,13 @@ validate_trait_source_scale_rules <- function(
   ) {
     cli::cli_abort("Source rule action must be scale or exclude.")
   }
-  is_scale_rule <-
+  vec_is_scale_rule <-
     data_rules_checked[["rule_action"]] == "scale"
   vec_scale_factor <-
     data_rules_checked[["scale_factor"]]
   if (
     base::any(
-      is_scale_rule &
+      vec_is_scale_rule &
         (
           base::is.na(vec_scale_factor) |
             !base::is.finite(vec_scale_factor) |
@@ -210,7 +210,7 @@ validate_trait_source_scale_rules <- function(
     cli::cli_abort("Source rules require a positive finite scale factor.")
   }
   if (
-    base::any(!is_scale_rule & !base::is.na(vec_scale_factor))
+    base::any(!vec_is_scale_rule & !base::is.na(vec_scale_factor))
   ) {
     cli::cli_abort("Exclusion rules must leave the scale factor blank.")
   }
@@ -306,23 +306,26 @@ validate_trait_source_scale_rules <- function(
       data_rules_checked[["data_source_id"]],
       data_rules_checked[["trait_domain_name"]],
       tidyr::replace_na(
-        data_rules_checked[["trait_name"]],
-        ""
+        data = data_rules_checked[["trait_name"]],
+        replace = ""
       ),
       tidyr::replace_na(
-        base::as.character(vec_scale_factor),
-        ""
+        data = base::as.character(vec_scale_factor),
+        replace = ""
       ),
       sep = "|"
     )
   vec_rule_keys <-
     dplyr::if_else(
-      is_scale_rule & base::is.na(vec_dataset_id),
-      vec_rule_keys_whole_source_scale,
-      stringr::str_c(
+      condition = vec_is_scale_rule & base::is.na(vec_dataset_id),
+      true = vec_rule_keys_whole_source_scale,
+      false = stringr::str_c(
         vec_rule_keys_whole_source_scale,
         data_rules_checked[["rule_action"]],
-        tidyr::replace_na(base::as.character(vec_dataset_id), ""),
+        tidyr::replace_na(
+          data = base::as.character(vec_dataset_id),
+          replace = ""
+        ),
         sep = "|"
       )
     )
@@ -337,8 +340,8 @@ validate_trait_source_scale_rules <- function(
     )
   if (
     !base::identical(
-      data_rules_checked[["source_scale_rule_id"]],
-      vec_expected_hashes
+      x = data_rules_checked[["source_scale_rule_id"]],
+      y = vec_expected_hashes
     )
   ) {
     cli::cli_abort("Source-scale rule hashes do not match their contract.")

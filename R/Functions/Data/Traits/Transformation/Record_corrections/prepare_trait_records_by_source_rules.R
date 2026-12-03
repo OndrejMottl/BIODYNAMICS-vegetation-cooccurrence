@@ -39,7 +39,7 @@ prepare_trait_records_by_source_rules <- function(
   )
   record_id_columns <-
     base::c("dataset_id", "sample_id", "trait_id", "taxon_id")
-  record_audit_columns <-
+  vec_record_audit_columns <-
     base::c(
       record_id_columns,
       "taxon_name",
@@ -48,7 +48,7 @@ prepare_trait_records_by_source_rules <- function(
       "trait_name"
     )
   required_record_columns <-
-    base::c(record_audit_columns, "trait_value")
+    base::c(vec_record_audit_columns, "trait_value")
   required_rule_columns <-
     base::c(
       "source_scale_rule_id",
@@ -88,8 +88,8 @@ prepare_trait_records_by_source_rules <- function(
     )
   vec_missing_rule_columns <-
     base::setdiff(
-      base::names(list_rule_defaults),
-      base::names(data_trait_source_scale_rules)
+      x = base::names(list_rule_defaults),
+      y = base::names(data_trait_source_scale_rules)
     )
   data_approved_rules <-
     data_trait_source_scale_rules |>
@@ -119,7 +119,7 @@ prepare_trait_records_by_source_rules <- function(
       value_max_after = base::numeric()
     )
   data_record_columns_template <-
-    data_trait_records[0L, record_audit_columns, drop = FALSE] |>
+    data_trait_records[0L, vec_record_audit_columns, drop = FALSE] |>
     tibble::as_tibble()
   data_record_audit_template <-
     tibble::tibble(
@@ -148,27 +148,27 @@ prepare_trait_records_by_source_rules <- function(
     base::seq_len(base::nrow(data_approved_rules)) |>
     purrr::map(
       .f = ~ {
-        rule <-
+        data_rule <-
           data_approved_rules[.x, , drop = FALSE]
         rule_id <-
-          rule[["source_scale_rule_id"]][[1L]]
+          data_rule[["source_scale_rule_id"]][[1L]]
         trait_name <-
-          rule[["trait_name"]][[1L]]
+          data_rule[["trait_name"]][[1L]]
         dataset_id <-
-          rule[["dataset_id"]][[1L]]
+          data_rule[["dataset_id"]][[1L]]
         rule_action <-
-          rule[["rule_action"]][[1L]]
+          data_rule[["rule_action"]][[1L]]
         flag_any_trait_name <-
           base::is.na(trait_name) || trait_name == ""
         flag_any_dataset <-
           base::is.na(dataset_id)
         flag_exclude <-
           base::identical(x = rule_action, y = "exclude")
-        is_match_raw <-
+        vec_is_match_raw <-
           data_trait_records[["data_source_id"]] ==
-            rule[["data_source_id"]][[1L]] &
+            data_rule[["data_source_id"]][[1L]] &
           data_trait_records[["trait_domain_name"]] ==
-            rule[["trait_domain_name"]][[1L]] &
+            data_rule[["trait_domain_name"]][[1L]] &
           (
             flag_any_trait_name |
               data_trait_records[["trait_name"]] == trait_name
@@ -177,20 +177,20 @@ prepare_trait_records_by_source_rules <- function(
             flag_any_dataset |
               data_trait_records[["dataset_id"]] == dataset_id
           )
-        is_match <-
-          dplyr::coalesce(is_match_raw, FALSE)
+        vec_is_match <-
+          dplyr::coalesce(vec_is_match_raw, FALSE)
         scale_factor <-
           dplyr::if_else(
             condition = flag_exclude,
             true = NA_real_,
-            false = base::as.double(rule[["scale_factor"]][[1L]])
+            false = base::as.double(data_rule[["scale_factor"]][[1L]])
           )
-        values_before <-
-          data_trait_records[["trait_value"]][is_match]
-        values_after <-
-          values_before * scale_factor
+        vec_values_before <-
+          data_trait_records[["trait_value"]][vec_is_match]
+        vec_values_after <-
+          vec_values_before * scale_factor
         vec_audit_record_ids <-
-          vec_record_keys[is_match] |>
+          vec_record_keys[vec_is_match] |>
           purrr::map_chr(
             .f = ~ digest::digest(
               object = .x,
@@ -199,59 +199,59 @@ prepare_trait_records_by_source_rules <- function(
             )
           )
         data_matched_columns <-
-          data_trait_records[is_match, , drop = FALSE] |>
-          dplyr::select(dplyr::all_of(record_audit_columns)) |>
+          data_trait_records[vec_is_match, , drop = FALSE] |>
+          dplyr::select(dplyr::all_of(vec_record_audit_columns)) |>
           dplyr::mutate(
             source_scale_record_id = vec_audit_record_ids,
             source_scale_rule_id = rule_id,
             .before = 1L
           )
         n_matched <-
-          base::as.integer(base::sum(is_match))
+          base::as.integer(base::sum(vec_is_match))
         n_excluded <-
-          base::as.integer(base::sum(is_match & flag_exclude))
+          base::as.integer(base::sum(vec_is_match & flag_exclude))
         value_min_after <-
           dplyr::if_else(
             condition = flag_exclude,
             true = NA_real_,
-            false = base::min(values_after)
+            false = base::min(vec_values_after)
           )
         value_max_after <-
           dplyr::if_else(
             condition = flag_exclude,
             true = NA_real_,
-            false = base::max(values_after)
+            false = base::max(vec_values_after)
           )
         res <-
           base::list(
-            is_excluded = is_match & flag_exclude,
-            is_scaled = is_match & !flag_exclude,
+            is_excluded = vec_is_match & flag_exclude,
+            is_scaled = vec_is_match & !flag_exclude,
             scale_factor = scale_factor,
             data_rule_audit = tibble::tibble(
               source_scale_rule_id = rule_id,
-              data_source_id = rule[["data_source_id"]][[1L]],
+              data_source_id = data_rule[["data_source_id"]][[1L]],
               dataset_id = base::as.integer(dataset_id),
-              trait_domain_name = rule[["trait_domain_name"]][[1L]],
+              trait_domain_name = data_rule[["trait_domain_name"]][[1L]],
               trait_name = trait_name,
               rule_action = rule_action,
               scale_factor = scale_factor,
               n_matched = n_matched,
               n_scaled = n_matched - n_excluded,
               n_excluded = n_excluded,
-              value_min_before = base::min(values_before),
-              value_max_before = base::max(values_before),
+              value_min_before = base::min(vec_values_before),
+              value_max_before = base::max(vec_values_before),
               value_min_after = value_min_after,
               value_max_after = value_max_after
             ),
             data_record_audit = data_matched_columns |>
               dplyr::mutate(
-                trait_value_before = values_before,
-                trait_value_after = values_after,
+                trait_value_before = vec_values_before,
+                trait_value_after = vec_values_after,
                 scale_factor = scale_factor
               ) |>
               dplyr::filter(!flag_exclude),
             data_exclusion_audit = data_matched_columns |>
-              dplyr::mutate(trait_value = values_before) |>
+              dplyr::mutate(trait_value = vec_values_before) |>
               dplyr::filter(flag_exclude)
           )
         res
@@ -263,7 +263,10 @@ prepare_trait_records_by_source_rules <- function(
     purrr::map(.f = "is_excluded") |>
     purrr::reduce(
       .f = ~ .x | .y,
-      .init = base::rep(FALSE, base::nrow(data_trait_records))
+      .init = base::rep(
+        x = FALSE,
+        times = base::nrow(data_trait_records)
+      )
     )
   vec_record_scale_factor <-
     list_rule_results |>
@@ -273,7 +276,10 @@ prepare_trait_records_by_source_rules <- function(
         list = purrr::chuck(.y, "is_scaled"),
         values = purrr::chuck(.y, "scale_factor")
       ),
-      .init = base::rep(1, base::nrow(data_trait_records))
+      .init = base::rep(
+        x = 1,
+        times = base::nrow(data_trait_records)
+      )
     )
   data_corrected <-
     data_trait_records |>
