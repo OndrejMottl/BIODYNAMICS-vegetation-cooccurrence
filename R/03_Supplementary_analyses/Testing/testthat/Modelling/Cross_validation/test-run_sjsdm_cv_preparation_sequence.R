@@ -1128,3 +1128,129 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "CV preparation accepts a repeated core error on a spatial unit",
+  {
+    time_previous <-
+      base::as.POSIXct("2026-09-04 11:10:00", tz = "UTC")
+    error_core_count <-
+      paste(
+        "Not enough cores in this spatial window.",
+        "Found 1 core(s); at least 5 required."
+      )
+    data_previous_errors <-
+      tibble::tibble(
+        name = base::c(
+          "list_spatial_mev_core_basis",
+          "flag_available_core_count_validated"
+        ),
+        error = base::c(
+          paste(
+            "data_coords_projected must have more than 3 rows",
+            "(required by spatial MEM construction)"
+          ),
+          error_core_count
+        ),
+        time = base::rep(time_previous, 2L)
+      )
+    data_progress <-
+      tibble::tibble(
+        name = base::c("data_coords", "flag_available_core_count_validated"),
+        progress = base::c("completed", "errored")
+      )
+
+    res <-
+      run_sjsdm_cv_preparation_sequence(
+        unit_pipeline = "pipeline.R",
+        preparation_target_names = "folds_genus",
+        unit_store_suffixes = "unit_a",
+        run_pipeline_function = function(...) {
+          base::stop(error_core_count)
+        },
+        target_store = "stores",
+        resolve_store_function = function(store_suffix, ...) {
+          store_suffix
+        },
+        load_metadata_function = function(...) {
+          data_previous_errors
+        },
+        load_progress_function = function(store, ...) {
+          data_progress
+        }
+      )
+
+    testthat::expect_identical(
+      res[["preparation_status"]],
+      "expected_infeasible"
+    )
+    testthat::expect_identical(res[["reason_code"]], "insufficient_cores")
+    testthat::expect_identical(
+      res[["root_target"]],
+      "flag_available_core_count_validated"
+    )
+    testthat::expect_identical(res[["observed_count"]], 1L)
+  }
+)
+
+testthat::test_that(
+  "CV preparation accepts a repeated core error in a temporal store",
+  {
+    time_previous <-
+      base::as.POSIXct("2026-09-04 11:10:00", tz = "UTC")
+    error_core_count <-
+      paste(
+        "Not enough cores in this spatial window.",
+        "Found 2 core(s); at least 5 required."
+      )
+    data_previous_errors <-
+      tibble::tibble(
+        name = base::c(
+          "list_abiotic_collinearity",
+          "flag_available_core_count_validated"
+        ),
+        error = base::c(
+          paste(
+            "No columns with non-zero variance remain after removing",
+            "constant columns."
+          ),
+          error_core_count
+        ),
+        time = base::rep(time_previous, 2L)
+      )
+    data_progress <-
+      tibble::tibble(
+        name = "flag_available_core_count_validated",
+        progress = "errored"
+      )
+
+    res <-
+      run_sjsdm_cv_preparation_sequence(
+        unit_pipeline = "pipeline.R",
+        preparation_target_names = "folds_timeslice_1",
+        run_pipeline_function = function(...) {
+          base::stop(error_core_count)
+        },
+        target_store = "stores",
+        resolve_store_function = function(...) {
+          "store_temporal"
+        },
+        load_metadata_function = function(...) {
+          data_previous_errors
+        },
+        load_progress_function = function(store, ...) {
+          data_progress
+        }
+      )
+
+    testthat::expect_identical(
+      res[["preparation_status"]],
+      "expected_infeasible"
+    )
+    testthat::expect_identical(res[["reason_code"]], "insufficient_cores")
+    testthat::expect_identical(
+      res[["root_target"]],
+      "flag_available_core_count_validated"
+    )
+  }
+)

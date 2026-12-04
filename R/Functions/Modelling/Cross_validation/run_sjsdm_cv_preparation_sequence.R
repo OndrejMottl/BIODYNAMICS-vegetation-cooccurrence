@@ -23,6 +23,11 @@
 #' Injectable unit-store path resolver.
 #' @param load_metadata_function,classify_error_function
 #' Injectable target-metadata loader and unit-error classifier.
+#' @param load_progress_function
+#' Injectable progress reader called with `store`, returning `name` and
+#' `progress` columns. Defaults to [targets::tar_progress()]. Targets with
+#' progress `errored` count as failing in the current run even when their
+#' error metadata are unchanged. A failed read counts as no errored targets.
 #' @param diagnose_endpoints_function
 #' Injectable prepared-endpoint diagnostic.
 #' @param read_target_function
@@ -63,6 +68,7 @@ run_sjsdm_cv_preparation_sequence <- function(
     resolve_store_function = resolve_pipeline_store_path,
     load_metadata_function = load_targets_store_metadata,
     classify_error_function = classify_sjsdm_unit_pipeline_error,
+    load_progress_function = targets::tar_progress,
     diagnose_endpoints_function =
       diagnose_sjsdm_cv_preparation_endpoints,
     read_target_function = targets::tar_read_raw,
@@ -117,12 +123,14 @@ run_sjsdm_cv_preparation_sequence <- function(
     base::is.function(resolve_store_function),
     base::is.function(load_metadata_function),
     base::is.function(classify_error_function),
+    base::is.function(load_progress_function),
     base::is.function(diagnose_endpoints_function),
     base::is.function(read_target_function),
     base::is.function(invalidate_target_function),
     msg = paste(
-      "Store resolution, metadata loading, endpoint diagnosis, target",
-      "reading, invalidation, and error classification must use functions."
+      "Store resolution, metadata and progress loading, endpoint diagnosis,",
+      "target reading, invalidation, and error classification must use",
+      "functions."
     )
   )
   assertthat::assert_that(
@@ -371,10 +379,30 @@ run_sjsdm_cv_preparation_sequence <- function(
             time = base::as.POSIXct(base::character())
           )
       }
+      data_progress <-
+        purrr::possibly(
+          .f = load_progress_function,
+          otherwise = NULL
+        )(store = store_path)
+      vec_errored_target_names <-
+        if (
+          base::is.data.frame(data_progress) &&
+            base::all(
+              base::c("name", "progress") %in% base::colnames(data_progress)
+            )
+        ) {
+          data_progress |>
+            dplyr::filter(.data[["progress"]] == "errored") |>
+            dplyr::pull("name") |>
+            base::as.character()
+        } else {
+          base::character()
+        }
       data_new_errors <-
         extract_new_target_errors(
           data_errors_before = data_errors_before,
-          data_errors_after = data_errors_after
+          data_errors_after = data_errors_after,
+          vec_errored_target_names = vec_errored_target_names
         )
 
       list_previous_classification <-
@@ -789,10 +817,30 @@ run_sjsdm_cv_preparation_sequence <- function(
                 time = base::as.POSIXct(base::character())
               )
           }
+          data_progress <-
+            purrr::possibly(
+              .f = load_progress_function,
+              otherwise = NULL
+            )(store = store_path)
+          vec_errored_target_names <-
+            if (
+              base::is.data.frame(data_progress) &&
+                base::all(
+                  base::c("name", "progress") %in% base::colnames(data_progress)
+                )
+            ) {
+              data_progress |>
+                dplyr::filter(.data[["progress"]] == "errored") |>
+                dplyr::pull("name") |>
+                base::as.character()
+            } else {
+              base::character()
+            }
           data_new_errors <-
             extract_new_target_errors(
               data_errors_before = data_errors_before,
-              data_errors_after = data_errors_after
+              data_errors_after = data_errors_after,
+              vec_errored_target_names = vec_errored_target_names
             )
           list_previous_classification <-
             classify_sjsdm_previous_preparation_error(
