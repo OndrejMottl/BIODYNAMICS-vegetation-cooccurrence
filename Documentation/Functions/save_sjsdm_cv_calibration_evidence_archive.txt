@@ -1,0 +1,77 @@
+Archive Incompatible sjSDM CV Calibration Evidence
+
+Description:
+
+     Classifies the saved calibration result of each representative
+     against its current prepared inputs, and moves the evidence folder
+     of every result whose inputs are incompatible into a run-specific
+     archive.
+
+Usage:
+
+     save_sjsdm_cv_calibration_evidence_archive(
+       data_representatives,
+       run_id,
+       path_evidence = here::here("Data", "Temp", "Sjsdm_cv_calibration"),
+       load_evidence_function = qs2::qs_read,
+       read_target_function = targets::tar_read_raw,
+       validate_evidence_function = validate_sjsdm_cv_calibration_evidence,
+       verbose = TRUE
+     )
+
+Arguments:
+
+data_representatives: Representatives to check, with columns
+          `analysis_id`, `tier_id`, `continent_id`, `resolution_id`,
+          `scale_id`, `store_path`, `target_suffix` and `is_temporal`.
+
+  run_id: Non-empty identifier of the calibration run; it names the
+          archive folder.
+
+path_evidence: Root of the calibration evidence, holding
+          `<profile_id>/<scale_id>/<resolution_id>/calibration_result.qs`.
+
+load_evidence_function, read_target_function: Injectable readers of the
+          saved result and of cached production targets.
+
+validate_evidence_function: Injectable evidence classifier with the
+          contract of [validate_sjsdm_cv_calibration_evidence()].
+
+ verbose: Logical. If `TRUE` (default), progress messages are printed
+          to the console via `cli`.
+
+Details:
+
+     Only `incompatible_inputs` evidence is moved, to
+     `<path_evidence>/_archive/<run_id>_incompatible_inputs/<profile_id>/`
+     `<scale_id>/<resolution_id>/`. The folder is moved whole, with its
+     checkpoints and fingerprints, and never deleted; an existing
+     archive destination is an error. `compatible_legacy` evidence
+     stays in place for the verified migration of the calibration
+     component, and accepted evidence stays in place for reuse. The
+     profile is `project_paleo_temporal_<continent_id>` for temporal
+     representatives and `project_<analysis_id>_<tier_id>` otherwise.
+
+Value:
+
+     A tibble with one row per representative: `profile_id`,
+     `scale_id`, `resolution_id`, `evidence_status` (`missing` when no
+     result is saved, otherwise the classifier status),
+     `path_original`, `path_archive` (`NA` unless moved), and the
+     previous accepted budget as `previous_budget_order`,
+     `previous_n_iter_initial`, `previous_n_iter_max` and
+     `previous_n_sampling` (`NA` when no accepted budget is saved).
+
+See Also:
+
+     [validate_sjsdm_cv_calibration_evidence()]
+
+Examples:
+
+     ## Not run:
+
+     save_sjsdm_cv_calibration_evidence_archive(
+       data_representatives = data_representatives,
+       run_id = "20261206_090000"
+     )
+     ## End(Not run)

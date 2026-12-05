@@ -1,0 +1,123 @@
+<!DOCTYPE html><html><head><title>R: Archive Incompatible sjSDM CV Calibration Evidence</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>save_sjsdm_cv_calibration_evidence_archive</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Archive Incompatible sjSDM CV Calibration Evidence</h2>
+
+<h3>Description</h3>
+
+<p>Classifies the saved calibration result of each representative against
+its current prepared inputs, and moves the evidence folder of every
+result whose inputs are incompatible into a run-specific archive.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>save_sjsdm_cv_calibration_evidence_archive(
+  data_representatives,
+  run_id,
+  path_evidence = here::here("Data", "Temp", "Sjsdm_cv_calibration"),
+  load_evidence_function = qs2::qs_read,
+  read_target_function = targets::tar_read_raw,
+  validate_evidence_function = validate_sjsdm_cv_calibration_evidence,
+  verbose = TRUE
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_representatives">data_representatives</code></td>
+<td>
+<p>Representatives to check, with columns 'analysis_id', 'tier_id',
+'continent_id', 'resolution_id', 'scale_id', 'store_path',
+'target_suffix' and 'is_temporal'.</p>
+</td></tr>
+<tr><td><code id="run_id">run_id</code></td>
+<td>
+<p>Non-empty identifier of the calibration run; it names the archive folder.</p>
+</td></tr>
+<tr><td><code id="path_evidence">path_evidence</code></td>
+<td>
+<p>Root of the calibration evidence, holding
+'&lt;profile_id&gt;/&lt;scale_id&gt;/&lt;resolution_id&gt;/calibration_result.qs'.</p>
+</td></tr>
+<tr><td><code id="load_evidence_function">load_evidence_function</code>, <code id="read_target_function">read_target_function</code></td>
+<td>
+<p>Injectable readers of the saved result and of cached production targets.</p>
+</td></tr>
+<tr><td><code id="validate_evidence_function">validate_evidence_function</code></td>
+<td>
+<p>Injectable evidence classifier with the contract of
+[validate_sjsdm_cv_calibration_evidence()].</p>
+</td></tr>
+<tr><td><code id="verbose">verbose</code></td>
+<td>
+<p>Logical. If 'TRUE' (default), progress messages are printed to
+the console via 'cli'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Only 'incompatible_inputs' evidence is moved, to
+'&lt;path_evidence&gt;/_archive/&lt;run_id&gt;_incompatible_inputs/&lt;profile_id&gt;/'
+'&lt;scale_id&gt;/&lt;resolution_id&gt;/'. The folder is moved whole, with its
+checkpoints and fingerprints, and never deleted; an existing archive
+destination is an error. 'compatible_legacy' evidence stays in place for
+the verified migration of the calibration component, and accepted
+evidence stays in place for reuse. The profile is
+'project_paleo_temporal_&lt;continent_id&gt;' for temporal representatives and
+'project_&lt;analysis_id&gt;_&lt;tier_id&gt;' otherwise.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per representative: 'profile_id', 'scale_id',
+'resolution_id', 'evidence_status' ('missing' when no result is saved,
+otherwise the classifier status), 'path_original', 'path_archive' ('NA'
+unless moved), and the previous accepted budget as 'previous_budget_order',
+'previous_n_iter_initial', 'previous_n_iter_max' and
+'previous_n_sampling' ('NA' when no accepted budget is saved).
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[validate_sjsdm_cv_calibration_evidence()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+save_sjsdm_cv_calibration_evidence_archive(
+  data_representatives = data_representatives,
+  run_id = "20261206_090000"
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

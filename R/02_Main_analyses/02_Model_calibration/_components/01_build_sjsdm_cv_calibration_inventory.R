@@ -16,6 +16,10 @@
 #   Reads target metadata, CV feasibility, and historical final-fit budgets.
 #   Writes inventory and representative CSVs; it does not fit models or
 #   modify production configuration. Missing current evidence is fatal.
+#   BIODYNAMICS_CALIBRATION_GROUP_IDS limits every step to the named
+#   analysis x resolution groups; rows of other groups in the shared CSVs
+#   stay unchanged. BIODYNAMICS_CALIBRATION_DRY_RUN=true writes the CSVs to
+#   a copy of the report folder under Data/Temp/ instead.
 
 #----------------------------------------------------------#
 # 0. Setup -----
@@ -24,14 +28,62 @@
 library(here)
 source(here::here("R/___setup_project___.R"))
 
-path_report <-
+# Unset, every group is in scope, which is the unscoped behaviour.
+vec_group_ids <-
+  resolve_sjsdm_cv_calibration_group_ids()
+flag_dry_run <-
+  base::identical(
+    base::tolower(base::Sys.getenv("BIODYNAMICS_CALIBRATION_DRY_RUN")),
+    "true"
+  )
+cli::cli_inform(
+  "Calibration groups in scope: {.val {vec_group_ids}}."
+)
+
+path_report_published <-
   here::here(
     "Documentation",
     "Reports",
     "Model_calibration",
     "sjsdm_cv_fit_budget"
   )
+path_report <-
+  if (
+    flag_dry_run
+  ) {
+    here::here(
+      "Data",
+      "Temp",
+      "Sjsdm_cv_calibration_dry_run",
+      base::format(base::Sys.time(), "%Y%m%d_%H%M%S")
+    )
+  } else {
+    path_report_published
+  }
 fs::dir_create(path_report)
+
+# A dry run merges into copies of the published CSVs, so its outputs show
+#   exactly what a real run would write while the originals stay untouched.
+if (
+  flag_dry_run
+) {
+  vec_report_files <-
+    base::c(
+      "calibration_unit_inventory.csv",
+      "calibration_representatives.csv",
+      "calibration_preparation_blockers.csv"
+    )
+  vec_published_files <-
+    fs::path(path_report_published, vec_report_files)
+  fs::file_copy(
+    path = vec_published_files[fs::file_exists(vec_published_files)],
+    new_path = fs::path(
+      path_report,
+      vec_report_files[fs::file_exists(vec_published_files)]
+    )
+  )
+  cli::cli_inform("Dry run: outputs go to {.path {path_report}}.")
+}
 
 #----------------------------------------------------------#
 # 1. Inventory spatial units -----
@@ -116,7 +168,10 @@ data_spatial_units <-
         .data[["resolution_id"]] == "functional_type" ~ "ft_modern",
       .default = .data[["resolution_id"]]
     )
-  )
+  ) |>
+  # Units of groups out of scope are not inventoried; their stores are
+  #   never read, so unprepared analyses cannot block a scoped run.
+  filter_sjsdm_cv_calibration_groups(vec_group_ids = vec_group_ids)
 
 #----------------------------------------------------------#
 # 2. Inventory temporal profiles -----
@@ -141,7 +196,8 @@ data_temporal_profiles <-
       "pipeline_paleo_temporal"
     ),
     is_temporal = TRUE
-  )
+  ) |>
+  filter_sjsdm_cv_calibration_groups(vec_group_ids = vec_group_ids)
 
 data_temporal_profiles <-
   purrr::pmap_dfr(
@@ -285,36 +341,27 @@ data_temporal_profiles <-
 # 3. Read cached feasibility evidence -----
 #----------------------------------------------------------#
 
+vec_unit_columns <-
+  base::c(
+    "analysis_id",
+    "tier_id",
+    "continent_id",
+    "resolution_id",
+    "scale_id",
+    "store_path",
+    "target_suffix",
+    "n_iter",
+    "n_sampling",
+    "n_early_stopping",
+    "is_temporal"
+  )
+# A profile table out of scope is empty and has no columns, hence any_of().
 data_units <-
   dplyr::bind_rows(
     data_spatial_units |>
-      dplyr::select(
-        "analysis_id",
-        "tier_id",
-        "continent_id",
-        "resolution_id",
-        "scale_id",
-        "store_path",
-        "target_suffix",
-        "n_iter",
-        "n_sampling",
-        "n_early_stopping",
-        "is_temporal"
-      ),
+      dplyr::select(dplyr::any_of(vec_unit_columns)),
     data_temporal_profiles |>
-      dplyr::select(
-        "analysis_id",
-        "tier_id",
-        "continent_id",
-        "resolution_id",
-        "scale_id",
-        "store_path",
-        "target_suffix",
-        "n_iter",
-        "n_sampling",
-        "n_early_stopping",
-        "is_temporal"
-      )
+      dplyr::select(dplyr::any_of(vec_unit_columns))
   )
 
 data_inventory <-
@@ -454,35 +501,42 @@ data_inventory <-
     -"list_error_classification"
   )
 
-readr::write_csv(
-  data_inventory,
-  fs::path(path_report, "calibration_unit_inventory.csv"),
-  na = "NA"
+# Stage 03 and the sensitivity pipeline read this shared inventory, so rows
+#   of groups out of scope are kept exactly as they are.
+save_sjsdm_cv_calibration_group_rows(
+  data_rows = data_inventory,
+  file = fs::path(path_report, "calibration_unit_inventory.csv"),
+  vec_group_ids = vec_group_ids
 )
 
 #----------------------------------------------------------#
 # 4. Validate and select representatives -----
 #----------------------------------------------------------#
 
+# Only units in scope can block; blockers of other groups stay recorded.
 vec_blocking_statuses <-
   base::c("missing", "pipeline_error")
 file_preparation_blockers <-
   fs::path(path_report, "calibration_preparation_blockers.csv")
+data_blockers <-
+  data_inventory |>
+  dplyr::filter(
+    .data[["preparation_status"]] %in% vec_blocking_statuses
+  )
+data_saved_blockers <-
+  save_sjsdm_cv_calibration_group_rows(
+    data_rows = data_blockers,
+    file = file_preparation_blockers,
+    vec_group_ids = vec_group_ids
+  )
 if (
-  base::any(
-    data_inventory[["preparation_status"]] %in% vec_blocking_statuses
-  )
+  base::nrow(data_saved_blockers) == 0L
 ) {
-  data_blockers <-
-    data_inventory |>
-    dplyr::filter(
-      .data[["preparation_status"]] %in% vec_blocking_statuses
-    )
-  readr::write_csv(
-    data_blockers,
-    file_preparation_blockers,
-    na = "NA"
-  )
+  fs::file_delete(file_preparation_blockers)
+}
+if (
+  base::nrow(data_blockers) > 0L
+) {
   cli::cli_abort(
     base::c(
       "Calibration cannot start because preparation is incomplete.",
@@ -502,10 +556,6 @@ if (
       "i" = "Archived pre-trait stores are deliberately not accepted."
     )
   )
-} else if (
-  fs::file_exists(file_preparation_blockers)
-) {
-  fs::file_delete(file_preparation_blockers)
 }
 
 data_representatives <-
@@ -550,8 +600,17 @@ for (
   )
 }
 
-readr::write_csv(
-  data_representatives,
-  fs::path(path_report, "calibration_representatives.csv"),
-  na = "NA"
+save_sjsdm_cv_calibration_group_rows(
+  data_rows = data_representatives,
+  file = fs::path(path_report, "calibration_representatives.csv"),
+  vec_group_ids = vec_group_ids
+)
+cli::cli_inform(
+  base::c(
+    "v" = stringr::str_c(
+      "{base::nrow(data_representatives)} representative(s) selected ",
+      "in scope."
+    ),
+    "i" = "Inventory and representatives: {.path {path_report}}"
+  )
 )

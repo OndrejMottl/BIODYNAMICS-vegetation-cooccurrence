@@ -241,3 +241,131 @@ testthat::test_that("Calibration rejects stale shared MEM feasibility", {
     "expected_infeasible"
   )
 })
+
+testthat::test_that(
+  "calibration scripts resolve and honour the group scope",
+  {
+    path_stage <-
+      here::here("R/02_Main_analyses/02_Model_calibration")
+    text_master <-
+      readr::read_file(
+        base::file.path(path_stage, "01_run_model_calibration.R")
+      )
+    text_inventory <-
+      readr::read_file(
+        base::file.path(
+          path_stage,
+          "_components/01_build_sjsdm_cv_calibration_inventory.R"
+        )
+      )
+    text_publication <-
+      readr::read_file(
+        base::file.path(
+          path_stage,
+          "_components/03_publish_sjsdm_cv_fit_budgets.R"
+        )
+      )
+
+    purrr::walk(
+      base::list(text_master, text_inventory, text_publication),
+      ~ testthat::expect_match(
+        .x,
+        "resolve_sjsdm_cv_calibration_group_ids()",
+        fixed = TRUE
+      )
+    )
+    purrr::walk(
+      base::list(text_master, text_inventory, text_publication),
+      ~ testthat::expect_match(
+        .x,
+        "filter_sjsdm_cv_calibration_groups(",
+        fixed = TRUE
+      )
+    )
+    testthat::expect_match(
+      text_master,
+      "save_sjsdm_cv_calibration_evidence_archive(",
+      fixed = TRUE
+    )
+    testthat::expect_match(
+      text_master,
+      "summarise_sjsdm_cv_calibration_run(",
+      fixed = TRUE
+    )
+    testthat::expect_match(
+      text_inventory,
+      "save_sjsdm_cv_calibration_group_rows(",
+      fixed = TRUE
+    )
+    testthat::expect_match(
+      text_publication,
+      "save_sjsdm_cv_spatial_fit_budgets(",
+      fixed = TRUE
+    )
+    testthat::expect_false(
+      stringr::str_detect(
+        text_publication,
+        "readr::write_csv[(][[:space:]]*data_assigned"
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "every fitting component gates on its fitted resolutions",
+  {
+    vec_components <-
+      base::list.files(
+        here::here("R/02_Main_analyses/03_Model_fitting/_components"),
+        pattern = "^0[1-9]_fit_.*[.]R$",
+        full.names = TRUE
+      )
+
+    testthat::expect_length(vec_components, 9L)
+    purrr::walk(
+      vec_components,
+      ~ testthat::expect_match(
+        readr::read_file(.x),
+        stringr::str_c(
+          "validate_calibration_function =[[:space:]]+",
+          "validate_sjsdm_cv_production_calibration_for_resolutions,"
+        ),
+        info = .x
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "the fossil rebuild driver calibrates the three fossil groups",
+  {
+    text_driver <-
+      readr::read_file(
+        here::here(
+          "R/03_Supplementary_analyses/One_time/Staged_rebuild/",
+          "run_fossil_genus_family_rebuild.R"
+        )
+      )
+
+    testthat::expect_match(
+      text_driver,
+      "BIODYNAMICS_CALIBRATION_GROUP_IDS",
+      fixed = TRUE
+    )
+    testthat::expect_match(
+      text_driver,
+      "paleo_spatial_genus,paleo_spatial_family,paleo_temporal_genus",
+      fixed = TRUE
+    )
+    testthat::expect_match(
+      text_driver,
+      "01_run_model_calibration.R",
+      fixed = TRUE
+    )
+    testthat::expect_match(
+      text_driver,
+      "build_main_analysis_recovery_commands(",
+      fixed = TRUE
+    )
+  }
+)

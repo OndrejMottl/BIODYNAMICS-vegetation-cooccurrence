@@ -1,0 +1,94 @@
+<!DOCTYPE html><html><head><title>R: Build PowerShell Recovery Commands for Stage Components</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_main_analysis_recovery_commands</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Build PowerShell Recovery Commands for Stage Components</h2>
+
+<h3>Description</h3>
+
+<p>Builds one PowerShell command per main-analysis component that reruns the
+component on its own with the same arguments and environment variables
+that [run_main_analysis_stage()] gives it.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_main_analysis_recovery_commands(
+  data_components,
+  r_command = "rig run -r 4.5.1"
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_components">data_components</code></td>
+<td>
+<p>Data frame with 'component_id' and 'script_path' columns and the optional
+list-columns 'arguments' (character vectors) and 'environment' (named
+character vectors), as accepted by [run_main_analysis_stage()].</p>
+</td></tr>
+<tr><td><code id="r_command">r_command</code></td>
+<td>
+<p>One non-empty string that starts R with the pinned version, placed before
+the script path.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>A component without environment variables gives
+'&lt;r_command&gt; &lt;script_path&gt; &lt;arguments&gt;'. Each environment variable is set
+before the call with '$env:&lt;NAME&gt; = &quot;&lt;value&gt;&quot;' and removed after it with
+'Remove-Item Env:&lt;NAME&gt;', so the variable cannot leak into a later
+command of the same PowerShell session.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A character vector named by 'component_id', one command per component.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[run_main_analysis_stage()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_main_analysis_recovery_commands(
+  data_components = tibble::tibble(
+    component_id = "03_fit_paleo_spatial_local",
+    script_path = "R/02_Main_analyses/03_Model_fitting/_components/x.R",
+    environment = list(c(BIODYNAMICS_PALEO_RESOLUTION_IDS = "genus"))
+  )
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>
