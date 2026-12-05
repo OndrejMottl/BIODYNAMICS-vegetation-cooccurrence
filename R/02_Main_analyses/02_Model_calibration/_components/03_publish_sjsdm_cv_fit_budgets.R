@@ -17,6 +17,11 @@
 #   Mutates six model-tuning CSVs and the paleo temporal profile fragment;
 #   it does not mutate target stores or final-model fitting budgets.
 #   Regenerate and validate config.yml immediately after this script succeeds.
+#   BIODYNAMICS_CALIBRATION_GROUP_IDS limits publication to the named
+#   analysis x resolution groups: only their evidence is required, only the
+#   cv_n_* columns of their tuning tables change, temporal.yml changes only
+#   for paleo_temporal_genus, and rows of other groups in the shared CSVs
+#   stay unchanged. Provenance is kept as one row per group.
 
 #----------------------------------------------------------#
 # 0. Setup -----
@@ -24,6 +29,15 @@
 
 library(here)
 source(here::here("R/___setup_project___.R"))
+
+# Unset, every group is in scope, which is the unscoped behaviour.
+vec_group_ids <-
+  resolve_sjsdm_cv_calibration_group_ids()
+flag_temporal_in_scope <-
+  "paleo_temporal_genus" %in% vec_group_ids
+cli::cli_inform(
+  "Calibration groups in scope: {.val {vec_group_ids}}."
+)
 
 path_report <-
   here::here(
@@ -52,9 +66,11 @@ assertthat::assert_that(
 #----------------------------------------------------------#
 
 data_units <-
-  readr::read_csv(file_inventory, show_col_types = FALSE)
+  readr::read_csv(file_inventory, show_col_types = FALSE) |>
+  filter_sjsdm_cv_calibration_groups(vec_group_ids = vec_group_ids)
 data_representatives <-
-  readr::read_csv(file_representatives, show_col_types = FALSE)
+  readr::read_csv(file_representatives, show_col_types = FALSE) |>
+  filter_sjsdm_cv_calibration_groups(vec_group_ids = vec_group_ids)
 assertthat::assert_that(
   base::all(
     base::c(
@@ -242,8 +258,9 @@ data_accepted <-
 if (
   base::any(data_accepted[["calibration_status"]] != "accepted")
 ) {
-  readr::write_csv(
-    data_accepted |>
+  # Blockers of groups out of scope stay recorded unchanged.
+  save_sjsdm_cv_calibration_group_rows(
+    data_rows = data_accepted |>
       dplyr::filter(.data[["calibration_status"]] != "accepted") |>
       dplyr::select(
         "analysis_id",
@@ -257,8 +274,8 @@ if (
         "input_error",
         "file_result"
       ),
-    fs::path(path_report, "budget_publication_blockers.csv"),
-    na = "NA"
+    file = fs::path(path_report, "budget_publication_blockers.csv"),
+    vec_group_ids = vec_group_ids
   )
   cli::cli_abort(
     base::c(
@@ -316,73 +333,13 @@ assertthat::assert_that(
   msg = "Production budget assignment is incomplete."
 )
 
-data_spatial_sources <-
-  tidyr::crossing(
-    analysis_id = base::c("paleo_spatial", "modern_spatial"),
-    resolution_id = base::c("genus", "family", "functional_type")
-  ) |>
-  dplyr::mutate(
-    file_suffix = dplyr::if_else(
-      .data[["resolution_id"]] == "functional_type",
-      "ft",
-      .data[["resolution_id"]]
-    ),
-    file_tuning = here::here(
-      "Data",
-      "Input",
-      "Model_tuning",
-      stringr::str_c(
-        "model_tuning_",
-        .data[["analysis_id"]],
-        "_",
-        .data[["file_suffix"]],
-        ".csv"
-      )
-    )
-  )
-
-list_spatial_tables <-
-  purrr::pmap(
-    data_spatial_sources,
-    function(analysis_id, resolution_id, file_suffix, file_tuning) {
-      data_tuning <-
-        readr::read_csv(file_tuning, show_col_types = FALSE)
-      data_budget <-
-        data_assigned |>
-        dplyr::filter(
-          .data[["analysis_id"]] == .env[["analysis_id"]],
-          .data[["resolution_id"]] == .env[["resolution_id"]],
-          .data[["tier_id"]] != "continental" |
-            .data[["analysis_id"]] != "paleo_temporal"
-        ) |>
-        dplyr::select(
-          "scale_id",
-          dplyr::starts_with("cv_n_")
-        )
-      data_updated <-
-        data_tuning |>
-        dplyr::select(-dplyr::starts_with("cv_n_")) |>
-        dplyr::left_join(data_budget, by = "scale_id")
-
-      assertthat::assert_that(
-        base::nrow(data_updated) == base::nrow(data_tuning),
-        !base::any(base::is.na(data_updated[["cv_n_iter_initial"]])),
-        msg = stringr::str_glue(
-          "Incomplete publication table for {analysis_id} {resolution_id}."
-        )
-      )
-
-      return(data_updated)
-    }
-  )
-base::names(list_spatial_tables) <-
-  data_spatial_sources[["file_tuning"]]
-
+# Without paleo_temporal_genus in scope, no temporal row is assigned, the
+#   profile loop below does nothing, and temporal.yml is not rewritten.
 data_temporal <-
   data_assigned |>
   dplyr::filter(.data[["analysis_id"]] == "paleo_temporal")
 assertthat::assert_that(
-  base::nrow(data_temporal) == 3L,
+  !flag_temporal_in_scope || base::nrow(data_temporal) == 3L,
   msg = "All three temporal budgets are required for publication."
 )
 
@@ -462,20 +419,34 @@ for (
     "        calibration_status: \"calibrated\""
 }
 
-purrr::iwalk(
-  list_spatial_tables,
-  ~ readr::write_csv(.x, .y, na = "NA")
-)
-
 #----------------------------------------------------------#
 # 4. Publish budgets and provenance -----
 #----------------------------------------------------------#
 
-base::writeLines(vec_temporal_lines, file_temporal, useBytes = TRUE)
-readr::write_csv(
-  data_assigned,
-  fs::path(path_report, "assigned_production_budgets.csv"),
-  na = "NA"
+# Only the cv_n_* columns of in-scope tuning tables change. Every table is
+#   checked before any is written, and the originals are backed up.
+data_spatial_publication <-
+  save_sjsdm_cv_spatial_fit_budgets(
+    data_assigned = data_assigned,
+    vec_group_ids = vec_group_ids,
+    path_model_tuning = here::here("Data", "Input", "Model_tuning"),
+    path_backup = here::here(
+      "Data",
+      "Temp",
+      "Sjsdm_cv_fit_budget_publication",
+      base::format(base::Sys.time(), "%Y%m%d_%H%M%S")
+    )
+  )
+
+if (
+  flag_temporal_in_scope
+) {
+  base::writeLines(vec_temporal_lines, file_temporal, useBytes = TRUE)
+}
+save_sjsdm_cv_calibration_group_rows(
+  data_rows = data_assigned,
+  file = fs::path(path_report, "assigned_production_budgets.csv"),
+  vec_group_ids = vec_group_ids
 )
 
 vec_unit_keys <-
@@ -516,13 +487,17 @@ data_cost <-
         .data[["cv_n_iter_max"]] / 3600,
     estimate_scope = "regularization_tuning_only"
   )
-readr::write_csv(
-  data_cost,
-  fs::path(path_report, "estimated_production_tuning_cost_by_unit.csv"),
-  na = "NA"
+file_cost_by_unit <-
+  fs::path(path_report, "estimated_production_tuning_cost_by_unit.csv")
+save_sjsdm_cv_calibration_group_rows(
+  data_rows = data_cost,
+  file = file_cost_by_unit,
+  vec_group_ids = vec_group_ids
 )
+# The tier summary spans resolutions, so it is rebuilt from every group's
+#   unit rows, including the unchanged rows of groups out of scope.
 data_cost_summary <-
-  data_cost |>
+  readr::read_csv(file_cost_by_unit, show_col_types = FALSE) |>
   dplyr::group_by(.data[["analysis_id"]], .data[["tier_id"]]) |>
   dplyr::summarise(
     n_units = dplyr::n(),
@@ -549,15 +524,84 @@ readr::write_csv(
   fs::path(path_report, "estimated_production_tuning_cost_summary.csv"),
   na = "NA"
 )
-readr::write_csv(
-  tibble::tibble(
+# Provenance has one row per group, so a scoped publication records its own
+#   groups and keeps the rows of the others. The single global row of an
+#   earlier publication is first expanded to every group, with the unit and
+#   representative counts unknown for each group.
+file_provenance <-
+  fs::path(path_report, "budget_publication_provenance.csv")
+vec_all_group_ids <-
+  resolve_sjsdm_cv_calibration_group_ids(group_ids_text = "")
+if (
+  base::file.exists(file_provenance)
+) {
+  data_provenance_existing <-
+    readr::read_csv(
+      file_provenance,
+      col_types = readr::cols(.default = readr::col_character()),
+      na = base::character()
+    )
+  if (
+    !"group_id" %in% base::colnames(data_provenance_existing)
+  ) {
+    data_provenance_existing |>
+      dplyr::select("commit", "published_at") |>
+      tidyr::crossing(group_id = vec_all_group_ids) |>
+      dplyr::mutate(
+        analysis_id = stringr::str_extract(
+          .data[["group_id"]],
+          "^(paleo|modern)_(spatial|temporal)"
+        ),
+        resolution_id = stringr::str_remove(
+          .data[["group_id"]],
+          "^(paleo|modern)_(spatial|temporal)_"
+        ),
+        n_units = "NA",
+        n_representatives = "NA"
+      ) |>
+      dplyr::arrange(base::match(.data[["group_id"]], vec_all_group_ids)) |>
+      dplyr::select(
+        "group_id", "analysis_id", "resolution_id", "commit",
+        "published_at", "n_units", "n_representatives"
+      ) |>
+      readr::write_csv(file_provenance, na = "NA")
+  }
+}
+data_provenance <-
+  tibble::tibble(group_id = vec_group_ids) |>
+  dplyr::mutate(
+    analysis_id = stringr::str_extract(
+      .data[["group_id"]],
+      "^(paleo|modern)_(spatial|temporal)"
+    ),
+    resolution_id = stringr::str_remove(
+      .data[["group_id"]],
+      "^(paleo|modern)_(spatial|temporal)_"
+    ),
     commit = system2("git", base::c("rev-parse", "HEAD"), stdout = TRUE),
     published_at = base::Sys.time(),
-    n_units = base::nrow(data_assigned),
-    n_representatives = base::nrow(data_accepted_budgets)
-  ),
-  fs::path(path_report, "budget_publication_provenance.csv"),
-  na = "NA"
+    n_units = purrr::map_int(
+      .data[["group_id"]],
+      ~ base::sum(
+        stringr::str_c(
+          data_assigned[["analysis_id"]], "_", data_assigned[["resolution_id"]]
+        ) == .x
+      )
+    ),
+    n_representatives = purrr::map_int(
+      .data[["group_id"]],
+      ~ base::sum(
+        stringr::str_c(
+          data_accepted_budgets[["analysis_id"]], "_",
+          data_accepted_budgets[["resolution_id"]]
+        ) == .x
+      )
+    )
+  )
+save_sjsdm_cv_calibration_group_rows(
+  data_rows = data_provenance,
+  file = file_provenance,
+  vec_group_ids = vec_group_ids
 )
 
 cli::cli_inform(

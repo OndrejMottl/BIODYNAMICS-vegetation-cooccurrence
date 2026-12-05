@@ -1,0 +1,126 @@
+<!DOCTYPE html><html><head><title>R: Validate Published CV Fit Budgets Against Accepted Evidence</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>validate_sjsdm_cv_published_budgets</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Validate Published CV Fit Budgets Against Accepted Evidence</h2>
+
+<h3>Description</h3>
+
+<p>Recomputes the CV fit budgets of one production profile from its
+accepted calibration evidence and stops when the published budgets
+differ, so fitting cannot run with a budget the evidence did not accept.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>validate_sjsdm_cv_published_budgets(
+  profile_id,
+  resolution_ids,
+  path_report = here::here("Documentation", "Reports", "Model_calibration",
+    "sjsdm_cv_fit_budget"),
+  path_evidence = here::here("Data", "Temp", "Sjsdm_cv_calibration"),
+  path_model_tuning = here::here("Data", "Input", "Model_tuning"),
+  file_config = here::here("config.yml"),
+  load_evidence_function = qs2::qs_read
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="profile_id">profile_id</code></td>
+<td>
+<p>Main spatial ('project_&lt;analysis&gt;_&lt;tier&gt;') or paleo temporal
+('project_paleo_temporal_&lt;continent&gt;') configuration profile.</p>
+</td></tr>
+<tr><td><code id="resolution_ids">resolution_ids</code></td>
+<td>
+<p>Non-empty character vector of the resolutions to check. Temporal
+profiles use 'genus'.</p>
+</td></tr>
+<tr><td><code id="path_report">path_report</code></td>
+<td>
+<p>Folder holding 'calibration_unit_inventory.csv' and
+'calibration_representatives.csv'.</p>
+</td></tr>
+<tr><td><code id="path_evidence">path_evidence</code></td>
+<td>
+<p>Root of the calibration evidence, holding
+'&lt;profile_id&gt;/&lt;scale_id&gt;/&lt;resolution_id&gt;/calibration_result.qs'.</p>
+</td></tr>
+<tr><td><code id="path_model_tuning">path_model_tuning</code></td>
+<td>
+<p>Folder of the spatial tuning tables 'model_tuning_&lt;analysis&gt;_&lt;res&gt;.csv'.</p>
+</td></tr>
+<tr><td><code id="file_config">file_config</code></td>
+<td>
+<p>Generated configuration file that holds the temporal fit budgets.</p>
+</td></tr>
+<tr><td><code id="load_evidence_function">load_evidence_function</code></td>
+<td>
+<p>Injectable reader of a saved calibration result.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The units and representatives of the profile's analysis, tier and
+resolutions are taken from the inventory, each representative's
+'data_accepted_budget' is read from its evidence, and the assignment is
+recomputed with [resolve_sjsdm_cv_calibration_budgets()]. Spatial
+budgets are compared with every unit row of the tuning tables ('ft' names
+the functional-type table). A temporal profile is compared with its own
+'model_fitting.cross_validation.fit_budget' block in 'file_config'; its
+budget may come from another continent through the conservative
+fallback. Any unit without a recomputed budget, without a published row,
+or with a different value stops with the affected units. Evidence
+compatibility itself is checked by
+[validate_sjsdm_cv_production_calibration()].
+</p>
+
+
+<h3>Value</h3>
+
+<p>Invisibly, a tibble of the checked units with the recomputed and the
+published 'n_iter_initial', 'n_iter_max' and 'n_sampling'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[validate_sjsdm_cv_production_calibration_for_resolutions()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+validate_sjsdm_cv_published_budgets(
+  profile_id = "project_paleo_spatial_regional",
+  resolution_ids = c("genus", "family")
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

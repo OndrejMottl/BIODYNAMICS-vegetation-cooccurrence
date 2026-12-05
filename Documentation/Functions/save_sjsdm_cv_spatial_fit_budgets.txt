@@ -1,0 +1,72 @@
+Save Calibrated CV Fit Budgets to Spatial Tuning Tables
+
+Description:
+
+     Writes the assigned CV fit budgets of the in-scope spatial
+     calibration groups into their
+     `model_tuning_<analysis>_<resolution>.csv` tables. Only the five
+     `cv_n_*` columns change; every other column stays byte-identical
+     and tables of out-of-scope groups are not touched.
+
+Usage:
+
+     save_sjsdm_cv_spatial_fit_budgets(
+       data_assigned,
+       vec_group_ids,
+       path_model_tuning,
+       path_backup
+     )
+
+Arguments:
+
+data_assigned: Assigned production budgets, as returned by
+          [resolve_sjsdm_cv_calibration_budgets()], with `analysis_id`,
+          `resolution_id`, `scale_id`, `cv_n_iter_initial`,
+          `cv_n_iter_max`, `cv_n_sampling`, `cv_n_step_size` and
+          `cv_n_early_stopping`.
+
+vec_group_ids: Non-empty character vector of known group IDs in scope.
+          Temporal groups are ignored here; their budgets are published
+          to the temporal profiles.
+
+path_model_tuning: Folder of the spatial tuning tables.
+
+path_backup: Folder that receives an unchanged copy of every table
+          before it is replaced. Existing backups are never
+          overwritten.
+
+Details:
+
+     The tables are named with `ft` for the `functional_type`
+     resolution. Tables are read with every column as character and no
+     missing-value conversion, so no column type is inferred;
+     all-missing optimizer columns broke an October 2026 publication
+     when their type was guessed. The assigned values are formatted as
+     `readr::write_csv(na = "NA")` writes them. Every scale of a table
+     must receive exactly one budget with finite iterations and
+     sampling, and every budget must match a table row. Before a table
+     is replaced, all non-budget columns are checked to be identical to
+     the original; after writing, the table is read back with explicit
+     types and checked for parsing problems and for the published
+     values.
+
+Value:
+
+     A tibble with one row per updated table: `group_id`,
+     `file_tuning`, `file_backup` and `n_units`.
+
+See Also:
+
+     [save_sjsdm_cv_calibration_group_rows()]
+
+Examples:
+
+     ## Not run:
+
+     save_sjsdm_cv_spatial_fit_budgets(
+       data_assigned = data_assigned,
+       vec_group_ids = c("paleo_spatial_genus", "paleo_spatial_family"),
+       path_model_tuning = here::here("Data/Input/Model_tuning"),
+       path_backup = tempfile()
+     )
+     ## End(Not run)

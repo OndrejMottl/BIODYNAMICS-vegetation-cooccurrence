@@ -153,27 +153,27 @@ Stage B runs in four phases. Each phase starts only after Ondřej's go-ahead for
    - The fossil spatial pipeline maps genus, family and functional type in every store (`pipeline_paleo_spatial_resolution.R`). B1 builds only the genus and family branches. *Implemented in [#223] (1 Dec 2026):*
      - the pipeline maps genus and family separately from functional type, so the genus and family branches no longer depend on the functional-type classification file or the trait store; target names are unchanged;
      - the six fossil spatial components (preparation and fitting, three tiers) read an optional `BIODYNAMICS_PALEO_RESOLUTION_IDS` (for example `genus,family`); with it they prepare and tune only those resolutions, tier tuning reads only their tuning results, and each unit requests every target except those only functional type or the trait store need (`select_pipeline_target_names_for_resolutions()`); without it nothing changes;
-     - the one-time driver `R/03_Supplementary_analyses/One_time/Staged_rebuild/run_fossil_genus_family_rebuild.R` runs B1 steps 1 and 2 with the variable set for the spatial components only.
+     - the one-time driver `R/03_Supplementary_analyses/One_time/Staged_rebuild/run_fossil_genus_family_rebuild.R` runs B1 steps 1 and 2 with the variable set for the spatial components only. *Extended 5 Dec 2026:* it also runs the scoped calibration of step 2 (`plan_scoped_calibration_2026-12-05.md`).
    - The local fossil component (`03_fit_paleo_spatial_local.R`, step 5) runs the common-regularisation sensitivity, which reads modern stores. B1 skips that step; it runs in B3. *Implemented in [#223]:* the component skips it whenever not all resolutions are selected.
    - Ledger rows for the functional-type targets left outdated on purpose until B2: the store validator matches rows to stores exactly, so they are written after B1 from the validator's output, with the B2 issue as expiry issue (moved to B1 step 3).
-   - Stage 02 (calibration) is not rerun, so the expected-infeasible units still come from the October calibration inventory (1.0.0 data). A unit whose data changed in 2.0.0 may be skipped wrongly or fail; B1 step 3 checks this.
+   - ~~Stage 02 (calibration) is not rerun, so the expected-infeasible units still come from the October calibration inventory (1.0.0 data).~~ *Corrected 5 Dec 2026:* after B1 preparation, all eight fossil genus and family calibration representatives held evidence for different inputs (`incompatible_inputs`), so the Stage 03 check would stop fitting. Stage 02 is therefore rerun for the groups `paleo_spatial_genus`, `paleo_spatial_family` and `paleo_temporal_genus` only (B1 step 2; `Documentation/Implementation_plans/plan_scoped_calibration_2026-12-05.md`). Their inventory, including the expected-infeasible units, is rebuilt from the 2.0.0 stores; the functional-type and modern groups keep the October inventory and budgets until B2 and B3. B1 step 3 still checks that no unit was skipped wrongly or failed.
 
 **Done:** the archive copy is checked, the taxonomy rows are approved, and Ondřej has agreed the B1 run method.
 
 ### B1: fossil genus and family
 
-Steps 1 and 2 run with `run_fossil_genus_family_rebuild.R` ([#223]).
+Steps 1 and 2 run with `run_fossil_genus_family_rebuild.R` ([#223]; calibration added 5 Dec 2026).
 
 1. Stage 01 preparation, components 01-03 (fossil spatial) and 07-09 (temporal). The continental fossil extraction takes hours.
-2. Stage 03 fitting, components 01-03 (tier tuning, then genus and family per unit) and 07-09 (temporal genus), with the current calibrated budgets.
+2. Stage 02 calibration of the groups `paleo_spatial_genus`, `paleo_spatial_family` and `paleo_temporal_genus` (eight representatives; the earlier incompatible evidence is archived automatically), then Stage 03 fitting, components 01-03 (tier tuning, then genus and family per unit) and 07-09 (temporal genus), with the newly published budgets.
 3. **Checks.**
    - `Validate_model_stores.R` on every fossil store; record the outdated functional-type targets in the freshness ledger, then it passes with only those rows.
-   - No unit failed or was skipped because its 2.0.0 data differ from the October calibration inventory.
+   - No unit failed or was skipped because its 2.0.0 data differ from the calibration inventory.
    - Europe and America 0 ka are fitted. Asia 0 ka stays excluded (one sample in 2.0.0).
    - Stage 04 shows no `unexpected_error` slice.
 4. **Republish the fossil results.** Stage 04 components 01 (fossil spatial) and 04 (temporal); temporal network metrics and residual association matrices; temporal similarity and half-life with the [#183] engine. These results are needed before [#182]-[#186] and [#207], and for the methods meeting (week of 14 Dec 2026).
 
-**Compute.** About 59 h recorded for the fossil spatial genus and family units and about 19 h for the temporal stores (`refit_cost_by_unit.csv`; temporal `tar_meta`), plus about 6-10 h for the penalised partitions ([#203]). Another project also uses the GPU, so this can take longer.
+**Compute.** About 4 GPU-hours for the calibration at October data sizes (plan for 4-10 h; `plan_scoped_calibration_2026-12-05.md`), about 59 h recorded for the fossil spatial genus and family units and about 19 h for the temporal stores (`refit_cost_by_unit.csv`; temporal `tar_meta`), plus about 6-10 h for the penalised partitions ([#203]). Another project also uses the GPU, so this can take longer.
 
 ### B2: traits and functional types
 

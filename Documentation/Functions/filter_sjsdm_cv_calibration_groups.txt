@@ -1,0 +1,44 @@
+Filter Rows to sjSDM CV Calibration Groups in Scope
+
+Description:
+
+     Keeps the rows of a calibration table whose analysis x resolution
+     group is in scope.
+
+Usage:
+
+     filter_sjsdm_cv_calibration_groups(data_source, vec_group_ids)
+
+Arguments:
+
+data_source: Data frame with character columns `analysis_id` and
+          `resolution_id`, such as the unit inventory, representatives
+          or assigned budgets.
+
+vec_group_ids: Non-empty character vector of known group IDs, as
+          returned by [resolve_sjsdm_cv_calibration_group_ids()].
+
+Details:
+
+     With all seven groups in scope every row is kept, so unscoped
+     callers see their input unchanged. Unknown group IDs are errors.
+
+Value:
+
+     `data_source` restricted to rows whose
+     `<analysis_id>_<resolution_id>` is in `vec_group_ids`, with
+     columns and row order unchanged.
+
+See Also:
+
+     [resolve_sjsdm_cv_calibration_group_ids()]
+
+Examples:
+
+     ## Not run:
+
+     filter_sjsdm_cv_calibration_groups(
+       data_source = data_inventory,
+       vec_group_ids = "paleo_spatial_genus"
+     )
+     ## End(Not run)

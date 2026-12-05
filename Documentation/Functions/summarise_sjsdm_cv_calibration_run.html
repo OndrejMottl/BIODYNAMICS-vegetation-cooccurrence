@@ -1,0 +1,109 @@
+<!DOCTYPE html><html><head><title>R: Summarise One sjSDM CV Calibration Run</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>summarise_sjsdm_cv_calibration_run</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Summarise One sjSDM CV Calibration Run</h2>
+
+<h3>Description</h3>
+
+<p>Builds the run summary of a stage 02 calibration run: one row per
+representative with its wall time, its new accepted budget, and the
+budget of the evidence it replaced.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>summarise_sjsdm_cv_calibration_run(
+  data_representatives,
+  data_component_status,
+  data_archive,
+  data_new_budgets
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_representatives">data_representatives</code></td>
+<td>
+<p>Representatives of the run, with 'analysis_id', 'resolution_id',
+'profile_id', 'scale_id' and 'component_id'.</p>
+</td></tr>
+<tr><td><code id="data_component_status">data_component_status</code></td>
+<td>
+<p>Component status rows of the stage run, with 'component_id',
+'component_status', 'started_at' and 'finished_at' (UTC, formatted as
+'YYYY-MM-DD HH:MM:SS UTC'). Representatives without a row were not run.</p>
+</td></tr>
+<tr><td><code id="data_archive">data_archive</code></td>
+<td>
+<p>Evidence check of the run, as returned by
+[save_sjsdm_cv_calibration_evidence_archive()].</p>
+</td></tr>
+<tr><td><code id="data_new_budgets">data_new_budgets</code></td>
+<td>
+<p>Accepted budgets saved after the run, with 'profile_id', 'scale_id',
+'resolution_id', 'budget_order', 'n_iter_initial', 'n_iter_max' and
+'n_sampling'. Representatives without an accepted budget have no row.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>A positive 'budget_order_change' means the representative climbed the
+ladder further than the evidence it replaced. Missing budgets stay 'NA'.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per representative and the columns 'group_id',
+'profile_id', 'scale_id', 'resolution_id', 'component_status'
+('not_run' when absent), 'wall_time_hours', 'previous_evidence_status',
+'path_archive', 'budget_order', 'n_iter_initial', 'n_iter_max',
+'n_sampling', 'previous_budget_order', 'previous_n_iter_initial',
+'previous_n_iter_max', 'previous_n_sampling' and 'budget_order_change'
+(new minus previous order; 'NA' when either is missing).
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[save_sjsdm_cv_calibration_evidence_archive()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+summarise_sjsdm_cv_calibration_run(
+  data_representatives = data_representatives,
+  data_component_status = data_component_status,
+  data_archive = data_archive,
+  data_new_budgets = data_new_budgets
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>
