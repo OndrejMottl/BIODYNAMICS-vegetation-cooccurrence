@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><title>R: Resolve the sjSDM CV Calibration Groups in Scope</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>resolve_sjsdm_cv_calibration_group_ids</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Resolve the sjSDM CV Calibration Groups in Scope</h2>
+
+<h3>Description</h3>
+
+<p>Resolves which analysis x resolution calibration groups a stage 02 run
+inventories, calibrates and publishes, from an optional comma-separated
+request.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>resolve_sjsdm_cv_calibration_group_ids(
+  group_ids_text = base::Sys.getenv("BIODYNAMICS_CALIBRATION_GROUP_IDS")
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="group_ids_text">group_ids_text</code></td>
+<td>
+<p>A single string with a comma-separated subset of the seven group IDs, or
+an empty string for all seven. Defaults to the environment variable
+'BIODYNAMICS_CALIBRATION_GROUP_IDS'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>A group ID is '&lt;analysis_id&gt;_&lt;resolution_id&gt;'. The temporal group covers
+all three continental profiles. Without the variable every group is in
+scope, which is the unscoped stage 02 behaviour. Spaces around names are
+ignored. Unknown, empty or duplicated names are errors, so a typing error
+cannot silently drop a group.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A character vector of group IDs in the fixed order 'paleo_spatial_genus',
+'paleo_spatial_family', 'paleo_spatial_functional_type',
+'modern_spatial_genus', 'modern_spatial_family',
+'modern_spatial_functional_type', 'paleo_temporal_genus'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[filter_sjsdm_cv_calibration_groups()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+resolve_sjsdm_cv_calibration_group_ids(
+  group_ids_text = "paleo_spatial_genus,paleo_temporal_genus"
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

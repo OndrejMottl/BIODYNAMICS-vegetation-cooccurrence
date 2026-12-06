@@ -1768,4 +1768,40 @@
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/installation.html</loc>
     <lastmod>2026-11-10T18:12:01.045Z</lastmod>
   </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/build_main_analysis_recovery_commands.html</loc>
+    <lastmod>2026-12-05T08:55:51.572Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/filter_sjsdm_cv_calibration_groups.html</loc>
+    <lastmod>2026-12-05T08:55:47.766Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/resolve_sjsdm_cv_calibration_group_ids.html</loc>
+    <lastmod>2026-12-05T08:55:48.323Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/save_sjsdm_cv_calibration_evidence_archive.html</loc>
+    <lastmod>2026-12-05T08:55:48.855Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/save_sjsdm_cv_calibration_group_rows.html</loc>
+    <lastmod>2026-12-05T08:55:48.875Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/save_sjsdm_cv_spatial_fit_budgets.html</loc>
+    <lastmod>2026-12-05T08:55:48.900Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/summarise_sjsdm_cv_calibration_run.html</loc>
+    <lastmod>2026-12-05T08:55:49.053Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/validate_sjsdm_cv_production_calibration_for_resolutions.html</loc>
+    <lastmod>2026-12-05T08:55:49.408Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/validate_sjsdm_cv_published_budgets.html</loc>
+    <lastmod>2026-12-05T08:55:49.434Z</lastmod>
+  </url>
 </urlset>

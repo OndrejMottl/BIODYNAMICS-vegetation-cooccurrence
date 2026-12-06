@@ -14,4 +14,26 @@ The scripts under `_components/` are implementation and recovery entry points. T
 
 After a fold-policy change, refresh affected prepared-fold targets before rebuilding the inventory. The new eligibility can select different maximum-complexity representatives. Accepted calibration results are reusable only when the candidate grid, prepared-fold content, structural fitting configuration, and calibration policy match their input hash. Changed representatives or prepared folds require calibration before publishing current production budgets; the ladder does not authorize resetting or bypassing calibration checks.
 
-When a checkpoint belongs to different analytical inputs, archive that representative's calibration directory before restarting it, retaining the original evidence for audit. Do not remove prepared-fold targets or reset preprocessing. The calibration stage reports `incompatible_inputs`, `compatible_legacy`, `incomplete_preparation`, or `unreadable_inputs` in `budget_publication_blockers.csv`; `compatible_legacy` requires the master runner's verified migration, not a new GPU fit.
+When a checkpoint belongs to different analytical inputs, the master runner moves that representative's calibration directory to `Data/Temp/Sjsdm_cv_calibration/_archive/<run_id>_incompatible_inputs/` before calibration, retaining the original evidence for audit; evidence that is accepted, compatible legacy, not accepted, or incomplete is left in place. Do not remove prepared-fold targets or reset preprocessing. The calibration stage reports `incompatible_inputs`, `compatible_legacy`, `incomplete_preparation`, or `unreadable_inputs` in `budget_publication_blockers.csv`; `compatible_legacy` requires the master runner's verified migration, not a new GPU fit.
+
+## Calibrating part of the project
+
+The project has seven calibration groups, one per analysis and resolution: `paleo_spatial_genus`, `paleo_spatial_family`, `paleo_spatial_functional_type`, `modern_spatial_genus`, `modern_spatial_family`, `modern_spatial_functional_type`, and `paleo_temporal_genus`. Set `BIODYNAMICS_CALIBRATION_GROUP_IDS` to a comma-separated list of group IDs to inventory, calibrate, publish and check only those groups. Unset or empty, every group is in scope and the stage behaves as an unscoped run. An unknown, empty or repeated group ID stops the run before anything is read. The master runner passes the variable to its components through `run_main_analysis_stage()`; a component run on its own needs it set in the calling session. In PowerShell, for example:
+
+```powershell
+$env:BIODYNAMICS_CALIBRATION_GROUP_IDS = "paleo_spatial_genus,paleo_spatial_family,paleo_temporal_genus"
+rig run -r 4.5.1 R/02_Main_analyses/02_Model_calibration/01_run_model_calibration.R
+Remove-Item Env:BIODYNAMICS_CALIBRATION_GROUP_IDS
+```
+
+What a scoped run changes:
+
+- The inventory reads only the stores of the groups in scope, so an analysis that is not yet prepared cannot block it. Its rows replace the rows of the same groups in `calibration_unit_inventory.csv`, `calibration_representatives.csv` and `calibration_preparation_blockers.csv`; the rows of other groups stay byte for byte as they were.
+- Only representatives in scope are calibrated, and only their `incompatible_inputs` evidence is archived.
+- Publication writes only the `cv_n_*` columns of the in-scope rows of `Data/Input/Model_tuning/model_tuning_<analysis>_<genus|family|ft>.csv`, after copying each original table to `Data/Temp/Sjsdm_cv_fit_budget_publication/<timestamp>/`. `Configuration/Profiles/Main/Paleo/temporal.yml` is rewritten only when `paleo_temporal_genus` is in scope. `assigned_production_budgets.csv`, `budget_publication_blockers.csv` and the cost tables are merged in the same way as the inventory.
+- `budget_publication_provenance.csv` has one row per group, with the commit, time, and numbers of units and representatives of that group's last publication. A legacy single-row file is first expanded to all seven groups, with unknown counts.
+- Before fitting, each stage 03 pipeline checks that the calibration evidence of its own resolutions is accepted and that the budgets published for them match the accepted evidence, so a pipeline is not blocked by evidence of another group. A spatial unit or temporal profile without its own representative still inherits the conservative accepted budget of its analysis, tier and resolution (for example, Asia takes America's temporal budget).
+
+Every run, scoped or not, writes `calibration_groups.csv` and `representative_summary.csv` to `Documentation/Reports/Model_calibration/sjsdm_cv_fit_budget/scoped_runs/<run_id>/`. The summary gives, per representative, the component status, wall time, the status of earlier evidence and where it was archived, and the new and previous accepted budgets. It is written even when a representative fails, before the run stops.
+
+To see what a scoped inventory would select without changing the published reports, run the inventory component with `BIODYNAMICS_CALIBRATION_DRY_RUN=true`. It reads the stores, copies the three report CSVs to `Data/Temp/Sjsdm_cv_calibration_dry_run/<timestamp>/` and merges its rows into the copies there; nothing is calibrated or published.

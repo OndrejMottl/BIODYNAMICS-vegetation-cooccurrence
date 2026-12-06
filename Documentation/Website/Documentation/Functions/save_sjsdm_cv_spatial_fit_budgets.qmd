@@ -1,0 +1,116 @@
+---
+format: html
+title: save_sjsdm_cv_spatial_fit_budgets()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>save_sjsdm_cv_spatial_fit_budgets</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Save Calibrated CV Fit Budgets to Spatial Tuning Tables</h2>
+
+<h3>Description</h3>
+
+<p>Writes the assigned CV fit budgets of the in-scope spatial calibration
+groups into their 'model_tuning_&lt;analysis&gt;_&lt;resolution&gt;.csv' tables. Only
+the five 'cv_n_*' columns change; every other column stays byte-identical
+and tables of out-of-scope groups are not touched.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>save_sjsdm_cv_spatial_fit_budgets(
+  data_assigned,
+  vec_group_ids,
+  path_model_tuning,
+  path_backup
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_assigned">data_assigned</code></td>
+<td>
+<p>Assigned production budgets, as returned by
+[resolve_sjsdm_cv_calibration_budgets()], with 'analysis_id',
+'resolution_id', 'scale_id', 'cv_n_iter_initial', 'cv_n_iter_max',
+'cv_n_sampling', 'cv_n_step_size' and 'cv_n_early_stopping'.</p>
+</td></tr>
+<tr><td><code id="vec_group_ids">vec_group_ids</code></td>
+<td>
+<p>Non-empty character vector of known group IDs in scope. Temporal groups
+are ignored here; their budgets are published to the temporal profiles.</p>
+</td></tr>
+<tr><td><code id="path_model_tuning">path_model_tuning</code></td>
+<td>
+<p>Folder of the spatial tuning tables.</p>
+</td></tr>
+<tr><td><code id="path_backup">path_backup</code></td>
+<td>
+<p>Folder that receives an unchanged copy of every table before it is
+replaced. Existing backups are never overwritten.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The tables are named with 'ft' for the 'functional_type' resolution.
+Tables are read with every column as character and no missing-value
+conversion, so no column type is inferred; all-missing optimizer columns
+broke an October 2026 publication when their type was guessed. The
+assigned values are formatted as 'readr::write_csv(na = &quot;NA&quot;)' writes
+them. Every scale of a table must receive exactly one budget with finite
+iterations and sampling, and every budget must match a table row. Before
+a table is replaced, all non-budget columns are checked to be identical
+to the original; after writing, the table is read back with explicit
+types and checked for parsing problems and for the published values.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per updated table: 'group_id', 'file_tuning',
+'file_backup' and 'n_units'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[save_sjsdm_cv_calibration_group_rows()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+save_sjsdm_cv_spatial_fit_budgets(
+  data_assigned = data_assigned,
+  vec_group_ids = c("paleo_spatial_genus", "paleo_spatial_family"),
+  path_model_tuning = here::here("Data/Input/Model_tuning"),
+  path_backup = tempfile()
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

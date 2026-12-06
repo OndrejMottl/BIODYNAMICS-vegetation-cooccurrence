@@ -110,6 +110,8 @@ if (
 # Failed units are logged and excluded from tier selection.
 run_sjsdm_tuning_sequence(
   unit_pipeline = "R/Pipelines/pipeline_paleo_spatial_resolution.R",
+  validate_calibration_function =
+    validate_sjsdm_cv_production_calibration_for_resolutions,
   tuning_target_names = vec_tuning_target_names,
   unit_store_suffixes = vec_scale_ids,
   unit_target_names = list_unit_tuning_target_names,

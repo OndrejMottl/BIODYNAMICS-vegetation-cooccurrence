@@ -1,0 +1,74 @@
+Validate Production Calibration for the Fitted Resolutions
+
+Description:
+
+     Stage 03 fitting check of the calibration evidence and the
+     published CV fit budgets, limited to the resolutions a fitting run
+     uses.
+
+Usage:
+
+     validate_sjsdm_cv_production_calibration_for_resolutions(
+       profile_id,
+       resolution_ids = NULL,
+       path_report = here::here("Documentation", "Reports", "Model_calibration",
+         "sjsdm_cv_fit_budget"),
+       validate_calibration_function = validate_sjsdm_cv_production_calibration,
+       validate_budgets_function = validate_sjsdm_cv_published_budgets
+     )
+
+Arguments:
+
+profile_id: Main spatial (`project_<analysis>_<tier>`) or paleo
+          temporal (`project_paleo_temporal_<continent>`) configuration
+          profile.
+
+resolution_ids: Optional character vector of resolutions to check.
+          `NULL` (default) uses
+          [resolve_paleo_spatial_resolution_ids()] for fossil spatial
+          profiles, `genus` for temporal profiles, and all three
+          resolutions for modern spatial profiles.
+
+path_report: Folder holding `calibration_representatives.csv` and
+          `assigned_production_budgets.csv`; also passed to
+          `validate_budgets_function`.
+
+validate_calibration_function: Injectable evidence check with the
+          arguments and behaviour of
+          [validate_sjsdm_cv_production_calibration()].
+
+validate_budgets_function: Injectable budget check with the arguments
+          and behaviour of [validate_sjsdm_cv_published_budgets()].
+
+Details:
+
+     Spatial profiles check the representatives of their analysis and
+     tier at the requested resolutions, so a genus and family fit does
+     not require functional-type evidence. A temporal profile checks
+     the representative its published budget came from
+     (`cv_budget_source_scale_id` in
+     `assigned_production_budgets.csv`), so temporal Asia, which cannot
+     be calibrated, is checked through the representative whose budget
+     it inherited. No matching representative is an error. Pass this
+     function as `validate_calibration_function` to
+     [run_sjsdm_tuning_sequence()].
+
+Value:
+
+     Invisibly, `NULL` when the evidence and the published budgets are
+     valid.
+
+See Also:
+
+     [validate_sjsdm_cv_production_calibration()],
+     [validate_sjsdm_cv_published_budgets()]
+
+Examples:
+
+     ## Not run:
+
+     validate_sjsdm_cv_production_calibration_for_resolutions(
+       profile_id = "project_paleo_spatial_regional",
+       resolution_ids = c("genus", "family")
+     )
+     ## End(Not run)
