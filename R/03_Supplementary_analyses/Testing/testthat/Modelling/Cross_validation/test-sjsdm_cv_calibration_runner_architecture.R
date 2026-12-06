@@ -312,7 +312,7 @@ testthat::test_that(
 )
 
 testthat::test_that(
-  "every fitting component gates on its fitted resolutions",
+  "every fitting component checks its fitted resolutions",
   {
     vec_components <-
       base::list.files(
@@ -366,6 +366,46 @@ testthat::test_that(
       text_driver,
       "build_main_analysis_recovery_commands(",
       fixed = TRUE
+    )
+  }
+)
+
+testthat::test_that(
+  "master and publication stop before any work in a dry run",
+  {
+    path_stage <-
+      here::here("R/02_Main_analyses/02_Model_calibration")
+    vec_paths <-
+      base::file.path(
+        path_stage,
+        base::c(
+          "01_run_model_calibration.R",
+          "_components/03_publish_sjsdm_cv_fit_budgets.R"
+        )
+      )
+
+    purrr::walk(
+      vec_paths,
+      ~ {
+        text_script <- readr::read_file(.x)
+        position_flag <-
+          stringr::str_locate(
+            text_script,
+            "Sys[.]getenv[(][[:space:]]*\"BIODYNAMICS_CALIBRATION_DRY_RUN\""
+          )[1, "start"]
+        position_abort <-
+          stringr::str_locate(text_script, "cli::cli_abort[(]")[1, "start"]
+        position_scope <-
+          stringr::str_locate(
+            text_script,
+            "<-[[:space:]]+resolve_sjsdm_cv_calibration_group_ids[(][)]"
+          )[1, "start"]
+
+        testthat::expect_false(base::is.na(position_flag), info = .x)
+        testthat::expect_false(base::is.na(position_abort), info = .x)
+        testthat::expect_true(position_flag < position_abort, info = .x)
+        testthat::expect_true(position_abort < position_scope, info = .x)
+      }
     )
   }
 )

@@ -49,9 +49,13 @@ build_main_analysis_recovery_commands <- function(
     msg = "`r_command` must be one non-empty string."
   )
 
-  n_components <- base::nrow(data_components)
+  n_components <-
+    base::nrow(data_components)
   list_empty_values <-
-    base::rep(base::list(base::character()), n_components)
+    base::rep(
+      x = base::list(base::character()),
+      times = n_components
+    )
   list_arguments <-
     if (
       "arguments" %in% base::colnames(data_components)
@@ -69,7 +73,12 @@ build_main_analysis_recovery_commands <- function(
       list_empty_values
     }
   assertthat::assert_that(
-    base::all(purrr::map_lgl(list_arguments, base::is.character)),
+    base::all(
+      purrr::map_lgl(
+        .x = list_arguments,
+        .f = base::is.character
+      )
+    ),
     base::all(
       purrr::map_lgl(
         .x = list_environment,
@@ -83,8 +92,8 @@ build_main_analysis_recovery_commands <- function(
           )
       )
     ),
-    msg = base::paste(
-      "Arguments must be character vectors and environment overrides",
+    msg = stringr::str_c(
+      "Arguments must be character vectors and environment overrides ",
       "must be named character vectors."
     )
   )
@@ -106,10 +115,15 @@ build_main_analysis_recovery_commands <- function(
         #   str_c() would recycle the prefix into a stray command.
         vec_set <-
           base::sprintf(
-            "$env:%s = \"%s\"", base::names(..3), base::unname(..3)
+            fmt = "$env:%s = \"%s\"",
+            base::names(..3),
+            base::unname(..3)
           )
         vec_remove <-
-          base::sprintf("Remove-Item Env:%s", base::names(..3))
+          base::sprintf(
+            fmt = "Remove-Item Env:%s",
+            base::names(..3)
+          )
         stringr::str_c(
           base::c(vec_set, text_call, vec_remove),
           collapse = "; "
@@ -117,8 +131,11 @@ build_main_analysis_recovery_commands <- function(
       }
     )
 
-  stats::setNames(
-    vec_commands,
-    base::as.character(data_components[["component_id"]])
-  )
+  res <-
+    stats::setNames(
+      object = vec_commands,
+      nm = base::as.character(data_components[["component_id"]])
+    )
+
+  return(res)
 }

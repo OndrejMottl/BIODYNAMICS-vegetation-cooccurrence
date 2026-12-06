@@ -35,7 +35,8 @@ load_evidence_function, read_target_function: Injectable readers of the
           saved result and of cached production targets.
 
 validate_evidence_function: Injectable evidence classifier with the
-          contract of [validate_sjsdm_cv_calibration_evidence()].
+          arguments and behaviour of
+          [validate_sjsdm_cv_calibration_evidence()].
 
  verbose: Logical. If `TRUE` (default), progress messages are printed
           to the console via `cli`.

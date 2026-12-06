@@ -69,19 +69,25 @@ save_sjsdm_cv_calibration_group_rows <- function(
     )
   )
 
-  # Every column is read as text without missing-value conversion, so the
-  #   rows written back are exactly the rows read; no type is inferred.
+  # Every column is read as text without missing-value conversion or
+  #   whitespace trimming, so the rows written back are exactly the rows
+  #   read; no type is inferred.
   config_text_columns <-
     readr::cols(.default = readr::col_character())
 
   file_new_rows <-
     base::tempfile(fileext = ".csv")
-  readr::write_csv(data_rows, file_new_rows, na = "NA")
+  readr::write_csv(
+    x = data_rows,
+    file = file_new_rows,
+    na = "NA"
+  )
   data_new_text <-
     readr::read_csv(
-      file_new_rows,
+      file = file_new_rows,
       col_types = config_text_columns,
       na = base::character(),
+      trim_ws = FALSE,
       progress = FALSE
     )
   base::unlink(file_new_rows)
@@ -91,9 +97,10 @@ save_sjsdm_cv_calibration_group_rows <- function(
       base::file.exists(file)
     ) {
       readr::read_csv(
-        file,
+        file = file,
         col_types = config_text_columns,
         na = base::character(),
+        trim_ws = FALSE,
         progress = FALSE
       )
     } else {
@@ -169,7 +176,11 @@ save_sjsdm_cv_calibration_group_rows <- function(
       )
     }
 
-  readr::write_csv(res, file, na = "NA")
+  readr::write_csv(
+    x = res,
+    file = file,
+    na = "NA"
+  )
 
   return(base::invisible(res))
 }

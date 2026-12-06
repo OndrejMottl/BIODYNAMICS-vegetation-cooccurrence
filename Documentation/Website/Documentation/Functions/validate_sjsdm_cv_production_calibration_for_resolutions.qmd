@@ -1,0 +1,119 @@
+---
+format: html
+title: validate_sjsdm_cv_production_calibration_for_resolutions()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>validate_sjsdm_cv_production_calibration_for_resolutions</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Validate Production Calibration for the Fitted Resolutions</h2>
+
+<h3>Description</h3>
+
+<p>Stage 03 fitting check of the calibration evidence and the published CV
+fit budgets, limited to the resolutions a fitting run uses.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>validate_sjsdm_cv_production_calibration_for_resolutions(
+  profile_id,
+  resolution_ids = NULL,
+  path_report = here::here("Documentation", "Reports", "Model_calibration",
+    "sjsdm_cv_fit_budget"),
+  validate_calibration_function = validate_sjsdm_cv_production_calibration,
+  validate_budgets_function = validate_sjsdm_cv_published_budgets
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="profile_id">profile_id</code></td>
+<td>
+<p>Main spatial ('project_&lt;analysis&gt;_&lt;tier&gt;') or paleo temporal
+('project_paleo_temporal_&lt;continent&gt;') configuration profile.</p>
+</td></tr>
+<tr><td><code id="resolution_ids">resolution_ids</code></td>
+<td>
+<p>Optional character vector of resolutions to check. 'NULL' (default) uses
+[resolve_paleo_spatial_resolution_ids()] for fossil spatial profiles,
+'genus' for temporal profiles, and all three resolutions for modern
+spatial profiles.</p>
+</td></tr>
+<tr><td><code id="path_report">path_report</code></td>
+<td>
+<p>Folder holding 'calibration_representatives.csv' and
+'assigned_production_budgets.csv'; also passed to
+'validate_budgets_function'.</p>
+</td></tr>
+<tr><td><code id="validate_calibration_function">validate_calibration_function</code></td>
+<td>
+<p>Injectable evidence check with the arguments and behaviour of
+[validate_sjsdm_cv_production_calibration()].</p>
+</td></tr>
+<tr><td><code id="validate_budgets_function">validate_budgets_function</code></td>
+<td>
+<p>Injectable budget check with the arguments and behaviour of
+[validate_sjsdm_cv_published_budgets()].</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Spatial profiles check the representatives of their analysis and tier at
+the requested resolutions, so a genus and family fit does not require
+functional-type evidence. A temporal profile checks the representative
+its published budget came from ('cv_budget_source_scale_id' in
+'assigned_production_budgets.csv'), so temporal Asia, which cannot be
+calibrated, is checked through the representative whose budget it
+inherited. No matching representative is an error. Pass this function as
+'validate_calibration_function' to [run_sjsdm_tuning_sequence()].
+</p>
+
+
+<h3>Value</h3>
+
+<p>Invisibly, 'NULL' when the evidence and the published budgets are valid.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[validate_sjsdm_cv_production_calibration()],
+[validate_sjsdm_cv_published_budgets()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+validate_sjsdm_cv_production_calibration_for_resolutions(
+  profile_id = "project_paleo_spatial_regional",
+  resolution_ids = c("genus", "family")
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

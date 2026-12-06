@@ -30,6 +30,25 @@
 library(here)
 source(here::here("R/___setup_project___.R"))
 
+# A dry run applies to the inventory component only. With the flag set, a
+#   full run would calibrate and publish against the unchanged inventory.
+if (
+  base::identical(
+    base::tolower(base::Sys.getenv("BIODYNAMICS_CALIBRATION_DRY_RUN")),
+    "true"
+  )
+) {
+  cli::cli_abort(
+    base::c(
+      "BIODYNAMICS_CALIBRATION_DRY_RUN is set to true.",
+      "i" = stringr::str_c(
+        "A dry run applies to the inventory component only. Remove the ",
+        "variable before a calibration or publication run."
+      )
+    )
+  )
+}
+
 # Unset, every group is in scope, which is the unscoped behaviour.
 vec_group_ids <-
   resolve_sjsdm_cv_calibration_group_ids()
@@ -66,10 +85,16 @@ assertthat::assert_that(
 #----------------------------------------------------------#
 
 data_units <-
-  readr::read_csv(file_inventory, show_col_types = FALSE) |>
+  readr::read_csv(
+    file = file_inventory,
+    show_col_types = FALSE
+  ) |>
   filter_sjsdm_cv_calibration_groups(vec_group_ids = vec_group_ids)
 data_representatives <-
-  readr::read_csv(file_representatives, show_col_types = FALSE) |>
+  readr::read_csv(
+    file = file_representatives,
+    show_col_types = FALSE
+  ) |>
   filter_sjsdm_cv_calibration_groups(vec_group_ids = vec_group_ids)
 assertthat::assert_that(
   base::all(
@@ -151,7 +176,7 @@ data_accepted <-
       if (
         base::file.exists(.data[["file_result"]])
       ) {
-        qs2::qs_read(.data[["file_result"]])
+        qs2::qs_read(file = .data[["file_result"]])
       } else {
         NULL
       }
@@ -441,7 +466,11 @@ data_spatial_publication <-
 if (
   flag_temporal_in_scope
 ) {
-  base::writeLines(vec_temporal_lines, file_temporal, useBytes = TRUE)
+  base::writeLines(
+    text = vec_temporal_lines,
+    con = file_temporal,
+    useBytes = TRUE
+  )
 }
 save_sjsdm_cv_calibration_group_rows(
   data_rows = data_assigned,
@@ -497,7 +526,10 @@ save_sjsdm_cv_calibration_group_rows(
 # The tier summary spans resolutions, so it is rebuilt from every group's
 #   unit rows, including the unchanged rows of groups out of scope.
 data_cost_summary <-
-  readr::read_csv(file_cost_by_unit, show_col_types = FALSE) |>
+  readr::read_csv(
+    file = file_cost_by_unit,
+    show_col_types = FALSE
+  ) |>
   dplyr::group_by(.data[["analysis_id"]], .data[["tier_id"]]) |>
   dplyr::summarise(
     n_units = dplyr::n(),
@@ -564,7 +596,10 @@ if (
         "group_id", "analysis_id", "resolution_id", "commit",
         "published_at", "n_units", "n_representatives"
       ) |>
-      readr::write_csv(file_provenance, na = "NA")
+      readr::write_csv(
+        file = file_provenance,
+        na = "NA"
+      )
   }
 }
 data_provenance <-

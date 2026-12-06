@@ -15,7 +15,7 @@
 #' @param load_evidence_function,read_target_function
 #' Injectable readers of the saved result and of cached production targets.
 #' @param validate_evidence_function
-#' Injectable evidence classifier with the contract of
+#' Injectable evidence classifier with the arguments and behaviour of
 #' [validate_sjsdm_cv_calibration_evidence()].
 #' @param verbose
 #' Logical. If `TRUE` (default), progress messages are printed to
@@ -223,7 +223,11 @@ save_sjsdm_cv_calibration_evidence_archive <- function(
           }
 
         data_previous_budget <-
-          purrr::pluck(list_result, "data_accepted_budget", .default = NULL)
+          purrr::pluck(
+            .x = list_result,
+            "data_accepted_budget",
+            .default = NULL
+          )
 
         tibble::tibble(
           profile_id = profile_id,
@@ -234,25 +238,33 @@ save_sjsdm_cv_calibration_evidence_archive <- function(
           path_archive = path_archive,
           previous_budget_order = base::as.integer(
             purrr::pluck(
-              data_previous_budget, "budget_order", 1L,
+              .x = data_previous_budget,
+              "budget_order",
+              1L,
               .default = NA_integer_
             )
           ),
           previous_n_iter_initial = base::as.integer(
             purrr::pluck(
-              data_previous_budget, "n_iter_initial", 1L,
+              .x = data_previous_budget,
+              "n_iter_initial",
+              1L,
               .default = NA_integer_
             )
           ),
           previous_n_iter_max = base::as.integer(
             purrr::pluck(
-              data_previous_budget, "n_iter_max", 1L,
+              .x = data_previous_budget,
+              "n_iter_max",
+              1L,
               .default = NA_integer_
             )
           ),
           previous_n_sampling = base::as.integer(
             purrr::pluck(
-              data_previous_budget, "n_sampling", 1L,
+              .x = data_previous_budget,
+              "n_sampling",
+              1L,
               .default = NA_integer_
             )
           )

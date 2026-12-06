@@ -1,7 +1,7 @@
 #' @title Validate Production Calibration for the Fitted Resolutions
 #' @description
-#' Fitting gate for stage 03: checks the calibration evidence and the
-#' published CV fit budgets of only the resolutions a fitting run uses.
+#' Stage 03 fitting check of the calibration evidence and the published CV
+#' fit budgets, limited to the resolutions a fitting run uses.
 #' @param profile_id
 #' Main spatial (`project_<analysis>_<tier>`) or paleo temporal
 #' (`project_paleo_temporal_<continent>`) configuration profile.
@@ -15,10 +15,10 @@
 #' `assigned_production_budgets.csv`; also passed to
 #' `validate_budgets_function`.
 #' @param validate_calibration_function
-#' Injectable evidence gate with the contract of
+#' Injectable evidence check with the arguments and behaviour of
 #' [validate_sjsdm_cv_production_calibration()].
 #' @param validate_budgets_function
-#' Injectable budget check with the contract of
+#' Injectable budget check with the arguments and behaviour of
 #' [validate_sjsdm_cv_published_budgets()].
 #' @return
 #' Invisibly, `NULL` when the evidence and the published budgets are valid.
@@ -54,8 +54,8 @@ validate_sjsdm_cv_production_calibration_for_resolutions <- function(
     base::length(profile_id) == 1L,
     !base::is.na(profile_id),
     stringr::str_detect(
-      profile_id,
-      stringr::str_c(
+      string = profile_id,
+      pattern = stringr::str_c(
         "^project_((paleo|modern)_spatial_(continental|regional|local)|",
         "paleo_temporal_(europe|america|asia))$"
       )
@@ -68,14 +68,20 @@ validate_sjsdm_cv_production_calibration_for_resolutions <- function(
     msg = "The calibration and budget checks must be functions."
   )
   flag_temporal <-
-    stringr::str_detect(profile_id, "^project_paleo_temporal_")
+    stringr::str_detect(
+      string = profile_id,
+      pattern = "^project_paleo_temporal_"
+    )
   analysis_id <-
     if (
       flag_temporal
     ) {
       "paleo_temporal"
     } else {
-      stringr::str_extract(profile_id, "(paleo|modern)_spatial")
+      stringr::str_extract(
+        string = profile_id,
+        pattern = "(paleo|modern)_spatial"
+      )
     }
   tier_id <-
     if (
@@ -83,7 +89,10 @@ validate_sjsdm_cv_production_calibration_for_resolutions <- function(
     ) {
       "continental"
     } else {
-      stringr::str_extract(profile_id, "[^_]+$")
+      stringr::str_extract(
+        string = profile_id,
+        pattern = "[^_]+$"
+      )
     }
   vec_allowed_resolution_ids <-
     if (
@@ -127,7 +136,10 @@ validate_sjsdm_cv_production_calibration_for_resolutions <- function(
   )
 
   data_profile_representatives <-
-    readr::read_csv(file_representatives, show_col_types = FALSE) |>
+    readr::read_csv(
+      file = file_representatives,
+      show_col_types = FALSE
+    ) |>
     dplyr::filter(
       .data[["analysis_id"]] == .env[["analysis_id"]],
       .data[["tier_id"]] == .env[["tier_id"]],
@@ -152,14 +164,17 @@ validate_sjsdm_cv_production_calibration_for_resolutions <- function(
       )
       vec_source_scale_ids <-
         readr::read_csv(
-          file_assigned,
+          file = file_assigned,
           col_types = readr::cols(.default = readr::col_character()),
           progress = FALSE
         ) |>
         dplyr::filter(
           .data[["analysis_id"]] == "paleo_temporal",
           .data[["scale_id"]] ==
-            stringr::str_remove(profile_id, "^project_paleo_temporal_")
+            stringr::str_remove(
+              string = profile_id,
+              pattern = "^project_paleo_temporal_"
+            )
         ) |>
         dplyr::pull("cv_budget_source_scale_id")
       data_profile_representatives |>

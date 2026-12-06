@@ -1,21 +1,21 @@
 # Plan: calibrate and publish each analysis × resolution group on its own
 
-**Status:** approved by Ondřej on 5 Dec 2026, with decisions 1–5 as recommended. Implementation has not started; it is on branch `scoped-calibration`, created from `main` at `c36bb5c9`.
+**Status:** approved by Ondřej on 5 Dec 2026, with decisions 1–5 as recommended. Implemented on branch `scoped-calibration` (created from `main` at `c36bb5c9`) and in review as a draft pull request; not merged yet.
 
 ## Context
 
-B1 fitting (fossil genus and family, 5 Dec 2026) stopped at the production calibration gate before any model was fitted. All 8 fossil genus/family calibration representatives hold October evidence (contract v4) whose input hash no longer matches the prepared folds built on VegVault 2.0.0. The 13 Oct 2026 safeguards audit had already marked the fossil spatial representatives `incompatible_inputs`. The rebuild plan assumed Stage 02 could be skipped; the Stage 02 rule "never replace signatures to force reuse" says otherwise.
+B1 fitting (fossil genus and family, 5 Dec 2026) stopped at the production calibration check before any model was fitted. All 8 fossil genus/family calibration representatives hold October evidence (signature version 4) whose input hash no longer matches the prepared folds built on VegVault 2.0.0. The 13 Oct 2026 safeguards audit had already marked the fossil spatial representatives `incompatible_inputs`. The rebuild plan assumed Stage 02 could be skipped; the Stage 02 rule "never replace signatures to force reuse" says otherwise.
 
 Stage 02 cannot be run for the fossil groups alone today:
 
 - the inventory scans every analysis, so the modern and fossil functional-type stores (not re-prepared until B2/B3) block it;
 - publication is all or nothing: it needs every representative accepted and all three temporal budgets, then rewrites all six `model_tuning_*.csv` files, `temporal.yml` and one global provenance row;
-- the fitting gate checks every resolution of a profile, so fossil spatial fitting also demands a valid functional-type representative, although B1 fits only genus and family;
-- the gate checks that matching evidence exists, but not that the published budget is the one the evidence accepted.
+- the fitting check covers every resolution of a profile, so fossil spatial fitting also demands a valid functional-type representative, although B1 fits only genus and family;
+- the fitting check confirms that matching evidence exists, but not that the published budget is the one the evidence accepted.
 
 The calibrations themselves are already independent: one GPU job and one evidence folder per representative, with representatives and inherited budgets confined to analysis × tier × resolution.
 
-**Outcome:** every analysis × resolution group can be inventoried, calibrated, published and gated on its own, and the default with no scope set behaves exactly as now. B1 then needs one scoped calibration run (fossil spatial genus, fossil spatial family, fossil temporal genus) before fitting.
+**Outcome:** every analysis × resolution group can be inventoried, calibrated, published and checked on its own, and the default with no scope set behaves exactly as now. B1 then needs one scoped calibration run (fossil spatial genus, fossil spatial family, fossil temporal genus) before fitting.
 
 Decided with Ondřej (5 Dec): the smallest separately publishable unit is the **analysis × resolution group**, giving seven groups:
 
@@ -34,7 +34,7 @@ Decided with Ondřej (5 Dec): the smallest separately publishable unit is the **
 - **What the October values are good for:**
   - **A cost forecast.** It's about 68 fits per representative and 0.2–1.05 GPU-hours each, roughly 3.7 GPU-hours for all 8 at October data sizes (from `fit_attempts.csv`). The 2.0.0 data may be larger, so plan for 4–10 h.
   - **A before/after check.** The run summary compares each new accepted budget with October's, so an unexpected jump stands out.
-- **Optional runaway cap.** The existing `maximum_budget_order` could stop a representative that climbs the ladder unexpectedly, without touching the gates or signatures. Recommendation: don't use it. Rung 1 was enough in October, and a capped run without an accepted budget can't be published anyway.
+- **Optional runaway cap.** The existing `maximum_budget_order` could stop a representative that climbs the ladder unexpectedly, without changing the acceptance criteria or signatures. Recommendation: don't use it. Rung 1 was enough in October, and a capped run without an accepted budget can't be published anyway.
 
 ## Approach
 
@@ -57,7 +57,7 @@ Publishing budgets doesn't invalidate preparation. `config_model_fitting` drops 
 - **New function `resolve_sjsdm_cv_calibration_group_ids()`** in `R/Functions/Modelling/Cross_validation/`.
   - It parses `BIODYNAMICS_CALIBRATION_GROUP_IDS`, a comma-separated list of group IDs; empty means all seven.
   - It's modelled on `R/Functions/Pipeline/Configuration/Runtime/resolve_paleo_spatial_resolution_ids.R`: unknown or duplicated IDs are errors.
-- **New function `filter_sjsdm_cv_calibration_groups()`.** It keeps the rows of any table with `analysis_id` and `resolution_id` whose group is in scope. The inventory, master, publication and gate all use it.
+- **New function `filter_sjsdm_cv_calibration_groups()`.** It keeps the rows of any table with `analysis_id` and `resolution_id` whose group is in scope. The inventory, master, publication and fitting check all use it.
 - The master sets nothing itself. Subprocesses started by `run_main_analysis_stage()` inherit the variable (`run_main_analysis_stage.R:141-150`).
 
 ### 2. Inventory (`_components/01_build_sjsdm_cv_calibration_inventory.R`)
@@ -85,9 +85,11 @@ Publishing budgets doesn't invalidate preparation. `config_model_fitting` drops 
   - It asserts that every other row and column is value-identical before replacing a file, and keeps a backup.
 - Temporal publication into `temporal.yml` runs only when `paleo_temporal_genus` is in scope. The "all three temporal budgets" assertion then applies within that group.
 - `assigned_production_budgets.csv` is merged by group with `save_sjsdm_cv_calibration_group_rows()`.
-- `budget_publication_provenance.csv` becomes one row per group, with a `group_id` column. Stage 03 (`01_run_model_fitting.R:44`) only checks that it exists; stage 05 uses its modification time. Register the contract change in the persisted-contract inventory.
+- `budget_publication_provenance.csv` becomes one row per group, with a `group_id` column. Stage 03 (`01_run_model_fitting.R:44`) only checks that it exists; stage 05 uses its modification time. Register the format change in the persisted-contract inventory.
 
-### 5. Fitting gate (stage 03 components)
+*Note, 5 Dec 2026:* the format change was not registered in `r_persisted_contract_migration_v1.csv`. That register records only the earlier target renames, and no code reads the provenance columns. The change is documented in the Stage 02 README instead; Ondřej approved this at the review of the implementation.
+
+### 5. Fitting check (stage 03 components)
 
 - **New function `validate_sjsdm_cv_production_calibration_for_resolutions(profile_id, resolution_ids = ...)`.**
   - The default for `resolution_ids` is `resolve_paleo_spatial_resolution_ids()` for fossil spatial profiles, and all resolutions otherwise.
@@ -123,7 +125,7 @@ Publishing budgets doesn't invalidate preparation. `config_model_fitting` drops 
 2. Write tests first (TDD):
    - each new function;
    - scoped versus default behaviour of the inventory and publication, with fixture CSVs showing out-of-scope rows unchanged;
-   - the gate wrapper: genus/family scope skips functional type; temporal Asia is checked through America; a mismatched published budget is rejected.
+   - the fitting-check wrapper: genus/family scope skips functional type; temporal Asia is checked through America; a mismatched published budget is rejected.
 3. Implement sections 1–6.
 4. Run the architecture generators and `Document_functions.R`, then `check_r_architecture.R`.
 5. Draft PR, with an independent review (`/pr-review`) before merging.
@@ -148,7 +150,7 @@ Publishing budgets doesn't invalidate preparation. `config_model_fitting` drops 
 
 - `R/02_Main_analyses/02_Model_calibration/01_run_model_calibration.R`
 - `R/02_Main_analyses/02_Model_calibration/_components/01_build_sjsdm_cv_calibration_inventory.R`, `03_publish_sjsdm_cv_fit_budgets.R`
-- `R/02_Main_analyses/03_Model_fitting/_components/01`–`09_*.R` (gate wiring only)
+- `R/02_Main_analyses/03_Model_fitting/_components/01`–`09_*.R` (fitting-check wiring only)
 - `R/Functions/Modelling/Cross_validation/`: the 7 new functions, each with a mirrored test in `R/03_Supplementary_analyses/Testing/testthat/Modelling/Cross_validation/`
 - Reused unchanged:
   - `resolve_sjsdm_cv_calibration_budgets.R`

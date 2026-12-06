@@ -61,8 +61,8 @@ validate_sjsdm_cv_published_budgets <- function(
     base::length(profile_id) == 1L,
     !base::is.na(profile_id),
     stringr::str_detect(
-      profile_id,
-      stringr::str_c(
+      string = profile_id,
+      pattern = stringr::str_c(
         "^project_((paleo|modern)_spatial_(continental|regional|local)|",
         "paleo_temporal_(europe|america|asia))$"
       )
@@ -70,7 +70,10 @@ validate_sjsdm_cv_published_budgets <- function(
     msg = "profile_id must be a main spatial or paleo temporal profile."
   )
   flag_temporal <-
-    stringr::str_detect(profile_id, "^project_paleo_temporal_")
+    stringr::str_detect(
+      string = profile_id,
+      pattern = "^project_paleo_temporal_"
+    )
   vec_allowed_resolution_ids <-
     if (
       flag_temporal
@@ -113,7 +116,10 @@ validate_sjsdm_cv_published_budgets <- function(
     ) {
       "paleo_temporal"
     } else {
-      stringr::str_extract(profile_id, "(paleo|modern)_spatial")
+      stringr::str_extract(
+        string = profile_id,
+        pattern = "(paleo|modern)_spatial"
+      )
     }
   tier_id <-
     if (
@@ -121,7 +127,10 @@ validate_sjsdm_cv_published_budgets <- function(
     ) {
       "continental"
     } else {
-      stringr::str_extract(profile_id, "[^_]+$")
+      stringr::str_extract(
+        string = profile_id,
+        pattern = "[^_]+$"
+      )
     }
   vec_unit_keys <-
     base::c(
@@ -136,7 +145,7 @@ validate_sjsdm_cv_published_budgets <- function(
 
   data_units <-
     readr::read_csv(
-      file_inventory,
+      file = file_inventory,
       col_types = config_text_columns,
       progress = FALSE
     ) |>
@@ -148,7 +157,7 @@ validate_sjsdm_cv_published_budgets <- function(
     dplyr::select(dplyr::all_of(vec_unit_keys))
   data_representatives <-
     readr::read_csv(
-      file_representatives,
+      file = file_representatives,
       col_types = config_text_columns,
       progress = FALSE
     ) |>
@@ -197,7 +206,7 @@ validate_sjsdm_cv_published_budgets <- function(
           )
         list_result <-
           base::tryCatch(
-            load_evidence_function(file = file_evidence),
+            expr = load_evidence_function(file = file_evidence),
             error = function(error_condition) {
               cli::cli_abort(
                 base::c(
@@ -212,7 +221,11 @@ validate_sjsdm_cv_published_budgets <- function(
             }
           )
         data_budget <-
-          purrr::pluck(list_result, "data_accepted_budget", .default = NULL)
+          purrr::pluck(
+            .x = list_result,
+            "data_accepted_budget",
+            .default = NULL
+          )
         if (
           !base::is.data.frame(data_budget) ||
             base::nrow(data_budget) != 1L ||
@@ -253,7 +266,10 @@ validate_sjsdm_cv_published_budgets <- function(
       data_assigned_all |>
         dplyr::filter(
           .data[["scale_id"]] ==
-            stringr::str_remove(profile_id, "^project_paleo_temporal_")
+            stringr::str_remove(
+              string = profile_id,
+              pattern = "^project_paleo_temporal_"
+            )
         )
     } else {
       data_assigned_all
@@ -271,15 +287,30 @@ validate_sjsdm_cv_published_budgets <- function(
         )
       tibble::tibble(
         resolution_id = "genus",
-        scale_id = stringr::str_remove(profile_id, "^project_paleo_temporal_"),
+        scale_id = stringr::str_remove(
+          string = profile_id,
+          pattern = "^project_paleo_temporal_"
+        ),
         published_n_iter_initial = base::as.integer(
-          purrr::pluck(list_fit_budget, "n_iter_initial", .default = NA)
+          purrr::pluck(
+            .x = list_fit_budget,
+            "n_iter_initial",
+            .default = NA
+          )
         ),
         published_n_iter_max = base::as.integer(
-          purrr::pluck(list_fit_budget, "n_iter_max", .default = NA)
+          purrr::pluck(
+            .x = list_fit_budget,
+            "n_iter_max",
+            .default = NA
+          )
         ),
         published_n_sampling = base::as.integer(
-          purrr::pluck(list_fit_budget, "n_sampling", .default = NA)
+          purrr::pluck(
+            .x = list_fit_budget,
+            "n_sampling",
+            .default = NA
+          )
         )
       )
     } else {
@@ -302,7 +333,7 @@ validate_sjsdm_cv_published_budgets <- function(
               msg = stringr::str_c("Missing tuning table: ", file_tuning)
             )
             readr::read_csv(
-              file_tuning,
+              file = file_tuning,
               col_types = readr::cols(
                 .default = readr::col_character(),
                 cv_n_iter_initial = readr::col_integer(),
@@ -328,7 +359,7 @@ validate_sjsdm_cv_published_budgets <- function(
     data_assigned |>
     dplyr::left_join(
       data_published,
-      by = base::c("resolution_id", "scale_id"),
+      by = dplyr::join_by(resolution_id, scale_id),
       relationship = "many-to-one"
     ) |>
     dplyr::mutate(
@@ -377,8 +408,16 @@ validate_sjsdm_cv_published_budgets <- function(
         "Published CV fit budgets differ from the accepted evidence.",
         "x" = "Profile: {profile_id}",
         stats::setNames(
-          base::as.character(utils::head(vec_mismatches, 20L)),
-          base::rep("x", base::min(20L, base::length(vec_mismatches)))
+          object = base::as.character(
+            utils::head(
+              x = vec_mismatches,
+              n = 20L
+            )
+          ),
+          nm = base::rep(
+            x = "x",
+            times = base::min(20L, base::length(vec_mismatches))
+          )
         ),
         "i" = stringr::str_c(
           "Republish with R/02_Main_analyses/02_Model_calibration/",

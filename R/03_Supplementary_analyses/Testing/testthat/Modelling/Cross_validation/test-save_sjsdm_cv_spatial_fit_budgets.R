@@ -434,3 +434,50 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "save_sjsdm_cv_spatial_fit_budgets() keeps padded cells unchanged",
+  {
+    path_model_tuning <-
+      base::tempfile("tuning_")
+    base::dir.create(path_model_tuning)
+    file_tuning <-
+      base::file.path(
+        path_model_tuning,
+        "model_tuning_paleo_spatial_genus.csv"
+      )
+    base::writeLines(
+      base::c(
+        stringr::str_c(
+          "scale_id,note,cv_n_iter_initial,cv_n_iter_max,cv_n_sampling,",
+          "cv_n_step_size,cv_n_early_stopping"
+        ),
+        "europe, padded ,500,2000,200,NA,NA"
+      ),
+      file_tuning
+    )
+
+    save_sjsdm_cv_spatial_fit_budgets(
+      data_assigned = tibble::tibble(
+        analysis_id = "paleo_spatial",
+        tier_id = "continental",
+        continent_id = "europe",
+        resolution_id = "genus",
+        scale_id = "europe",
+        cv_n_iter_initial = 1000L,
+        cv_n_iter_max = 4000L,
+        cv_n_sampling = 200L,
+        cv_n_step_size = NA_real_,
+        cv_n_early_stopping = NA_integer_
+      ),
+      vec_group_ids = "paleo_spatial_genus",
+      path_model_tuning = path_model_tuning,
+      path_backup = base::tempfile("backup_")
+    )
+
+    testthat::expect_identical(
+      base::readLines(file_tuning)[[2L]],
+      "europe, padded ,1000,4000,200,NA,NA"
+    )
+  }
+)

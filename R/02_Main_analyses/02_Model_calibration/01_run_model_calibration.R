@@ -25,6 +25,26 @@
 
 library(here)
 source(here::here("R/___setup_project___.R"))
+
+# A dry run applies to the inventory component only. With the flag set, a
+#   full run would calibrate and publish against the unchanged inventory.
+if (
+  base::identical(
+    base::tolower(base::Sys.getenv("BIODYNAMICS_CALIBRATION_DRY_RUN")),
+    "true"
+  )
+) {
+  cli::cli_abort(
+    base::c(
+      "BIODYNAMICS_CALIBRATION_DRY_RUN is set to true.",
+      "i" = stringr::str_c(
+        "A dry run applies to the inventory component only. Remove the ",
+        "variable before a calibration or publication run."
+      )
+    )
+  )
+}
+
 run_id <-
   base::format(base::Sys.time(), "%Y%m%d_%H%M%S")
 path_component_root <-
@@ -73,7 +93,10 @@ file_representatives <-
     "calibration_representatives.csv"
   )
 data_representatives <-
-  readr::read_csv(file_representatives, show_col_types = FALSE) |>
+  readr::read_csv(
+    file = file_representatives,
+    show_col_types = FALSE
+  ) |>
   filter_sjsdm_cv_calibration_groups(vec_group_ids = vec_group_ids) |>
   dplyr::mutate(
     profile_id = dplyr::if_else(
@@ -173,13 +196,16 @@ data_new_budgets <-
         if (
           base::file.exists(file_result)
         ) {
-          qs2::qs_read(file_result)
+          qs2::qs_read(file = file_result)
         } else {
           NULL
         }
       if (
         !base::identical(
-          purrr::pluck(list_result, "calibration_status"),
+          purrr::pluck(
+            .x = list_result,
+            "calibration_status"
+          ),
           "accepted"
         )
       ) {

@@ -2,8 +2,8 @@ Validate Production Calibration for the Fitted Resolutions
 
 Description:
 
-     Fitting gate for stage 03: checks the calibration evidence and the
-     published CV fit budgets of only the resolutions a fitting run
+     Stage 03 fitting check of the calibration evidence and the
+     published CV fit budgets, limited to the resolutions a fitting run
      uses.
 
 Usage:
@@ -33,11 +33,12 @@ path_report: Folder holding `calibration_representatives.csv` and
           `assigned_production_budgets.csv`; also passed to
           `validate_budgets_function`.
 
-validate_calibration_function: Injectable evidence gate with the
-          contract of [validate_sjsdm_cv_production_calibration()].
+validate_calibration_function: Injectable evidence check with the
+          arguments and behaviour of
+          [validate_sjsdm_cv_production_calibration()].
 
-validate_budgets_function: Injectable budget check with the contract of
-          [validate_sjsdm_cv_published_budgets()].
+validate_budgets_function: Injectable budget check with the arguments
+          and behaviour of [validate_sjsdm_cv_published_budgets()].
 
 Details:
 

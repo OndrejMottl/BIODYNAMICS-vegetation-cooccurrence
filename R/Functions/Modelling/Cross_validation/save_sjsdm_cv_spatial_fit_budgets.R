@@ -109,17 +109,20 @@ save_sjsdm_cv_spatial_fit_budgets <- function(
   data_sources <-
     tibble::tibble(group_id = vec_known_group_ids) |>
     dplyr::filter(
-      stringr::str_detect(.data[["group_id"]], "_spatial_"),
+      stringr::str_detect(
+        string = .data[["group_id"]],
+        pattern = "_spatial_"
+      ),
       .data[["group_id"]] %in% vec_group_ids
     ) |>
     dplyr::mutate(
       analysis_id = stringr::str_extract(
-        .data[["group_id"]],
-        "^(paleo|modern)_spatial"
+        string = .data[["group_id"]],
+        pattern = "^(paleo|modern)_spatial"
       ),
       resolution_id = stringr::str_remove(
-        .data[["group_id"]],
-        "^(paleo|modern)_spatial_"
+        string = .data[["group_id"]],
+        pattern = "^(paleo|modern)_spatial_"
       ),
       file_tuning = base::file.path(
         path_model_tuning,
@@ -157,9 +160,10 @@ save_sjsdm_cv_spatial_fit_budgets <- function(
         )
         data_table_text <-
           readr::read_csv(
-            file_tuning,
+            file = file_tuning,
             col_types = config_text_columns,
             na = base::character(),
+            trim_ws = FALSE,
             progress = FALSE
           )
         assertthat::assert_that(
@@ -231,20 +235,25 @@ save_sjsdm_cv_spatial_fit_budgets <- function(
 
         file_budget_text <-
           base::tempfile(fileext = ".csv")
-        readr::write_csv(data_budget, file_budget_text, na = "NA")
+        readr::write_csv(
+          x = data_budget,
+          file = file_budget_text,
+          na = "NA"
+        )
         data_budget_text <-
           readr::read_csv(
-            file_budget_text,
+            file = file_budget_text,
             col_types = config_text_columns,
             na = base::character(),
+            trim_ws = FALSE,
             progress = FALSE
           )
         base::unlink(file_budget_text)
 
         data_updated_text <-
           dplyr::rows_update(
-            data_table_text,
-            data_budget_text,
+            x = data_table_text,
+            y = data_budget_text,
             by = "scale_id"
           )
         assertthat::assert_that(
@@ -298,7 +307,7 @@ save_sjsdm_cv_spatial_fit_budgets <- function(
   }
 
   purrr::walk(
-    base::seq_len(base::nrow(data_sources)),
+    .x = base::seq_len(base::nrow(data_sources)),
     .f = ~ {
       file_tuning <-
         data_sources[["file_tuning"]][[.x]]
@@ -308,13 +317,13 @@ save_sjsdm_cv_spatial_fit_budgets <- function(
         overwrite = FALSE
       )
       readr::write_csv(
-        purrr::chuck(list_updates, .x, "data_updated_text"),
-        file_tuning,
+        x = purrr::chuck(list_updates, .x, "data_updated_text"),
+        file = file_tuning,
         na = "NA"
       )
       data_published <-
         readr::read_csv(
-          file_tuning,
+          file = file_tuning,
           col_types = config_published_columns,
           na = "NA",
           progress = FALSE
@@ -332,7 +341,7 @@ save_sjsdm_cv_spatial_fit_budgets <- function(
         dplyr::select("scale_id", dplyr::all_of(vec_budget_columns)) |>
         dplyr::inner_join(
           data_expected,
-          by = "scale_id",
+          by = dplyr::join_by(scale_id),
           suffix = base::c("_published", "_expected")
         )
       if (
@@ -365,8 +374,8 @@ save_sjsdm_cv_spatial_fit_budgets <- function(
     data_sources |>
     dplyr::mutate(
       n_units = purrr::map_int(
-        list_updates,
-        ~ base::nrow(purrr::chuck(.x, "data_updated_text"))
+        .x = list_updates,
+        .f = ~ base::nrow(purrr::chuck(.x, "data_updated_text"))
       )
     ) |>
     dplyr::select("group_id", "file_tuning", "file_backup", "n_units")

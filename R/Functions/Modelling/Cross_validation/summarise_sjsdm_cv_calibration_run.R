@@ -100,13 +100,13 @@ summarise_sjsdm_cv_calibration_run <- function(
     dplyr::mutate(
       wall_time_hours = base::as.numeric(
         base::difftime(
-          base::as.POSIXct(
-            .data[["finished_at"]],
+          time1 = base::as.POSIXct(
+            x = .data[["finished_at"]],
             format = "%Y-%m-%d %H:%M:%S",
             tz = "UTC"
           ),
-          base::as.POSIXct(
-            .data[["started_at"]],
+          time2 = base::as.POSIXct(
+            x = .data[["started_at"]],
             format = "%Y-%m-%d %H:%M:%S",
             tz = "UTC"
           ),
@@ -128,7 +128,7 @@ summarise_sjsdm_cv_calibration_run <- function(
     dplyr::select("group_id", dplyr::all_of(vec_unit_keys), "component_id") |>
     dplyr::left_join(
       data_wall_time,
-      by = "component_id",
+      by = dplyr::join_by(component_id),
       relationship = "many-to-one"
     ) |>
     dplyr::left_join(
@@ -139,7 +139,7 @@ summarise_sjsdm_cv_calibration_run <- function(
           "path_archive",
           dplyr::all_of(vec_previous_columns)
         ),
-      by = vec_unit_keys,
+      by = dplyr::join_by(profile_id, scale_id, resolution_id),
       relationship = "one-to-one"
     ) |>
     dplyr::left_join(
@@ -148,7 +148,7 @@ summarise_sjsdm_cv_calibration_run <- function(
           dplyr::all_of(vec_unit_keys),
           dplyr::all_of(vec_budget_columns)
         ),
-      by = vec_unit_keys,
+      by = dplyr::join_by(profile_id, scale_id, resolution_id),
       relationship = "one-to-one"
     ) |>
     dplyr::mutate(

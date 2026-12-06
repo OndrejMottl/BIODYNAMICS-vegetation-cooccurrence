@@ -343,3 +343,39 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "save_sjsdm_cv_calibration_group_rows() keeps padded cells unchanged",
+  {
+    file_rows <-
+      base::tempfile(fileext = ".csv")
+    base::writeLines(
+      base::c(
+        "analysis_id,resolution_id,scale_id,note",
+        "modern_spatial,genus,europe, padded ",
+        "paleo_spatial,genus,europe,old"
+      ),
+      file_rows
+    )
+
+    save_sjsdm_cv_calibration_group_rows(
+      data_rows = tibble::tibble(
+        analysis_id = "paleo_spatial",
+        resolution_id = "genus",
+        scale_id = "europe",
+        note = " new "
+      ),
+      file = file_rows,
+      vec_group_ids = "paleo_spatial_genus"
+    )
+
+    testthat::expect_identical(
+      base::readLines(file_rows),
+      base::c(
+        "analysis_id,resolution_id,scale_id,note",
+        "modern_spatial,genus,europe, padded ",
+        "paleo_spatial,genus,europe, new "
+      )
+    )
+  }
+)
