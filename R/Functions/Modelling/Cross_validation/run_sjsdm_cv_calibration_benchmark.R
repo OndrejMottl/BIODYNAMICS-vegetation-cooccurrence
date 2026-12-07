@@ -180,7 +180,7 @@ run_sjsdm_cv_calibration_benchmark <- function(
       )
     )
   sel_confirmation_rule <-
-    "repeat_two_or_consecutive_confirmation_switch"
+    "repeat_two_or_stable_confirmation_switch"
   sel_checkpoint_contract_version <-
     "sjsdm_cv_adaptive_calibration_checkpoint_v6"
   checkpoint_signature_v6 <-

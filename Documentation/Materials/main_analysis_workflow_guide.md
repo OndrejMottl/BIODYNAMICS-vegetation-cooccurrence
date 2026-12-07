@@ -167,7 +167,7 @@ The current code accepts the smallest budget for which:
 1. Fits are complete, finite, and converged.
 2. The repeat-1 winner is unchanged at the next rung.
 3. Candidate-loss rank correlation with the next rung is at least 0.95.
-4. Winning normalized loss changes by no more than 1%.
+4. Winning normalized loss changes by no more than 2%.
 5. The repeat-1 winner is either the repeat-2 winner or is within 2% of the repeat-2 minimum loss, or the confirmation switch below applies.
 
 The accepted `cv_n_iter_max` is four times the accepted initial budget, capped at 64,000. During production, a successful but non-converged candidate-fold fit starts at `cv_n_iter_initial` and doubles iterations with the same deterministic seed until convergence or `cv_n_iter_max`.
