@@ -63,9 +63,12 @@ The PDF backup contains static figures only.
 Use the standalone HTML deck for animated figures.
 :::
 
+- [Watch the recording on YouTube](https://youtu.be/Q70TNcDDDRA)
 - [Open standalone HTML](../Presentations/BES_2026/_output/index.html)
 - [Download PDF](../Presentations/BES_2026/_output/bes_2026_presentation.pdf)
 - [View Quarto source](https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/blob/main/Documentation/Presentations/BES_2026/index.qmd)
+
+{{< video https://youtu.be/Q70TNcDDDRA title="Exploring biotic signals in vegetation assembly from the LGM to the Anthropocene (BES 2026)" >}}
 
 ## Pipeline Progress
 
