@@ -34,8 +34,8 @@ flowchart TD
 | reference | 14 |
 | scientific_reference | 2 |
 | sensitivity | 1 |
-| supplementary_or_processing | 56 |
-| test | 510 |
+| supplementary_or_processing | 57 |
+| test | 514 |
 
 ## Function capabilities
 
