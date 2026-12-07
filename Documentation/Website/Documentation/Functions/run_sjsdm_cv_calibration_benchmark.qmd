@@ -26,7 +26,10 @@ function processMathHTML() {
 
 <p>Screens all candidates on three folds at a reduced sampling budget. After
 each stable adjacent-rung pair, it confirms the winner and runner-up on all
-five folds of repeats one and two at the production sampling budget.
+five folds of repeats one and two at the production sampling budget. A rung
+is accepted when repeat two confirms the screening winner or, failing that,
+when [evaluate_sjsdm_cv_confirmation_switch()] confirms a stable switch to
+the confirmation winner.
 </p>
 
 
@@ -81,7 +84,9 @@ five folds of repeats one and two at the production sampling budget.
 </td></tr>
 <tr><td><code id="repeat_confirmation_loss_tolerance">repeat_confirmation_loss_tolerance</code></td>
 <td>
-<p>Maximum relative loss gap allowed above the repeat-two winner.</p>
+<p>Maximum relative loss gap allowed above the repeat-two winner, and maximum
+relative change of the confirmation-switch candidate's loss between its
+reference rung and the evaluated rung.</p>
 </td></tr>
 <tr><td><code id="checkpoint_file">checkpoint_file</code></td>
 <td>
@@ -107,10 +112,25 @@ the ladder signature or scientific acceptance gates. Defaults to 'Inf'.</p>
 </table>
 
 
+<h3>Details</h3>
+
+<p>The checkpoint contract is 'sjsdm_cv_adaptive_calibration_checkpoint_v6',
+whose signature includes the confirmation rule. Version-5 checkpoints (the
+repeat-two-only rule) and content-matched version-2 to version-4
+checkpoints are reused: their fits are kept, rejected rungs are reset, and
+the stored screening and confirmation fits are re-evaluated in ladder
+order under the current rule, so no fit is repeated.
+</p>
+
+
 <h3>Value</h3>
 
 <p>Calibration status, accepted budget when available, benchmark evidence, and
-attempt-level provenance accumulated before stopping.
+attempt-level provenance accumulated before stopping. The accepted row
+records 'confirmation_rule', 'acceptance_route' ('repeat_two_confirmation'
+or 'confirmation_switch'), 'screening_candidate_id', the accepted
+'candidate_id', the 'repeat_two_*' evidence, and the
+'confirmation_switch_*' evidence.
 </p>
 
 </main>

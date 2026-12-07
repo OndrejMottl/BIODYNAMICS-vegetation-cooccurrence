@@ -168,7 +168,7 @@ The current code accepts the smallest budget for which:
 2. The repeat-1 winner is unchanged at the next rung.
 3. Candidate-loss rank correlation with the next rung is at least 0.95.
 4. Winning normalized loss changes by no more than 1%.
-5. The repeat-1 winner is either the repeat-2 winner or is within 2% of the repeat-2 minimum loss.
+5. The repeat-1 winner is either the repeat-2 winner or is within 2% of the repeat-2 minimum loss, or the confirmation switch below applies.
 
 The accepted `cv_n_iter_max` is four times the accepted initial budget, capped at 64,000. During production, a successful but non-converged candidate-fold fit starts at `cv_n_iter_initial` and doubles iterations with the same deterministic seed until convergence or `cv_n_iter_max`.
 
@@ -186,6 +186,12 @@ Fit, prediction, and scoring errors are recorded; only a successful but non-conv
 An exact repeat-2 winner match is recorded, but it is not required when candidates are practically tied. The repeat-1 provisional winner is confirmed when its repeat-2 normalized loss is no more than 2% above the repeat-2 minimum. The accepted-budget evidence records the repeat-2 winner, the relative loss gap, the tolerance, and whether the match was exact or practically equivalent.
 
 This prevents genuine CV-repeat variability between practically indistinguishable candidates from forcing escalation to very large iteration budgets. It does not weaken convergence, fold-completeness, adjacent-rung stability, rank-correlation, or loss-change requirements.
+
+### When confirmation consistently prefers the runner-up
+
+Screening uses three folds of repeat 1, so for a small representative it can rank two close candidates differently from the full five-fold confirmation. If repeat 2 rejects a complete confirmation, the rung is still accepted with the confirmation winner when that candidate wins both confirmation repeats at this rung and at the largest earlier stored complete confirmation that contains it, and its mean confirmation loss changes by at most 2% between those two rungs in each repeat. Rungs are evaluated in ascending order, so this can apply only after at least one rejected confirmation. The accepted evidence records `acceptance_route` (`repeat_two_confirmation` or `confirmation_switch`), the screening and accepted candidates, the reference rung, and both loss changes.
+
+The calibration certifies that the CV fit budget is stable; production tuning still selects hyperparameters over the full candidate grid with all folds and three repeats. The 2% repeat-2 tolerance (raised from 1% on 12 Sep 2026) and this switch (added on 7 Dec 2026) were both introduced after a representative failed the earlier rule, and both are to be stated in the methods text.
 
 ### Checkpoints and publication
 

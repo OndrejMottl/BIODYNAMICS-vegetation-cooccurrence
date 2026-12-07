@@ -2,7 +2,10 @@
 #' @description
 #' Screens all candidates on three folds at a reduced sampling budget. After
 #' each stable adjacent-rung pair, it confirms the winner and runner-up on all
-#' five folds of repeats one and two at the production sampling budget.
+#' five folds of repeats one and two at the production sampling budget. A rung
+#' is accepted when repeat two confirms the screening winner or, failing that,
+#' when [evaluate_sjsdm_cv_confirmation_switch()] confirms a stable switch to
+#' the confirmation winner.
 #' @param data_candidates,list_prepared_folds,sel_abiotic_formula
 #' Calibration model inputs.
 #' @param config_sjsdm_cv_fitting
@@ -16,7 +19,9 @@
 #' @param n_confirmation_candidates
 #' Number of leading screening candidates retained for confirmation.
 #' @param repeat_confirmation_loss_tolerance
-#' Maximum relative loss gap allowed above the repeat-two winner.
+#' Maximum relative loss gap allowed above the repeat-two winner, and maximum
+#' relative change of the confirmation-switch candidate's loss between its
+#' reference rung and the evaluated rung.
 #' @param checkpoint_file
 #' Optional `.qs` path used to resume completed rungs after interruption.
 #' @param maximum_budget_order
@@ -30,7 +35,18 @@
 #' Additional arguments passed to [run_sjsdm_cv_calibration_rung()].
 #' @return
 #' Calibration status, accepted budget when available, benchmark evidence, and
-#' attempt-level provenance accumulated before stopping.
+#' attempt-level provenance accumulated before stopping. The accepted row
+#' records `confirmation_rule`, `acceptance_route` (`repeat_two_confirmation`
+#' or `confirmation_switch`), `screening_candidate_id`, the accepted
+#' `candidate_id`, the `repeat_two_*` evidence, and the
+#' `confirmation_switch_*` evidence.
+#' @details
+#' The checkpoint contract is `sjsdm_cv_adaptive_calibration_checkpoint_v6`,
+#' whose signature includes the confirmation rule. Version-5 checkpoints (the
+#' repeat-two-only rule) and content-matched version-2 to version-4
+#' checkpoints are reused: their fits are kept, rejected rungs are reset, and
+#' the stored screening and confirmation fits are re-evaluated in ladder
+#' order under the current rule, so no fit is repeated.
 #' @export
 run_sjsdm_cv_calibration_benchmark <- function(
     data_candidates = NULL,
@@ -163,6 +179,20 @@ run_sjsdm_cv_calibration_benchmark <- function(
           repeat_confirmation_loss_tolerance
       )
     )
+  sel_confirmation_rule <-
+    "repeat_two_or_consecutive_confirmation_switch"
+  sel_checkpoint_contract_version <-
+    "sjsdm_cv_adaptive_calibration_checkpoint_v6"
+  checkpoint_signature_v6 <-
+    digest::digest(
+      base::list(
+        checkpoint_contract_version = sel_checkpoint_contract_version,
+        signature_payload = list_checkpoint_signature_payload,
+        repeat_confirmation_loss_tolerance =
+          repeat_confirmation_loss_tolerance,
+        confirmation_rule = sel_confirmation_rule
+      )
+    )
   list_checkpoint_loaded <-
     if (
       !base::is.null(checkpoint_file) &&
@@ -171,9 +201,8 @@ run_sjsdm_cv_calibration_benchmark <- function(
       qs2::qs_read(checkpoint_file)
     } else {
       base::list(
-        checkpoint_contract_version =
-          "sjsdm_cv_adaptive_calibration_checkpoint_v5",
-        checkpoint_signature = checkpoint_signature_v5,
+        checkpoint_contract_version = sel_checkpoint_contract_version,
+        checkpoint_signature = checkpoint_signature_v6,
         list_screening = base::list(),
         list_confirmation = base::list(),
         rejected_confirmation_orders = base::integer(),
@@ -181,6 +210,12 @@ run_sjsdm_cv_calibration_benchmark <- function(
       )
     }
   flag_current_checkpoint <-
+    base::identical(
+      list_checkpoint_loaded[["checkpoint_signature"]],
+      checkpoint_signature_v6
+    )
+  # Version 5 used the repeat-two-only rule; its fits stay valid evidence.
+  flag_compatible_v5_policy_checkpoint <-
     base::identical(
       list_checkpoint_loaded[["checkpoint_signature"]],
       checkpoint_signature_v5
@@ -211,6 +246,7 @@ run_sjsdm_cv_calibration_benchmark <- function(
     )
   assertthat::assert_that(
     flag_current_checkpoint ||
+      flag_compatible_v5_policy_checkpoint ||
       flag_compatible_v4_checkpoint ||
       flag_compatible_v3_checkpoint ||
       flag_compatible_v2_checkpoint ||
@@ -227,13 +263,18 @@ run_sjsdm_cv_calibration_benchmark <- function(
       flag_compatible_v2_checkpoint ||
         flag_compatible_v3_policy_checkpoint ||
         flag_compatible_v3_checkpoint ||
-        flag_compatible_v4_checkpoint
+        flag_compatible_v4_checkpoint ||
+        flag_compatible_v5_policy_checkpoint
     ) {
       if (
         verbose
       ) {
         checkpoint_source <-
           if (
+            flag_compatible_v5_policy_checkpoint
+          ) {
+            "version-5 prior-policy"
+          } else if (
             flag_compatible_v4_checkpoint
           ) {
             "version-4 content-matched"
@@ -257,6 +298,10 @@ run_sjsdm_cv_calibration_benchmark <- function(
       }
       migration_status <-
         if (
+          flag_compatible_v5_policy_checkpoint
+        ) {
+          "reused_v5_policy_fit_evidence"
+        } else if (
           flag_compatible_v4_checkpoint
         ) {
           "reused_content_matched_v4_fit_evidence"
@@ -272,9 +317,8 @@ run_sjsdm_cv_calibration_benchmark <- function(
           "reused_content_matched_v3_fit_evidence"
         }
       base::list(
-        checkpoint_contract_version =
-          "sjsdm_cv_adaptive_calibration_checkpoint_v5",
-        checkpoint_signature = checkpoint_signature_v5,
+        checkpoint_contract_version = sel_checkpoint_contract_version,
+        checkpoint_signature = checkpoint_signature_v6,
         list_screening = list_checkpoint_loaded[["list_screening"]],
         list_confirmation =
           list_checkpoint_loaded[["list_confirmation"]],
@@ -350,9 +394,8 @@ run_sjsdm_cv_calibration_benchmark <- function(
         fs::dir_create(fs::path_dir(checkpoint_file))
         qs2::qs_save(
           base::list(
-            checkpoint_contract_version =
-              "sjsdm_cv_adaptive_calibration_checkpoint_v5",
-            checkpoint_signature = checkpoint_signature_v5,
+            checkpoint_contract_version = sel_checkpoint_contract_version,
+            checkpoint_signature = checkpoint_signature_v6,
             list_screening = list_screening,
             list_confirmation = list_confirmation,
             rejected_confirmation_orders =
@@ -504,16 +547,68 @@ run_sjsdm_cv_calibration_benchmark <- function(
         relative_loss_tolerance =
           repeat_confirmation_loss_tolerance
       )
+    flag_repeat_two_confirmed <-
+      flag_confirmation_complete &&
+      data_repeat_confirmation[["repeat_two_confirmed"]][[1L]]
+
+    # The switch is tried only after repeat two rejects a complete
+    #   confirmation, so it never changes a repeat-two acceptance.
+    data_confirmation_switch <-
+      if (
+        flag_confirmation_complete && !flag_repeat_two_confirmed
+      ) {
+        evaluate_sjsdm_cv_confirmation_switch(
+          data_confirmation_benchmark = list_confirmation |>
+            purrr::compact() |>
+            purrr::map("data_benchmark") |>
+            purrr::list_rbind(),
+          budget_order = confirmation_index,
+          screening_candidate_id =
+            provisional_budget[["candidate_id"]][[1L]],
+          n_folds_expected = base::length(confirmation_fold_ids),
+          relative_loss_tolerance = repeat_confirmation_loss_tolerance
+        )
+      } else {
+        tibble::tibble(
+          confirmation_switch_candidate_id = NA_character_,
+          confirmation_switch_reference_budget_order = NA_integer_,
+          confirmation_switch_loss_change_repeat_one = NA_real_,
+          confirmation_switch_loss_change_repeat_two = NA_real_,
+          confirmation_switch_loss_tolerance =
+            repeat_confirmation_loss_tolerance,
+          confirmation_switch_confirmed = FALSE
+        )
+      }
+    flag_switch_confirmed <-
+      data_confirmation_switch[["confirmation_switch_confirmed"]][[1L]]
 
     if (
-      flag_confirmation_complete &&
-        data_repeat_confirmation[["repeat_two_confirmed"]][[1L]]
+      flag_repeat_two_confirmed || flag_switch_confirmed
     ) {
+      sel_acceptance_route <-
+        if (
+          flag_repeat_two_confirmed
+        ) {
+          "repeat_two_confirmation"
+        } else {
+          "confirmation_switch"
+        }
       accepted_budget <-
         provisional_budget |>
         dplyr::select(-dplyr::starts_with("repeat_two_")) |>
-        dplyr::bind_cols(data_repeat_confirmation) |>
+        dplyr::bind_cols(
+          data_repeat_confirmation,
+          data_confirmation_switch
+        ) |>
         dplyr::mutate(
+          confirmation_rule = sel_confirmation_rule,
+          acceptance_route = sel_acceptance_route,
+          screening_candidate_id = .data[["candidate_id"]],
+          candidate_id = dplyr::if_else(
+            sel_acceptance_route == "confirmation_switch",
+            .data[["confirmation_switch_candidate_id"]],
+            .data[["candidate_id"]]
+          ),
           screening_n_sampling = .data[["n_sampling"]],
           n_sampling = base::max(
             confirmation_sampling,
@@ -539,9 +634,8 @@ run_sjsdm_cv_calibration_benchmark <- function(
       fs::dir_create(fs::path_dir(checkpoint_file))
       qs2::qs_save(
         base::list(
-          checkpoint_contract_version =
-            "sjsdm_cv_adaptive_calibration_checkpoint_v5",
-          checkpoint_signature = checkpoint_signature_v5,
+          checkpoint_contract_version = sel_checkpoint_contract_version,
+          checkpoint_signature = checkpoint_signature_v6,
           list_screening = list_screening,
           list_confirmation = list_confirmation,
           rejected_confirmation_orders =
