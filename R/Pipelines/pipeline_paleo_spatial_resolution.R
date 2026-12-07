@@ -32,9 +32,13 @@
 #     file_functional_type_classification_paleo
 #       — functional-type file tracker with continent lookup
 #
-#   PER-RESOLUTION (via tar_map over "genus", "family", "functional_type"):
+#   PER-RESOLUTION (two tar_map() calls sharing the downstream segments):
+#     "genus", "family": pipe_segment_community_by_resolution_paleo
+#       - taxonomic re-aggregation; no functional-type dependency
+#     "functional_type": pipe_segment_community_by_functional_type_paleo
+#       - functional-type re-aggregation from the classification file
+#   then, for every resolution:
 #     pipe_segment_config_model_by_resolution — per-resolution fitting config
-#     pipe_segment_community_by_resolution_paleo — taxonomic re-aggregation
 #     pipe_segment_sample_alignment — site alignment
 #     pipe_segment_model_input — model matrix preparation
 #     model prepare/spatial/assemble segments — model input setup
@@ -145,6 +149,7 @@ c(
   "_helpers/make_community_filter_targets.R",
   "pipe_segment_config_model_by_resolution.R",
   "pipe_segment_community_by_resolution_paleo.R",
+  "pipe_segment_community_by_functional_type_paleo.R",
   "pipe_segment_model_spatial_shared.R",
   "pipe_segment_model_cross_validation_shared.R",
   "pipe_segment_model_cross_validation_from_shared.R",
@@ -222,13 +227,11 @@ if (
 ## 1.3 Build per-resolution target map -----
 #--------------------------------------------------#
 
-# Segment list replicated for each resolution.
+# Segments replicated for each resolution after the community step.
 # tar_map() appends the resolution suffix to every target name,
 #   e.g. config_model_fitting_family, list_jsdm_variance_partition_family.
-targets_per_resolution <-
+targets_per_resolution_downstream <-
   base::list(
-    pipe_segment_config_model_by_resolution,
-    pipe_segment_community_by_resolution_paleo,
     pipe_segment_sample_alignment,
     pipe_segment_model_input,
     pipe_segment_model_prepare_response,
@@ -240,12 +243,30 @@ targets_per_resolution <-
     pipe_segment_model_anova
   )
 
-targets_models_by_resolution <-
+# The taxonomic and functional-type resolutions are mapped separately
+#   because they use different community steps. Only the functional-type
+#   branch then depends on file_functional_type_classification_paleo, so
+#   the genus and family branches can be built while the FT
+#   classification is outdated. Target names are the same as with one
+#   map over all three resolutions.
+targets_models_by_taxonomic_resolution <-
   tarchetypes::tar_map(
     values = list(
-      resolution_id = c("genus", "family", "functional_type")
+      resolution_id = c("genus", "family")
     ),
-    targets_per_resolution
+    pipe_segment_config_model_by_resolution,
+    pipe_segment_community_by_resolution_paleo,
+    targets_per_resolution_downstream
+  )
+
+targets_models_by_functional_type <-
+  tarchetypes::tar_map(
+    values = list(
+      resolution_id = "functional_type"
+    ),
+    pipe_segment_config_model_by_resolution,
+    pipe_segment_community_by_functional_type_paleo,
+    targets_per_resolution_downstream
   )
 
 
@@ -263,5 +284,6 @@ base::list(
   list_file_functional_type_classification_paleo,
   pipe_segment_model_spatial_shared,
   pipe_segment_model_cross_validation_shared,
-  targets_models_by_resolution
+  targets_models_by_taxonomic_resolution,
+  targets_models_by_functional_type
 )

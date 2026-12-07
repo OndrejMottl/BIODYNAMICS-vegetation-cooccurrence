@@ -1,0 +1,84 @@
+<!DOCTYPE html><html><head><title>R: Filter Rows to sjSDM CV Calibration Groups in Scope</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>filter_sjsdm_cv_calibration_groups</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Filter Rows to sjSDM CV Calibration Groups in Scope</h2>
+
+<h3>Description</h3>
+
+<p>Keeps the rows of a calibration table whose analysis x resolution group
+is in scope.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>filter_sjsdm_cv_calibration_groups(data_source, vec_group_ids)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_source">data_source</code></td>
+<td>
+<p>Data frame with character columns 'analysis_id' and 'resolution_id', such
+as the unit inventory, representatives or assigned budgets.</p>
+</td></tr>
+<tr><td><code id="vec_group_ids">vec_group_ids</code></td>
+<td>
+<p>Non-empty character vector of known group IDs, as returned by
+[resolve_sjsdm_cv_calibration_group_ids()].</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>With all seven groups in scope every row is kept, so unscoped callers see
+their input unchanged. Unknown group IDs are errors.
+</p>
+
+
+<h3>Value</h3>
+
+<p>'data_source' restricted to rows whose '&lt;analysis_id&gt;_&lt;resolution_id&gt;'
+is in 'vec_group_ids', with columns and row order unchanged.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[resolve_sjsdm_cv_calibration_group_ids()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+filter_sjsdm_cv_calibration_groups(
+  data_source = data_inventory,
+  vec_group_ids = "paleo_spatial_genus"
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

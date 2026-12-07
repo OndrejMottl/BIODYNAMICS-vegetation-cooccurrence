@@ -42,6 +42,16 @@ Sys.setenv(R_CONFIG_ACTIVE = "project_paleo_spatial_continental")
 # 2. Load spatial units -----
 #----------------------------------------------------------#
 
+# The resolutions to fit; all three unless
+#   BIODYNAMICS_PALEO_RESOLUTION_IDS names a subset (staged rebuilds).
+vec_all_resolution_ids <-
+  base::c("genus", "family", "functional_type")
+vec_resolution_ids <-
+  resolve_paleo_spatial_resolution_ids()
+cli::cli_inform(
+  "Fossil spatial resolutions: {.val {vec_resolution_ids}}."
+)
+
 vec_scale_ids <-
   load_continental_spatial_grid_rows(
     path_spatial_grid = here::here("Data/Input/spatial_grid.csv")
@@ -51,8 +61,47 @@ vec_scale_ids <-
 vec_tuning_target_names <-
   stringr::str_c(
     "list_sjsdm_cv_tuning_artifact_",
-    base::c("genus", "family", "functional_type")
+    vec_resolution_ids
   )
+
+# With a subset of resolutions, tier tuning reads only their tuning
+#   summaries, and the unit runs request every target except those that
+#   only the other resolutions need. With all three, nothing is restricted.
+list_unit_tuning_target_names <- NULL
+vec_unit_target_names <- NULL
+if (
+  !base::identical(vec_resolution_ids, vec_all_resolution_ids)
+) {
+  list_unit_tuning_target_names <-
+    base::rep(
+      base::list(vec_tuning_target_names),
+      base::length(vec_scale_ids)
+    ) |>
+    rlang::set_names(vec_scale_ids)
+  list_pipeline_network <-
+    targets::tar_network(
+      script = "R/Pipelines/pipeline_paleo_spatial_resolution.R",
+      targets_only = TRUE
+    )
+  vec_unit_target_names <-
+    select_pipeline_target_names_for_resolutions(
+      data_network_edges = purrr::chuck(list_pipeline_network, "edges"),
+      vec_target_names = purrr::chuck(list_pipeline_network, "vertices") |>
+        dplyr::pull("name"),
+      vec_resolution_ids = vec_resolution_ids,
+      vec_all_resolution_ids = vec_all_resolution_ids,
+      # Without functional types, nothing may read the trait store: it is
+      #   rebuilt only before the functional-type branches are fitted.
+      vec_excluded_target_names = if (
+        "functional_type" %in% vec_resolution_ids
+      ) {
+        base::character()
+      } else {
+        "path_traits_reference_store"
+      }
+    )
+}
+
 
 #----------------------------------------------------------#
 # 3. Build unit tuning summaries -----
@@ -61,8 +110,11 @@ vec_tuning_target_names <-
 # Failed units are logged and excluded from tier selection.
 run_sjsdm_tuning_sequence(
   unit_pipeline = "R/Pipelines/pipeline_paleo_spatial_resolution.R",
+  validate_calibration_function =
+    validate_sjsdm_cv_production_calibration_for_resolutions,
   tuning_target_names = vec_tuning_target_names,
   unit_store_suffixes = vec_scale_ids,
+  unit_target_names = list_unit_tuning_target_names,
   prebuild_interpolation = TRUE,
   tuning_strategy = load_active_config_value(
     base::c("model_fitting", "cross_validation", "tuning_strategy")
@@ -95,7 +147,8 @@ data_pipeline_status <-
   run_pipeline_units_with_status(
     scale_ids = vec_scale_ids,
     sel_script = "R/Pipelines/pipeline_paleo_spatial_resolution.R",
-    prebuild_interpolation = FALSE
+    prebuild_interpolation = FALSE,
+    target_names = vec_unit_target_names
   )
 tictoc::toc()
 if (

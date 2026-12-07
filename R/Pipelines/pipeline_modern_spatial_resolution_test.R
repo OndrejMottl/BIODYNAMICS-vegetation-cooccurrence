@@ -147,7 +147,8 @@ pipe_segment_ft_classification_modern_resolution_test <-
         stringr::str_glue("{sel_scale_id}_test")
       }
     ),
-    data_source_prefix = "modern"
+    data_source_prefix = "modern",
+    minimum_proportion_expr = quote(config_minimal_relative_abundance_plots)
   )
 
 

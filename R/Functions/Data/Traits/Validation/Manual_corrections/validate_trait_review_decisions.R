@@ -9,7 +9,7 @@
 #' @param data_trait_review_candidates
 #' Current candidates from [build_trait_review_candidates()].
 #' @param data_trait_source_scale_record_audit
-#' Optional record-level audit from [apply_trait_source_scale_rules()].
+#' Optional record-level audit from [prepare_trait_records_by_source_rules()].
 #' @return
 #' A tibble containing validated review decisions.
 #' @export

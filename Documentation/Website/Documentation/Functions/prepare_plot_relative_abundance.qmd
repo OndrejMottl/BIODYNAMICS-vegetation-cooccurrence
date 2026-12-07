@@ -1,0 +1,84 @@
+---
+format: html
+title: prepare_plot_relative_abundance()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>prepare_plot_relative_abundance</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Prepare Plot Relative Abundance</h2>
+
+<h3>Description</h3>
+
+<p>Converts the recorded values of vegetation plots (cover or counts) to
+relative abundance: each value divided by the total of its plot.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>prepare_plot_relative_abundance(data_community)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_community">data_community</code></td>
+<td>
+<p>A data frame with one row per plot and taxon. It must contain the
+columns 'sample_name' (the plot) and 'value' (the recorded cover or
+count: numeric, not negative and not missing).</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Plot sources record values on different scales: sPlotOpen records
+cover, BIEN records counts. Relative abundance puts both on the scale
+of the pollen proportions of [prepare_community_proportions()], so
+that one minimum-proportion threshold
+([filter_community_by_minimum_proportion()]) can be applied to plots
+of every source.
+</p>
+<p>The total of a plot includes every taxon recorded in it, so the
+conversion belongs before any taxon filter, as for pollen. The
+function stops with an error when a value is negative or missing, or
+when the values of a plot sum to zero.
+</p>
+
+
+<h3>Value</h3>
+
+<p>The input data frame with 'value' replaced by the relative abundance,
+that is the value divided by the sum of 'value' within its
+'sample_name'. The values of each plot sum to 1. All other columns and
+the row order are kept.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[prepare_community_proportions()],
+[filter_community_by_minimum_proportion()]
+</p>
+
+</main>
+
+</div>
+</body></html>

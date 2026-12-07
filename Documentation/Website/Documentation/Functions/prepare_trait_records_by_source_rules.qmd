@@ -1,0 +1,92 @@
+---
+format: html
+title: prepare_trait_records_by_source_rules()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>prepare_trait_records_by_source_rules</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Prepare Trait Records by Source Rules</h2>
+
+<h3>Description</h3>
+
+<p>Prepares trait records with the approved source rules: '&quot;scale&quot;' rules
+multiply the selected trait values, '&quot;exclude&quot;' rules remove the
+selected records. Each changed or removed record is recorded with its
+stable VegVault identifiers.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>prepare_trait_records_by_source_rules(
+  data_trait_records,
+  data_trait_source_scale_rules
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_trait_records">data_trait_records</code></td>
+<td>
+<p>Untouched trait records containing source and record identifiers.
+Records without a data source ('NA') match no rule.</p>
+</td></tr>
+<tr><td><code id="data_trait_source_scale_rules">data_trait_source_scale_rules</code></td>
+<td>
+<p>Validated source rules. Rules that are not 'approved' are ignored,
+and the rule set may have no rows. Without the 'rule_action' and
+'dataset_id' columns, every rule scales a whole source.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Every rule selects records from the untouched input, so the order of
+the rules does not matter; [validate_trait_source_scale_rules()]
+rejects approved rules that select the same record. The list element
+names keep the word &quot;scale&quot; because the pipeline targets that expose
+them are persisted under those names; they hold scaled and excluded
+records alike.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A named list with the source-corrected records
+('data_trait_records_source_scaled'), a rule-level audit
+('data_source_scale_rule_audit'), a record-level audit of scaled records
+('data_source_scale_record_audit') and a record-level audit of excluded
+records ('data_source_exclusion_record_audit'). Without approved rules,
+the records are returned unchanged and the audits have no rows but the
+same columns and types as when rules apply.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[validate_trait_source_scale_rules()],
+[save_trait_source_scale_report()]
+</p>
+
+</main>
+
+</div>
+</body></html>

@@ -74,24 +74,16 @@ testthat::test_that(
 )
 
 testthat::test_that(
-  "minimum-proportion filter rejects non-positive thresholds",
+  "minimum-proportion filter rejects negative thresholds",
   {
     data_test <- data.frame(value = c(0.05, 0.15, 0.25))
 
     testthat::expect_error(
       filter_community_by_minimum_proportion(
         data_community = data_test,
-        minimum_proportion = 0
-      ),
-      "minimum_proportion must be greater than 0"
-    )
-
-    testthat::expect_error(
-      filter_community_by_minimum_proportion(
-        data_community = data_test,
         minimum_proportion = -0.1
       ),
-      "minimum_proportion must be greater than 0"
+      "minimum_proportion must not be negative"
     )
 
     testthat::expect_error(
@@ -99,8 +91,27 @@ testthat::test_that(
         data_community = data_test,
         minimum_proportion = -1
       ),
-      "minimum_proportion must be greater than 0"
+      "minimum_proportion must not be negative"
     )
+  }
+)
+
+testthat::test_that(
+  "minimum-proportion filter keeps every record at threshold 0",
+  {
+    data_test <-
+      base::data.frame(
+        taxon = base::c("a", "b", "c", "d"),
+        value = base::c(0, 0.0001, 0.15, 0.25)
+      )
+
+    res <-
+      filter_community_by_minimum_proportion(
+        data_community = data_test,
+        minimum_proportion = 0
+      )
+
+    testthat::expect_equal(res, data_test)
   }
 )
 

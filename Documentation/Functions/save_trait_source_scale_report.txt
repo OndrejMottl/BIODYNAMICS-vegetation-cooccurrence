@@ -3,44 +3,54 @@ Save Trait Source Scale Report
 Description:
 
      Writes a durable Markdown audit and source-domain-taxon count
-     table for interim VegVault source scaling, including the
-     provisional TRY LMA warning.
+     table for the approved VegVault source rules (scaling and
+     exclusion) of one VegVault release.
 
 Usage:
 
      save_trait_source_scale_report(
-       data_trait_records_raw,
-       data_trait_records_source_scaled,
        data_trait_source_scale_rule_audit,
        data_trait_source_scale_record_audit,
        data_trait_review_application_audit,
-       path_vegvault,
+       vegvault_version,
        path_report,
        path_taxon_counts
      )
 
 Arguments:
 
-data_trait_records_raw: Untouched extracted trait records.
-
-data_trait_records_source_scaled: Records after approved source
-          scaling.
-
 data_trait_source_scale_rule_audit: Rule-level audit from
-          [apply_trait_source_scale_rules()].
+          [prepare_trait_records_by_source_rules()]. When it has an
+          `n_excluded` column, the report also states how many records
+          exclusion rules removed.
 
-data_trait_source_scale_record_audit: Record-level audit from
-          [apply_trait_source_scale_rules()].
+data_trait_source_scale_record_audit: Record-level audit of scaled
+          records from [prepare_trait_records_by_source_rules()]; the
+          count table covers these only.
 
 data_trait_review_application_audit: Review-layer application audit
           with `n_source_satisfied`.
 
-path_vegvault: Character scalar path to the VegVault SQLite database.
+vegvault_version: A single character string with the VegVault release
+          the rules belong to (the `vegvault_version` of the
+          `config_vegvault_release` target).
 
 path_report: Output path for the Markdown report.
 
 path_taxon_counts: Output path for the source-domain-taxon count CSV.
 
+Details:
+
+     When no approved rule applies, the rule-level audit has no rows
+     and the report states that the release has no approved
+     source-scale rules. The count table is then written with its
+     header only.
+
 Value:
 
      Character vector containing both written paths.
+
+See Also:
+
+     [prepare_trait_records_by_source_rules()],
+     [validate_trait_source_scale_rules()]

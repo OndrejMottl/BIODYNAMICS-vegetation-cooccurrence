@@ -64,6 +64,8 @@ vec_tuning_target_names <-
 #   are classified per slice and left out of tuning; other slices continue.
 run_sjsdm_tuning_sequence(
   unit_pipeline = "R/Pipelines/pipeline_paleo_temporal.R",
+  validate_calibration_function =
+    validate_sjsdm_cv_production_calibration_for_resolutions,
   tuning_target_names = vec_tuning_target_names,
   prebuild_interpolation = TRUE,
   tuning_strategy = load_active_config_value(

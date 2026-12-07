@@ -20,8 +20,9 @@ function processMathHTML() {
 
 <h3>Description</h3>
 
-<p>Fails closed unless source-scale rules match the active VegVault version,
-source metadata, selectors, and expected record counts exactly.
+<p>Stops with an error unless source rules match the VegVault release,
+source metadata, selectors, and expected record counts exactly. A rule
+either scales or excludes the records it selects.
 </p>
 
 
@@ -30,7 +31,8 @@ source metadata, selectors, and expected record counts exactly.
 <pre><code class='language-R'>validate_trait_source_scale_rules(
   data_trait_source_scale_rules,
   data_trait_records,
-  path_vegvault
+  path_vegvault,
+  data_vegvault_release
 )
 </code></pre>
 
@@ -40,22 +42,56 @@ source metadata, selectors, and expected record counts exactly.
 <table role = "presentation">
 <tr><td><code id="data_trait_source_scale_rules">data_trait_source_scale_rules</code></td>
 <td>
-<p>Rules loaded by [load_trait_source_scale_rules()].</p>
+<p>Rules loaded by [load_trait_source_scale_rules()]. A rule set with no
+rows is valid. Without the 'dataset_id' and 'rule_action' columns, every
+rule scales a whole source.</p>
 </td></tr>
 <tr><td><code id="data_trait_records">data_trait_records</code></td>
 <td>
-<p>Untouched extracted trait records containing 'data_source_id'.</p>
+<p>Untouched extracted trait records containing 'data_source_id', and
+'dataset_id' when a rule selects a dataset. Records without a data
+source ('NA') match no rule.</p>
 </td></tr>
 <tr><td><code id="path_vegvault">path_vegvault</code></td>
 <td>
 <p>Character scalar path to the VegVault SQLite database.</p>
 </td></tr>
+<tr><td><code id="data_vegvault_release">data_vegvault_release</code></td>
+<td>
+<p>A one-row data frame with the VegVault release record the pipeline
+built from the same file (the 'config_vegvault_release' target), as
+returned by [load_vegvault_database_version()].</p>
+</td></tr>
 </table>
+
+
+<h3>Details</h3>
+
+<p>[validate_vegvault_release()] first confirms that the file holds the
+release in 'data_vegvault_release'. Every rule must then name that
+release in 'vegvault_version'. The source descriptions are read from
+the file with a read-only connection.
+</p>
+<p>A '&quot;scale&quot;' rule needs a positive finite 'scale_factor'; an
+'&quot;exclude&quot;' rule must leave it blank. 'dataset_id', when given,
+restricts the rule to one dataset of the source. The rule identifier is
+the SHA-256 of 'vegvault_version|data_source_id|trait_domain_name|'
+'trait_name|scale_factor'; for an exclusion rule or a rule with a
+dataset selector, '|rule_action|dataset_id' is appended, so the
+identifiers of earlier whole-source scale rules are unchanged.
+</p>
 
 
 <h3>Value</h3>
 
 <p>The validated source-scale rule tibble.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[load_trait_source_scale_rules()],
+[prepare_trait_records_by_source_rules()], [validate_vegvault_release()]
 </p>
 
 </main>

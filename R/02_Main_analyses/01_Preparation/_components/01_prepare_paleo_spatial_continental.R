@@ -53,11 +53,19 @@ vec_scale_ids <-
   ) |>
   dplyr::pull(scale_id)
 
+# The resolutions to prepare; all three unless
+#   BIODYNAMICS_PALEO_RESOLUTION_IDS names a subset (staged rebuilds).
+vec_resolution_ids <-
+  resolve_paleo_spatial_resolution_ids()
+cli::cli_inform(
+  "Fossil spatial resolutions: {.val {vec_resolution_ids}}."
+)
+
 run_sjsdm_cv_preparation_sequence(
   unit_pipeline = "R/Pipelines/pipeline_paleo_spatial_resolution.R",
   preparation_target_names = stringr::str_c(
     "list_sjsdm_prepared_tuning_folds_",
-    base::c("genus", "family", "functional_type")
+    vec_resolution_ids
   ),
   unit_store_suffixes = vec_scale_ids,
   prebuild_interpolation = TRUE,

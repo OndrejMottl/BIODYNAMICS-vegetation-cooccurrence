@@ -1,0 +1,49 @@
+Resolve the sjSDM CV Calibration Groups in Scope
+
+Description:
+
+     Resolves which analysis x resolution calibration groups a stage 02
+     run inventories, calibrates and publishes, from an optional
+     comma-separated request.
+
+Usage:
+
+     resolve_sjsdm_cv_calibration_group_ids(
+       group_ids_text = base::Sys.getenv("BIODYNAMICS_CALIBRATION_GROUP_IDS")
+     )
+
+Arguments:
+
+group_ids_text: A single string with a comma-separated subset of the
+          seven group IDs, or an empty string for all seven. Defaults
+          to the environment variable
+          `BIODYNAMICS_CALIBRATION_GROUP_IDS`.
+
+Details:
+
+     A group ID is `<analysis_id>_<resolution_id>`. The temporal group
+     covers all three continental profiles. Without the variable every
+     group is in scope, which is the unscoped stage 02 behaviour.
+     Spaces around names are ignored. Unknown, empty or duplicated
+     names are errors, so a typing error cannot silently drop a group.
+
+Value:
+
+     A character vector of group IDs in the fixed order
+     `paleo_spatial_genus`, `paleo_spatial_family`,
+     `paleo_spatial_functional_type`, `modern_spatial_genus`,
+     `modern_spatial_family`, `modern_spatial_functional_type`,
+     `paleo_temporal_genus`.
+
+See Also:
+
+     [filter_sjsdm_cv_calibration_groups()]
+
+Examples:
+
+     ## Not run:
+
+     resolve_sjsdm_cv_calibration_group_ids(
+       group_ids_text = "paleo_spatial_genus,paleo_temporal_genus"
+     )
+     ## End(Not run)

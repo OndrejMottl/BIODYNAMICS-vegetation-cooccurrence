@@ -1,0 +1,117 @@
+<!DOCTYPE html><html><head><title>R: Diagnose Whether the Latest Functional-Type Reference Is...</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>diagnose_functional_type_reference_viability</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Diagnose Whether the Latest Functional-Type Reference Is Viable</h2>
+
+<h3>Description</h3>
+
+<p>Checks whether the latest saved functional-type classification of a
+spatial unit still yields enough functional types after the community
+filter chain. The result tells the pipeline whether it can reuse the
+reference or must build a new classification.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>diagnose_functional_type_reference_viability(
+  data_community_classified,
+  continent_id,
+  minimum_proportion,
+  minimum_core_count,
+  minimum_sample_count,
+  maximum_taxon_count,
+  minimum_taxon_count,
+  dir_reference = here::here("Data/Processed/Traits")
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_community_classified">data_community_classified</code></td>
+<td>
+<p>A data frame of community records classified to genus, with columns
+'dataset_name', 'taxon', 'age' and 'value'.</p>
+</td></tr>
+<tr><td><code id="continent_id">continent_id</code></td>
+<td>
+<p>A single string naming the spatial unit; the reference files are named
+'data_functional_type_classification_&lt;continent_id&gt;_&lt;date&gt;__&lt;hash&gt;__.qs'.</p>
+</td></tr>
+<tr><td><code id="minimum_proportion">minimum_proportion</code></td>
+<td>
+<p>Minimum proportion of a record, passed to
+'filter_community_by_minimum_proportion()'.</p>
+</td></tr>
+<tr><td><code id="minimum_core_count">minimum_core_count</code></td>
+<td>
+<p>Minimum number of datasets, passed to
+'filter_community_by_minimum_core_count()'.</p>
+</td></tr>
+<tr><td><code id="minimum_sample_count">minimum_sample_count</code></td>
+<td>
+<p>Minimum number of samples, passed to
+'filter_community_by_minimum_sample_count()'.</p>
+</td></tr>
+<tr><td><code id="maximum_taxon_count">maximum_taxon_count</code></td>
+<td>
+<p>Maximum number of taxa kept, passed to
+'select_top_taxa_by_group_occurrence()'.</p>
+</td></tr>
+<tr><td><code id="minimum_taxon_count">minimum_taxon_count</code></td>
+<td>
+<p>Minimum number of functional types the filtered reference must keep to
+be viable.</p>
+</td></tr>
+<tr><td><code id="dir_reference">dir_reference</code></td>
+<td>
+<p>Folder holding the saved functional-type classifications. Defaults to
+'Data/Processed/Traits'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>When no reference file exists, 'reference_available' and 'viable' are
+'FALSE'. When classifying or filtering with the reference fails, the
+reference is not viable and 'error_message' holds the condition message,
+so the pipeline builds a new classification instead of stopping.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A one-row tibble with 'reference_available', 'reference_path',
+'taxon_count_after_filters', 'minimum_taxon_count', 'viable' and
+'error_message'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[classify_to_functional_type()],
+[filter_community_by_minimum_proportion()]
+</p>
+
+</main>
+
+</div>
+</body></html>

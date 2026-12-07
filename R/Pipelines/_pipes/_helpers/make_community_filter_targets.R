@@ -10,10 +10,25 @@
 #
 #----------------------------------------------------------#
 # Factory for the shared post-classification community
-#   filtering chain.
+#   filtering chain. The minimum proportion is the pollen threshold by
+#   default; the modern pipelines pass the plot threshold. The default
+#   expression keeps the fossil command text, and so the fossil stores,
+#   unchanged.
 
 
-make_community_filter_targets <- function(input_name) {
+make_community_filter_targets <- function(
+    input_name,
+    minimum_proportion_expr = quote(
+      purrr::chuck(
+        config_data_processing,
+        "minimal_proportion_of_pollen"
+      )
+    )) {
+  assertthat::assert_that(
+    base::is.language(minimum_proportion_expr),
+    msg = "'minimum_proportion_expr' must be an unevaluated expression."
+  )
+
   list(
     targets::tar_target_raw(
       description = "Filter community records below minimum proportion",
@@ -21,10 +36,7 @@ make_community_filter_targets <- function(input_name) {
       command = bquote(
         filter_community_by_minimum_proportion(
           data_community = .(as.symbol(input_name)),
-          minimum_proportion = purrr::chuck(
-            config_data_processing,
-            "minimal_proportion_of_pollen"
-          )
+          minimum_proportion = .(minimum_proportion_expr)
         )
       )
     ),

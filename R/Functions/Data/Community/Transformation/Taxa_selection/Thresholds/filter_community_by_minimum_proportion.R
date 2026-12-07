@@ -6,7 +6,8 @@
 #' named 'value' with numeric proportions or abundances.
 #' @param minimum_proportion
 #' Numeric value between 0 and 1 specifying the minimum proportion
-#' threshold for retaining taxa. Default is 0.01 (one percent).
+#' threshold for retaining taxa. Default is 0.01 (one percent). A
+#' threshold of 0 keeps every record (no filter).
 #' @return
 #' A filtered data frame containing only taxa that meet or exceed the
 #' minimum proportion threshold. Preserves all original columns.
@@ -31,8 +32,8 @@ filter_community_by_minimum_proportion <- function(
   )
 
   assertthat::assert_that(
-    minimum_proportion > 0,
-    msg = "minimum_proportion must be greater than 0"
+    minimum_proportion >= 0,
+    msg = "minimum_proportion must not be negative"
   )
 
   assertthat::assert_that(

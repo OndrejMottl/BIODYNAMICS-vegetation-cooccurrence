@@ -1,0 +1,54 @@
+Build PowerShell Recovery Commands for Stage Components
+
+Description:
+
+     Builds one PowerShell command per main-analysis component that
+     reruns the component on its own with the same arguments and
+     environment variables that [run_main_analysis_stage()] gives it.
+
+Usage:
+
+     build_main_analysis_recovery_commands(
+       data_components,
+       r_command = "rig run -r 4.5.1"
+     )
+
+Arguments:
+
+data_components: Data frame with `component_id` and `script_path`
+          columns and the optional list-columns `arguments` (character
+          vectors) and `environment` (named character vectors), as
+          accepted by [run_main_analysis_stage()].
+
+r_command: One non-empty string that starts R with the pinned version,
+          placed before the script path.
+
+Details:
+
+     A component without environment variables gives `<r_command>
+     <script_path> <arguments>`. Each environment variable is set
+     before the call with `$env:<NAME> = "<value>"` and removed after
+     it with `Remove-Item Env:<NAME>`, so the variable cannot leak into
+     a later command of the same PowerShell session.
+
+Value:
+
+     A character vector named by `component_id`, one command per
+     component.
+
+See Also:
+
+     [run_main_analysis_stage()]
+
+Examples:
+
+     ## Not run:
+
+     build_main_analysis_recovery_commands(
+       data_components = tibble::tibble(
+         component_id = "03_fit_paleo_spatial_local",
+         script_path = "R/02_Main_analyses/03_Model_fitting/_components/x.R",
+         environment = list(c(BIODYNAMICS_PALEO_RESOLUTION_IDS = "genus"))
+       )
+     )
+     ## End(Not run)

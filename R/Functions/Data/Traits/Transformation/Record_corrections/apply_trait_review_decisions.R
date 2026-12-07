@@ -6,7 +6,7 @@
 #' @param data_trait_review_decisions
 #' Validated decisions from [validate_trait_review_decisions()].
 #' @param data_trait_source_scale_record_audit
-#' Optional record-level audit from [apply_trait_source_scale_rules()].
+#' Optional record-level audit from [prepare_trait_records_by_source_rules()].
 #' @return
 #' A named list containing `data_trait_records_corrected` and
 #' `data_correction_audit`.

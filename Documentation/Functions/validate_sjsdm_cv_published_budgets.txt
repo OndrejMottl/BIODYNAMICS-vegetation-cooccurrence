@@ -1,0 +1,80 @@
+Validate Published CV Fit Budgets Against Accepted Evidence
+
+Description:
+
+     Recomputes the CV fit budgets of one production profile from its
+     accepted calibration evidence and stops when the published budgets
+     differ, so fitting cannot run with a budget the evidence did not
+     accept.
+
+Usage:
+
+     validate_sjsdm_cv_published_budgets(
+       profile_id,
+       resolution_ids,
+       path_report = here::here("Documentation", "Reports", "Model_calibration",
+         "sjsdm_cv_fit_budget"),
+       path_evidence = here::here("Data", "Temp", "Sjsdm_cv_calibration"),
+       path_model_tuning = here::here("Data", "Input", "Model_tuning"),
+       file_config = here::here("config.yml"),
+       load_evidence_function = qs2::qs_read
+     )
+
+Arguments:
+
+profile_id: Main spatial (`project_<analysis>_<tier>`) or paleo
+          temporal (`project_paleo_temporal_<continent>`) configuration
+          profile.
+
+resolution_ids: Non-empty character vector of the resolutions to check.
+          Temporal profiles use `genus`.
+
+path_report: Folder holding `calibration_unit_inventory.csv` and
+          `calibration_representatives.csv`.
+
+path_evidence: Root of the calibration evidence, holding
+          `<profile_id>/<scale_id>/<resolution_id>/calibration_result.qs`.
+
+path_model_tuning: Folder of the spatial tuning tables
+          `model_tuning_<analysis>_<res>.csv`.
+
+file_config: Generated configuration file that holds the temporal fit
+          budgets.
+
+load_evidence_function: Injectable reader of a saved calibration
+          result.
+
+Details:
+
+     The units and representatives of the profile's analysis, tier and
+     resolutions are taken from the inventory, each representative's
+     `data_accepted_budget` is read from its evidence, and the
+     assignment is recomputed with
+     [resolve_sjsdm_cv_calibration_budgets()]. Spatial budgets are
+     compared with every unit row of the tuning tables (`ft` names the
+     functional-type table). A temporal profile is compared with its
+     own `model_fitting.cross_validation.fit_budget` block in
+     `file_config`; its budget may come from another continent through
+     the conservative fallback. Any unit without a recomputed budget,
+     without a published row, or with a different value stops with the
+     affected units. Evidence compatibility itself is checked by
+     [validate_sjsdm_cv_production_calibration()].
+
+Value:
+
+     Invisibly, a tibble of the checked units with the recomputed and
+     the published `n_iter_initial`, `n_iter_max` and `n_sampling`.
+
+See Also:
+
+     [validate_sjsdm_cv_production_calibration_for_resolutions()]
+
+Examples:
+
+     ## Not run:
+
+     validate_sjsdm_cv_published_budgets(
+       profile_id = "project_paleo_spatial_regional",
+       resolution_ids = c("genus", "family")
+     )
+     ## End(Not run)

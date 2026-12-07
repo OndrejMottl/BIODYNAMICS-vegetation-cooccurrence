@@ -1,0 +1,5 @@
+scale,n_units,hours_october,hours_linear,hours_cz_observed,hours_quadratic_fit_partition
+continental,3,25.1,69.8,116.5,177.4
+local,84,5.3,34.9,61.2,135.9
+regional,18,4.1,15.9,28.3,50
+total,105,34.4,120.6,205.9,363.4

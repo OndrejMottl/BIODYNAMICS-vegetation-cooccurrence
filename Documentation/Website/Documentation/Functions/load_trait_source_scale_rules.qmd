@@ -24,7 +24,9 @@ function processMathHTML() {
 
 <h3>Description</h3>
 
-<p>Strictly loads the canonical VegVault source-scale rule CSV.
+<p>Strictly loads the VegVault source-rule CSV of one release. A rule
+either scales ('rule_action = &quot;scale&quot;') or excludes ('&quot;exclude&quot;') the
+records of one data source and trait domain, optionally of one dataset.
 </p>
 
 
@@ -39,14 +41,23 @@ function processMathHTML() {
 <table role = "presentation">
 <tr><td><code id="path_trait_source_scale_rules">path_trait_source_scale_rules</code></td>
 <td>
-<p>Character scalar path to a canonical source-scale rule CSV.</p>
+<p>Character scalar path to a source-rule CSV.</p>
 </td></tr>
 </table>
 
 
+<h3>Details</h3>
+
+<p>A file may also leave out the 'dataset_id' and 'rule_action' columns,
+as the VegVault 1.0.0 rule file does. Every rule of such a file scales
+a whole source ('dataset_id = NA', 'rule_action = &quot;scale&quot;').
+</p>
+
+
 <h3>Value</h3>
 
-<p>A typed tibble containing the canonical source-scale rule columns.
+<p>A typed tibble with the source-rule columns in their reference order,
+including 'dataset_id' and 'rule_action'.
 </p>
 
 </main>

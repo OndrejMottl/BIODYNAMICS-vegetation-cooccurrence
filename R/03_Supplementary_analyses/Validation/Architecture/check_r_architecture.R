@@ -765,13 +765,17 @@ vec_community_function_paths_current <-
     )
   )
 
+# A Community function is either a migrated legacy function or, as for
+#   trait functions, a new function registered at its active path
+#   (current path equal to intended path)
 data_migrated_community_functions <-
   data_functions |>
   dplyr::filter(
     stringr::str_starts(
       .data[["current_path"]],
       "R/Functions/Community/"
-    ),
+    ) |
+      .data[["current_path"]] == .data[["intended_path"]],
     .data[["owning_issue"]] == "#153",
     .data[["migration_status"]] == "migrated",
     stringr::str_starts(
@@ -787,7 +791,11 @@ vec_allowed_community_function_paths <-
 vec_legacy_community_function_paths <-
   base::intersect(
     vec_function_paths_current,
-    data_migrated_community_functions[["current_path"]]
+    data_migrated_community_functions |>
+      dplyr::filter(
+        .data[["current_path"]] != .data[["intended_path"]]
+      ) |>
+      dplyr::pull(.data[["current_path"]])
   )
 
 vec_invalid_community_function_paths <-
@@ -1048,10 +1056,12 @@ vec_community_test_paths_current <-
     )
   )
 
+# As for trait tests, a test of a new Community function is registered
+#   at its active path (current path equal to intended path)
 data_migrated_community_tests <-
   data_scripts |>
   dplyr::filter(
-    .data[["owning_issue"]] == "#153",
+    .data[["owning_issue"]] %in% base::c("#153", "#155"),
     .data[["classification"]] == "test",
     .data[["migration_status"]] == "migrated",
     stringr::str_starts(
@@ -1067,7 +1077,11 @@ vec_allowed_community_test_paths <-
 vec_legacy_community_test_paths <-
   base::intersect(
     vec_script_paths_current,
-    data_migrated_community_tests[["current_path"]]
+    data_migrated_community_tests |>
+      dplyr::filter(
+        .data[["current_path"]] != .data[["intended_path"]]
+      ) |>
+      dplyr::pull(.data[["current_path"]])
   )
 
 vec_invalid_community_test_paths <-
@@ -2241,7 +2255,15 @@ vec_workflow_readme_paths <-
     "R/03_Supplementary_analyses/Classification/README.md",
     stringr::str_c(
       "R/03_Supplementary_analyses/Diagnostics/Data_processing/",
+      "Community/Plot_threshold/README.md"
+    ),
+    stringr::str_c(
+      "R/03_Supplementary_analyses/Diagnostics/Data_processing/",
       "Spatial/Modern/README.md"
+    ),
+    stringr::str_c(
+      "R/03_Supplementary_analyses/Diagnostics/Data_processing/",
+      "Taxa/Classification_coverage/README.md"
     ),
     stringr::str_c(
       "R/03_Supplementary_analyses/Diagnostics/Data_processing/",
@@ -2259,6 +2281,10 @@ vec_workflow_readme_paths <-
     stringr::str_c(
       "R/03_Supplementary_analyses/One_time/Data_migrations/",
       "Spatial_grid/README.md"
+    ),
+    stringr::str_c(
+      "R/03_Supplementary_analyses/One_time/Data_migrations/",
+      "VegVault_2_0_0/README.md"
     ),
     stringr::str_c(
       "R/03_Supplementary_analyses/One_time/Historical/Traits/",

@@ -25,41 +25,41 @@ flowchart TD
 
 | Classification | Active inventory rows |
 |---|---:|
-| diagnostic | 19 |
+| diagnostic | 21 |
 | issue_reproduction | 6 |
 | main_analysis | 37 |
 | one_time | 4 |
-| pipeline_definition | 46 |
+| pipeline_definition | 47 |
 | project_setup | 3 |
 | reference | 14 |
 | scientific_reference | 2 |
 | sensitivity | 1 |
-| supplementary_or_processing | 47 |
-| test | 479 |
+| supplementary_or_processing | 57 |
+| test | 514 |
 
 ## Function capabilities
 
 | Capability | Active functions |
 |---|---:|
 | Data/Abiotic | 5 |
-| Data/Community | 39 |
+| Data/Community | 42 |
 | Data/Samples | 7 |
 | Data/Spatial | 6 |
 | Data/Time | 12 |
-| Data/Traits | 53 |
+| Data/Traits | 58 |
 | Data_access/Files | 1 |
-| Data_access/Vegvault | 5 |
-| Modelling/Cross_validation | 143 |
+| Data_access/Vegvault | 7 |
+| Modelling/Cross_validation | 151 |
 | Modelling/Decomposition | 19 |
 | Modelling/Evaluation | 17 |
 | Modelling/Fit_inputs | 11 |
 | Modelling/Fitting | 10 |
 | Modelling/Spatial_effects | 12 |
 | Modelling/Variance_partitioning | 10 |
-| Pipeline/Configuration | 16 |
+| Pipeline/Configuration | 17 |
 | Pipeline/Definitions | 5 |
-| Pipeline/Orchestration | 9 |
-| Pipeline/Stores | 13 |
+| Pipeline/Orchestration | 11 |
+| Pipeline/Stores | 14 |
 | Prediction/Climate | 1 |
 | Prediction/Grids | 1 |
 | Prediction/Inference | 2 |
@@ -77,21 +77,24 @@ flowchart TD
 | Pipe segment | Function capability | Active functions |
 |---|---|---:|
 | `R/Pipelines/_pipes/_helpers/make_community_filter_targets.R` | Data/Community | 4 |
-| `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Data/Community | 7 |
+| `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Data/Community | 4 |
 | `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Data/Traits | 10 |
 | `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Pipeline/Configuration | 3 |
 | `R/Pipelines/_pipes/_helpers/make_pipe_segment_ft_classification_continental.R` | Pipeline/Stores | 3 |
 | `R/Pipelines/_pipes/pipe_segment_abiotic_extract.R` | Data/Abiotic | 4 |
 | `R/Pipelines/_pipes/pipe_segment_abiotic_extract.R` | Data/Time | 2 |
-| `R/Pipelines/_pipes/pipe_segment_community_by_resolution_modern.R` | Data/Community | 2 |
-| `R/Pipelines/_pipes/pipe_segment_community_by_resolution_paleo.R` | Data/Community | 2 |
+| `R/Pipelines/_pipes/pipe_segment_community_by_functional_type_paleo.R` | Data/Community | 1 |
+| `R/Pipelines/_pipes/pipe_segment_community_by_resolution_modern.R` | Data/Community | 1 |
+| `R/Pipelines/_pipes/pipe_segment_community_by_resolution_paleo.R` | Data/Community | 1 |
 | `R/Pipelines/_pipes/pipe_segment_community_extract.R` | Data/Community | 2 |
 | `R/Pipelines/_pipes/pipe_segment_community_extract.R` | Data/Time | 2 |
-| `R/Pipelines/_pipes/pipe_segment_community_prepare_modern.R` | Data/Community | 5 |
+| `R/Pipelines/_pipes/pipe_segment_community_prepare_modern.R` | Data/Community | 6 |
+| `R/Pipelines/_pipes/pipe_segment_community_prepare_modern.R` | Pipeline/Configuration | 1 |
 | `R/Pipelines/_pipes/pipe_segment_community_prepare_paleo.R` | Data/Community | 3 |
 | `R/Pipelines/_pipes/pipe_segment_community_prepare_paleo.R` | Data/Time | 3 |
 | `R/Pipelines/_pipes/pipe_segment_community_prepare_paleo.R` | Data_access/Vegvault | 2 |
 | `R/Pipelines/_pipes/pipe_segment_config_common.R` | Data/Spatial | 1 |
+| `R/Pipelines/_pipes/pipe_segment_config_common.R` | Data_access/Vegvault | 1 |
 | `R/Pipelines/_pipes/pipe_segment_config_common.R` | Pipeline/Configuration | 1 |
 | `R/Pipelines/_pipes/pipe_segment_config_common.R` | Pipeline/Stores | 1 |
 | `R/Pipelines/_pipes/pipe_segment_config_model.R` | Modelling/Cross_validation | 1 |
@@ -132,9 +135,11 @@ flowchart TD
 | `R/Pipelines/_pipes/pipe_segment_traits_classification.R` | Data/Community | 7 |
 | `R/Pipelines/_pipes/pipe_segment_traits_extract.R` | Data/Spatial | 1 |
 | `R/Pipelines/_pipes/pipe_segment_traits_extract.R` | Data/Traits | 2 |
+| `R/Pipelines/_pipes/pipe_segment_traits_extract.R` | Data_access/Vegvault | 1 |
+| `R/Pipelines/_pipes/pipe_segment_traits_extract.R` | Pipeline/Configuration | 1 |
 | `R/Pipelines/_pipes/pipe_segment_traits_ft_clustering.R` | Data/Traits | 6 |
 | `R/Pipelines/_pipes/pipe_segment_traits_ft_clustering.R` | Pipeline/Configuration | 1 |
-| `R/Pipelines/_pipes/pipe_segment_traits_qc.R` | Data/Traits | 11 |
+| `R/Pipelines/_pipes/pipe_segment_traits_qc.R` | Data/Traits | 14 |
 | `R/Pipelines/_pipes/pipe_segment_traits_qc_classified.R` | Data/Traits | 6 |
 | `R/Pipelines/_pipes/pipe_segment_traits_table.R` | Data/Traits | 4 |
 | `R/Pipelines/_pipes/pipe_segment_vegvault_extract.R` | Data/Samples | 1 |
@@ -178,7 +183,7 @@ flowchart TD
 
 | Contract type | Scope | Contracts |
 |---|---|---:|
-| literal_target | persisted_internal | 401 |
+| literal_target | persisted_internal | 411 |
 | literal_target | public_or_frozen_cv_review | 72 |
 
 ## Architecture exceptions
