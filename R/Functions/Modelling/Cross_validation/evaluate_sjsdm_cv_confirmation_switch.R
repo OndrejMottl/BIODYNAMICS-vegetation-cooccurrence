@@ -2,8 +2,9 @@
 #' @description
 #' Determines whether a calibration rung can be accepted with the
 #' confirmation winner instead of the screening winner: the same runner-up
-#' wins both confirmation repeats at this rung and at the previous stored
-#' confirmation, with a stable loss between the two rungs.
+#' wins both confirmation repeats at this rung and at the largest earlier
+#' complete confirmation that contains it, with a stable loss between the two
+#' rungs.
 #' @param data_confirmation_benchmark
 #' Fold-level confirmation rows of the current rung and of earlier stored
 #' confirmations, with `budget_order`, `repeat_id`, `fold_id`,

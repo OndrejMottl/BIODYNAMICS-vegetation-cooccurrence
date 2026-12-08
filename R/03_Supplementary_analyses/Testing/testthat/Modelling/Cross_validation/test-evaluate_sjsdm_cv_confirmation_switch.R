@@ -250,6 +250,82 @@ testthat::test_that(
 )
 
 testthat::test_that(
+  "evaluate_sjsdm_cv_confirmation_switch() needs a reference winner",
+  {
+    data_benchmark <-
+      tidyr::crossing(
+        budget_order = 1:2,
+        repeat_id = 1:2,
+        fold_id = 1:5,
+        candidate_id = base::c("candidate_001", "candidate_002")
+      ) |>
+      dplyr::mutate(
+        converged = TRUE,
+        normalized_loss = dplyr::case_when(
+          .data[["candidate_id"]] == "candidate_002" ~ 0.19,
+          .data[["budget_order"]] == 1L ~ 0.185,
+          .default = 0.2
+        )
+      )
+
+    res <-
+      evaluate_sjsdm_cv_confirmation_switch(
+        data_confirmation_benchmark = data_benchmark,
+        budget_order = 2L,
+        screening_candidate_id = "candidate_001"
+      )
+
+    testthat::expect_equal(
+      dplyr::pull(res, confirmation_switch_candidate_id),
+      "candidate_002"
+    )
+    testthat::expect_equal(
+      dplyr::pull(res, confirmation_switch_reference_budget_order),
+      1L
+    )
+    testthat::expect_false(dplyr::pull(res, confirmation_switch_confirmed))
+  }
+)
+
+testthat::test_that(
+  "evaluate_sjsdm_cv_confirmation_switch() needs reference agreement",
+  {
+    data_benchmark <-
+      tidyr::crossing(
+        budget_order = 1:2,
+        repeat_id = 1:2,
+        fold_id = 1:5,
+        candidate_id = base::c("candidate_001", "candidate_002")
+      ) |>
+      dplyr::mutate(
+        converged = TRUE,
+        normalized_loss = dplyr::case_when(
+          .data[["candidate_id"]] == "candidate_002" ~ 0.19,
+          .data[["budget_order"]] == 1L & .data[["repeat_id"]] == 2L ~ 0.185,
+          .default = 0.2
+        )
+      )
+
+    res <-
+      evaluate_sjsdm_cv_confirmation_switch(
+        data_confirmation_benchmark = data_benchmark,
+        budget_order = 2L,
+        screening_candidate_id = "candidate_001"
+      )
+
+    testthat::expect_equal(
+      dplyr::pull(res, confirmation_switch_candidate_id),
+      "candidate_002"
+    )
+    testthat::expect_equal(
+      dplyr::pull(res, confirmation_switch_reference_budget_order),
+      1L
+    )
+    testthat::expect_false(dplyr::pull(res, confirmation_switch_confirmed))
+  }
+)
+
+testthat::test_that(
   "evaluate_sjsdm_cv_confirmation_switch() needs another winner",
   {
     data_benchmark <-
