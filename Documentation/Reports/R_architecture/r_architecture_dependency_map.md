@@ -35,7 +35,7 @@ flowchart TD
 | scientific_reference | 2 |
 | sensitivity | 1 |
 | supplementary_or_processing | 57 |
-| test | 514 |
+| test | 515 |
 
 ## Function capabilities
 
@@ -49,7 +49,7 @@ flowchart TD
 | Data/Traits | 58 |
 | Data_access/Files | 1 |
 | Data_access/Vegvault | 7 |
-| Modelling/Cross_validation | 151 |
+| Modelling/Cross_validation | 152 |
 | Modelling/Decomposition | 19 |
 | Modelling/Evaluation | 17 |
 | Modelling/Fit_inputs | 11 |

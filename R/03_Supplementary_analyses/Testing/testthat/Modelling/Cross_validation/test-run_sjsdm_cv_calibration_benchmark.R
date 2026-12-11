@@ -41,7 +41,7 @@ testthat::test_that("bounded execution resumes the unchanged full ladder", {
   testthat::expect_identical(vec_orders, 1:3)
   testthat::expect_identical(qs2::qs_read(file_checkpoint)[[
     "checkpoint_contract_version"]],
-    "sjsdm_cv_adaptive_calibration_checkpoint_v5")
+    "sjsdm_cv_adaptive_calibration_checkpoint_v6")
 })
 
 testthat::test_that(
@@ -553,6 +553,573 @@ testthat::test_that(
       "reused_content_matched_v4_fit_evidence")
     testthat::expect_identical(qs2::qs_read(file_checkpoint)[[
       "checkpoint_contract_version"]],
-      "sjsdm_cv_adaptive_calibration_checkpoint_v5")
+      "sjsdm_cv_adaptive_calibration_checkpoint_v6")
+  }
+)
+
+testthat::test_that(
+  "run_sjsdm_cv_calibration_benchmark() records the repeat-two route",
+  {
+    res <-
+      run_sjsdm_cv_calibration_benchmark(
+        data_candidates = tibble::tibble(
+          candidate_id = base::c("candidate_001", "candidate_002")
+        ),
+        list_prepared_folds = base::list(value = TRUE),
+        sel_abiotic_formula = ~ x,
+        config_sjsdm_cv_fitting = base::list(value = TRUE),
+        data_ladder = build_sjsdm_cv_calibration_ladder()[1:3, ],
+        rung_function = function(
+          data_candidates,
+          data_budget,
+          repeat_ids,
+          fold_ids,
+          ...
+        ) {
+          base::list(
+            data_benchmark = tidyr::crossing(
+              repeat_id = repeat_ids,
+              fold_id = fold_ids,
+              candidate_id = data_candidates[["candidate_id"]]
+            ) |>
+              dplyr::mutate(
+                budget_order = data_budget[["budget_order"]][[1L]],
+                n_iter = data_budget[["n_iter"]][[1L]],
+                n_sampling = data_budget[["n_sampling"]][[1L]],
+                converged = TRUE,
+                normalized_loss = dplyr::if_else(
+                  .data[["candidate_id"]] == "candidate_001", 0.2, 0.4
+                )
+              ),
+            data_fit_attempts = tibble::tibble()
+          )
+        },
+        verbose = FALSE
+      )
+    data_accepted <-
+      res[["data_accepted_budget"]]
+
+    testthat::expect_equal(
+      dplyr::pull(data_accepted, acceptance_route),
+      "repeat_two_confirmation"
+    )
+    testthat::expect_equal(
+      dplyr::pull(data_accepted, screening_candidate_id),
+      "candidate_001"
+    )
+    testthat::expect_equal(
+      dplyr::pull(data_accepted, candidate_id),
+      "candidate_001"
+    )
+    testthat::expect_equal(
+      dplyr::pull(data_accepted, confirmation_rule),
+      "repeat_two_or_stable_confirmation_switch"
+    )
+    testthat::expect_false(
+      dplyr::pull(data_accepted, confirmation_switch_confirmed)
+    )
+  }
+)
+
+testthat::test_that(
+  "run_sjsdm_cv_calibration_benchmark() switches at the first stable rung",
+  {
+    state <-
+      base::new.env(parent = base::emptyenv())
+    state[["calls"]] <-
+      0L
+
+    res <-
+      run_sjsdm_cv_calibration_benchmark(
+        data_candidates = tibble::tibble(
+          candidate_id = base::c("candidate_001", "candidate_002")
+        ),
+        list_prepared_folds = base::list(value = TRUE),
+        sel_abiotic_formula = ~ x,
+        config_sjsdm_cv_fitting = base::list(value = TRUE),
+        data_ladder = build_sjsdm_cv_calibration_ladder()[1:4, ],
+        rung_function = function(
+          data_candidates,
+          data_budget,
+          repeat_ids,
+          fold_ids,
+          ...
+        ) {
+          state[["calls"]] <-
+            state[["calls"]] + 1L
+          base::list(
+            data_benchmark = tidyr::crossing(
+              repeat_id = repeat_ids,
+              fold_id = fold_ids,
+              candidate_id = data_candidates[["candidate_id"]]
+            ) |>
+              dplyr::mutate(
+                budget_order = data_budget[["budget_order"]][[1L]],
+                n_iter = data_budget[["n_iter"]][[1L]],
+                n_sampling = data_budget[["n_sampling"]][[1L]],
+                converged = TRUE,
+                normalized_loss = dplyr::case_when(
+                  base::length(repeat_ids) == 1L &
+                    .data[["candidate_id"]] == "candidate_001" ~ 0.2,
+                  base::length(repeat_ids) == 1L ~ 0.201,
+                  .data[["candidate_id"]] == "candidate_002" ~ 0.19,
+                  .default = 0.2
+                )
+              ),
+            data_fit_attempts = tibble::tibble()
+          )
+        },
+        verbose = FALSE
+      )
+    data_accepted <-
+      res[["data_accepted_budget"]]
+
+    testthat::expect_equal(res[["calibration_status"]], "accepted")
+    testthat::expect_equal(dplyr::pull(data_accepted, budget_order), 2L)
+    testthat::expect_equal(dplyr::pull(data_accepted, n_iter_initial), 1000L)
+    testthat::expect_equal(
+      dplyr::pull(data_accepted, acceptance_route),
+      "confirmation_switch"
+    )
+    testthat::expect_equal(
+      dplyr::pull(data_accepted, candidate_id),
+      "candidate_002"
+    )
+    testthat::expect_equal(
+      dplyr::pull(data_accepted, screening_candidate_id),
+      "candidate_001"
+    )
+    testthat::expect_equal(
+      dplyr::pull(data_accepted, confirmation_switch_reference_budget_order),
+      1L
+    )
+    testthat::expect_false(
+      dplyr::pull(data_accepted, repeat_two_confirmed)
+    )
+    testthat::expect_equal(state[["calls"]], 5L)
+  }
+)
+
+testthat::test_that(
+  "run_sjsdm_cv_calibration_benchmark() does not switch on split repeats",
+  {
+    res <-
+      run_sjsdm_cv_calibration_benchmark(
+        data_candidates = tibble::tibble(
+          candidate_id = base::c("candidate_001", "candidate_002")
+        ),
+        list_prepared_folds = base::list(value = TRUE),
+        sel_abiotic_formula = ~ x,
+        config_sjsdm_cv_fitting = base::list(value = TRUE),
+        data_ladder = build_sjsdm_cv_calibration_ladder()[1:4, ],
+        rung_function = function(
+          data_candidates,
+          data_budget,
+          repeat_ids,
+          fold_ids,
+          ...
+        ) {
+          base::list(
+            data_benchmark = tidyr::crossing(
+              repeat_id = repeat_ids,
+              fold_id = fold_ids,
+              candidate_id = data_candidates[["candidate_id"]]
+            ) |>
+              dplyr::mutate(
+                budget_order = data_budget[["budget_order"]][[1L]],
+                n_iter = data_budget[["n_iter"]][[1L]],
+                n_sampling = data_budget[["n_sampling"]][[1L]],
+                converged = TRUE,
+                normalized_loss = dplyr::case_when(
+                  base::length(repeat_ids) == 1L &
+                    .data[["candidate_id"]] == "candidate_001" ~ 0.2,
+                  base::length(repeat_ids) == 1L ~ 0.201,
+                  .data[["repeat_id"]] == 1L &
+                    .data[["candidate_id"]] == "candidate_001" ~ 0.19,
+                  .data[["repeat_id"]] == 2L &
+                    .data[["candidate_id"]] == "candidate_002" ~ 0.19,
+                  .default = 0.2
+                )
+              ),
+            data_fit_attempts = tibble::tibble()
+          )
+        },
+        verbose = FALSE
+      )
+
+    testthat::expect_equal(
+      res[["calibration_status"]],
+      "no_accepted_budget"
+    )
+    testthat::expect_equal(base::nrow(res[["data_accepted_budget"]]), 0L)
+  }
+)
+
+testthat::test_that(
+  "run_sjsdm_cv_calibration_benchmark() re-evaluates version-five fits",
+  {
+    file_checkpoint <-
+      withr::local_tempfile(fileext = ".qs")
+    state <-
+      base::new.env(parent = base::emptyenv())
+    state[["calls"]] <-
+      0L
+    data_candidates <-
+      tibble::tibble(
+        candidate_id = base::c("candidate_001", "candidate_002")
+      )
+    list_prepared_folds <-
+      base::list(value = TRUE)
+    config_sjsdm_cv_fitting <-
+      base::list(value = TRUE)
+    data_ladder <-
+      build_sjsdm_cv_calibration_ladder()[1:4, ]
+    list_arguments <-
+      base::list(
+        data_candidates = data_candidates,
+        list_prepared_folds = list_prepared_folds,
+        sel_abiotic_formula = ~ x,
+        config_sjsdm_cv_fitting = config_sjsdm_cv_fitting,
+        data_ladder = data_ladder,
+        checkpoint_file = file_checkpoint,
+        rung_function = function(
+          data_candidates,
+          data_budget,
+          repeat_ids,
+          fold_ids,
+          ...
+        ) {
+          state[["calls"]] <-
+            state[["calls"]] + 1L
+          base::list(
+            data_benchmark = tidyr::crossing(
+              repeat_id = repeat_ids,
+              fold_id = fold_ids,
+              candidate_id = data_candidates[["candidate_id"]]
+            ) |>
+              dplyr::mutate(
+                budget_order = data_budget[["budget_order"]][[1L]],
+                n_iter = data_budget[["n_iter"]][[1L]],
+                n_sampling = data_budget[["n_sampling"]][[1L]],
+                converged = TRUE,
+                normalized_loss = dplyr::case_when(
+                  base::length(repeat_ids) == 1L &
+                    .data[["candidate_id"]] == "candidate_001" ~ 0.2,
+                  base::length(repeat_ids) == 1L ~ 0.201,
+                  .data[["candidate_id"]] == "candidate_002" ~ 0.19,
+                  .default = 0.2
+                )
+              ),
+            data_fit_attempts = tibble::tibble()
+          )
+        },
+        verbose = FALSE
+      )
+
+    base::do.call(run_sjsdm_cv_calibration_benchmark, list_arguments)
+    n_initial_calls <-
+      state[["calls"]]
+    list_checkpoint <-
+      qs2::qs_read(file_checkpoint)
+    list_checkpoint[["checkpoint_contract_version"]] <-
+      "sjsdm_cv_adaptive_calibration_checkpoint_v5"
+    list_checkpoint[["checkpoint_signature"]] <-
+      digest::digest(base::list(
+        checkpoint_contract_version =
+          "sjsdm_cv_adaptive_calibration_checkpoint_v5",
+        signature_payload = base::list(
+          data_ladder = data_ladder,
+          data_candidates = data_candidates,
+          list_prepared_folds = prepare_sjsdm_cv_calibration_hash_folds(
+            list_prepared_folds
+          ),
+          sel_abiotic_formula = "~x",
+          config_sjsdm_cv_fitting = config_sjsdm_cv_fitting,
+          screening_fold_ids = 1:3, confirmation_fold_ids = 1:5,
+          confirmation_sampling = 200L, n_confirmation_candidates = 2L
+        ),
+        repeat_confirmation_loss_tolerance = 0.02
+      ))
+    list_checkpoint[["accepted_budget"]] <-
+      NULL
+    list_checkpoint[["rejected_confirmation_orders"]] <-
+      1:2
+    qs2::qs_save(list_checkpoint, file_checkpoint)
+
+    res_migrated <-
+      base::do.call(run_sjsdm_cv_calibration_benchmark, list_arguments)
+
+    testthat::expect_equal(state[["calls"]], n_initial_calls)
+    testthat::expect_equal(res_migrated[["calibration_status"]], "accepted")
+    testthat::expect_equal(
+      dplyr::pull(res_migrated[["data_accepted_budget"]], budget_order),
+      2L
+    )
+    testthat::expect_equal(
+      dplyr::pull(res_migrated[["data_accepted_budget"]], acceptance_route),
+      "confirmation_switch"
+    )
+    testthat::expect_identical(
+      res_migrated[["checkpoint_migration_status"]],
+      "reused_v5_policy_fit_evidence"
+    )
+    testthat::expect_identical(
+      qs2::qs_read(file_checkpoint)[["checkpoint_contract_version"]],
+      "sjsdm_cv_adaptive_calibration_checkpoint_v6"
+    )
+  }
+)
+
+testthat::test_that(
+  "run_sjsdm_cv_calibration_benchmark() does not switch on drifting loss",
+  {
+    res <-
+      run_sjsdm_cv_calibration_benchmark(
+        data_candidates = tibble::tibble(
+          candidate_id = base::c("candidate_001", "candidate_002")
+        ),
+        list_prepared_folds = base::list(value = TRUE),
+        sel_abiotic_formula = ~ x,
+        config_sjsdm_cv_fitting = base::list(value = TRUE),
+        data_ladder = build_sjsdm_cv_calibration_ladder()[1:4, ],
+        rung_function = function(
+          data_candidates,
+          data_budget,
+          repeat_ids,
+          fold_ids,
+          ...
+        ) {
+          base::list(
+            data_benchmark = tidyr::crossing(
+              repeat_id = repeat_ids,
+              fold_id = fold_ids,
+              candidate_id = data_candidates[["candidate_id"]]
+            ) |>
+              dplyr::mutate(
+                budget_order = data_budget[["budget_order"]][[1L]],
+                n_iter = data_budget[["n_iter"]][[1L]],
+                n_sampling = data_budget[["n_sampling"]][[1L]],
+                converged = TRUE,
+                normalized_loss = dplyr::case_when(
+                  base::length(repeat_ids) == 1L &
+                    .data[["candidate_id"]] == "candidate_001" ~ 0.2,
+                  base::length(repeat_ids) == 1L ~ 0.201,
+                  .data[["candidate_id"]] == "candidate_002" ~
+                    0.2 - 0.01 * .data[["budget_order"]],
+                  .default = 0.2
+                )
+              ),
+            data_fit_attempts = tibble::tibble()
+          )
+        },
+        verbose = FALSE
+      )
+
+    testthat::expect_equal(
+      res[["calibration_status"]],
+      "no_accepted_budget"
+    )
+    testthat::expect_equal(base::nrow(res[["data_accepted_budget"]]), 0L)
+  }
+)
+
+testthat::test_that(
+  "run_sjsdm_cv_calibration_benchmark() uses a non-adjacent reference",
+  {
+    state <-
+      base::new.env(parent = base::emptyenv())
+    state[["calls"]] <-
+      0L
+
+    res <-
+      run_sjsdm_cv_calibration_benchmark(
+        data_candidates = tibble::tibble(
+          candidate_id = base::c("candidate_001", "candidate_002")
+        ),
+        list_prepared_folds = base::list(value = TRUE),
+        sel_abiotic_formula = ~ x,
+        config_sjsdm_cv_fitting = base::list(value = TRUE),
+        data_ladder = build_sjsdm_cv_calibration_ladder()[1:5, ],
+        rung_function = function(
+          data_candidates,
+          data_budget,
+          repeat_ids,
+          fold_ids,
+          ...
+        ) {
+          state[["calls"]] <-
+            state[["calls"]] + 1L
+          base::list(
+            data_benchmark = tidyr::crossing(
+              repeat_id = repeat_ids,
+              fold_id = fold_ids,
+              candidate_id = data_candidates[["candidate_id"]]
+            ) |>
+              dplyr::mutate(
+                budget_order = data_budget[["budget_order"]][[1L]],
+                n_iter = data_budget[["n_iter"]][[1L]],
+                n_sampling = data_budget[["n_sampling"]][[1L]],
+                converged = TRUE,
+                normalized_loss = dplyr::case_when(
+                  base::length(repeat_ids) == 1L &
+                    .data[["budget_order"]] == 3L &
+                    .data[["candidate_id"]] == "candidate_002" ~ 0.2,
+                  base::length(repeat_ids) == 1L &
+                    .data[["budget_order"]] == 3L ~ 0.201,
+                  base::length(repeat_ids) == 1L &
+                    .data[["candidate_id"]] == "candidate_001" ~ 0.2,
+                  base::length(repeat_ids) == 1L ~ 0.201,
+                  .data[["candidate_id"]] == "candidate_002" ~ 0.19,
+                  .default = 0.2
+                )
+              ),
+            data_fit_attempts = tibble::tibble()
+          )
+        },
+        verbose = FALSE
+      )
+    data_accepted <-
+      res[["data_accepted_budget"]]
+
+    testthat::expect_equal(dplyr::pull(data_accepted, budget_order), 4L)
+    testthat::expect_equal(
+      dplyr::pull(data_accepted, acceptance_route),
+      "confirmation_switch"
+    )
+    testthat::expect_equal(
+      dplyr::pull(data_accepted, confirmation_switch_reference_budget_order),
+      1L
+    )
+    testthat::expect_equal(state[["calls"]], 7L)
+  }
+)
+
+testthat::test_that(
+  "run_sjsdm_cv_calibration_benchmark() ignores later version-five fits",
+  {
+    file_checkpoint <-
+      withr::local_tempfile(fileext = ".qs")
+    state <-
+      base::new.env(parent = base::emptyenv())
+    state[["calls"]] <-
+      0L
+    data_candidates <-
+      tibble::tibble(
+        candidate_id = base::c("candidate_001", "candidate_002")
+      )
+    list_prepared_folds <-
+      base::list(value = TRUE)
+    config_sjsdm_cv_fitting <-
+      base::list(value = TRUE)
+    data_ladder <-
+      build_sjsdm_cv_calibration_ladder()[1:5, ]
+    list_arguments <-
+      base::list(
+        data_candidates = data_candidates,
+        list_prepared_folds = list_prepared_folds,
+        sel_abiotic_formula = ~ x,
+        config_sjsdm_cv_fitting = config_sjsdm_cv_fitting,
+        data_ladder = data_ladder,
+        checkpoint_file = file_checkpoint,
+        rung_function = function(
+          data_candidates,
+          data_budget,
+          repeat_ids,
+          fold_ids,
+          ...
+        ) {
+          state[["calls"]] <-
+            state[["calls"]] + 1L
+          base::list(
+            data_benchmark = tidyr::crossing(
+              repeat_id = repeat_ids,
+              fold_id = fold_ids,
+              candidate_id = data_candidates[["candidate_id"]]
+            ) |>
+              dplyr::mutate(
+                budget_order = data_budget[["budget_order"]][[1L]],
+                n_iter = data_budget[["n_iter"]][[1L]],
+                n_sampling = data_budget[["n_sampling"]][[1L]],
+                converged = TRUE,
+                normalized_loss = dplyr::case_when(
+                  base::length(repeat_ids) == 1L &
+                    .data[["candidate_id"]] == "candidate_001" ~ 0.2,
+                  base::length(repeat_ids) == 1L ~ 0.201,
+                  .data[["repeat_id"]] == 1L &
+                    .data[["candidate_id"]] == "candidate_001" ~ 0.19,
+                  .data[["repeat_id"]] == 2L &
+                    .data[["candidate_id"]] == "candidate_002" ~ 0.19,
+                  .default = 0.2
+                )
+              ),
+            data_fit_attempts = tibble::tibble()
+          )
+        },
+        verbose = FALSE
+      )
+
+    # Split repeats reject every rung, so confirmations reach rung 4.
+    base::do.call(run_sjsdm_cv_calibration_benchmark, list_arguments)
+    n_initial_calls <-
+      state[["calls"]]
+    list_checkpoint <-
+      qs2::qs_read(file_checkpoint)
+    for (
+      confirmation_index in base::seq_along(
+        list_checkpoint[["list_confirmation"]]
+      )
+    ) {
+      list_checkpoint[["list_confirmation"]][[confirmation_index]][[
+        "data_benchmark"
+      ]] <-
+        list_checkpoint[["list_confirmation"]][[confirmation_index]][[
+          "data_benchmark"
+        ]] |>
+        dplyr::mutate(
+          normalized_loss = dplyr::if_else(
+            .data[["candidate_id"]] == "candidate_002", 0.19, 0.2
+          )
+        )
+    }
+    list_checkpoint[["checkpoint_contract_version"]] <-
+      "sjsdm_cv_adaptive_calibration_checkpoint_v5"
+    list_checkpoint[["checkpoint_signature"]] <-
+      digest::digest(base::list(
+        checkpoint_contract_version =
+          "sjsdm_cv_adaptive_calibration_checkpoint_v5",
+        signature_payload = base::list(
+          data_ladder = data_ladder,
+          data_candidates = data_candidates,
+          list_prepared_folds = prepare_sjsdm_cv_calibration_hash_folds(
+            list_prepared_folds
+          ),
+          sel_abiotic_formula = "~x",
+          config_sjsdm_cv_fitting = config_sjsdm_cv_fitting,
+          screening_fold_ids = 1:3, confirmation_fold_ids = 1:5,
+          confirmation_sampling = 200L, n_confirmation_candidates = 2L
+        ),
+        repeat_confirmation_loss_tolerance = 0.02
+      ))
+    qs2::qs_save(list_checkpoint, file_checkpoint)
+
+    res_migrated <-
+      base::do.call(run_sjsdm_cv_calibration_benchmark, list_arguments)
+
+    testthat::expect_equal(
+      base::length(list_checkpoint[["rejected_confirmation_orders"]]),
+      4L
+    )
+    testthat::expect_equal(state[["calls"]], n_initial_calls)
+    testthat::expect_equal(
+      dplyr::pull(res_migrated[["data_accepted_budget"]], budget_order),
+      2L
+    )
+    testthat::expect_equal(
+      dplyr::pull(
+        res_migrated[["data_accepted_budget"]],
+        confirmation_switch_reference_budget_order
+      ),
+      1L
+    )
   }
 )

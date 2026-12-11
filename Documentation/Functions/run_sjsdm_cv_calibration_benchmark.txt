@@ -5,7 +5,10 @@ Description:
      Screens all candidates on three folds at a reduced sampling
      budget. After each stable adjacent-rung pair, it confirms the
      winner and runner-up on all five folds of repeats one and two at
-     the production sampling budget.
+     the production sampling budget. A rung is accepted when repeat two
+     confirms the screening winner or, failing that, when
+     [evaluate_sjsdm_cv_confirmation_switch()] confirms a stable switch
+     to the confirmation winner.
 
 Usage:
 
@@ -47,7 +50,9 @@ n_confirmation_candidates: Number of leading screening candidates
           retained for confirmation.
 
 repeat_confirmation_loss_tolerance: Maximum relative loss gap allowed
-          above the repeat-two winner.
+          above the repeat-two winner, and maximum relative change of
+          the confirmation-switch candidate's loss between its
+          reference rung and the evaluated rung.
 
 checkpoint_file: Optional `.qs` path used to resume completed rungs
           after interruption.
@@ -64,8 +69,23 @@ rung_function: Injectable rung executor for deterministic orchestration
      ...: Additional arguments passed to
           [run_sjsdm_cv_calibration_rung()].
 
+Details:
+
+     The checkpoint contract is
+     `sjsdm_cv_adaptive_calibration_checkpoint_v6`, whose signature
+     includes the confirmation rule. Version-5 checkpoints (the
+     repeat-two-only rule) and content-matched version-2 to version-4
+     checkpoints are reused: their fits are kept, rejected rungs are
+     reset, and the stored screening and confirmation fits are
+     re-evaluated in ladder order under the current rule, so no fit is
+     repeated.
+
 Value:
 
      Calibration status, accepted budget when available, benchmark
      evidence, and attempt-level provenance accumulated before
-     stopping.
+     stopping. The accepted row records `confirmation_rule`,
+     `acceptance_route` (`repeat_two_confirmation` or
+     `confirmation_switch`), `screening_candidate_id`, the accepted
+     `candidate_id`, the `repeat_two_*` evidence, and the
+     `confirmation_switch_*` evidence.

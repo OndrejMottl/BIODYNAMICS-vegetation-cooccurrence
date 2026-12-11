@@ -1,0 +1,78 @@
+Evaluate an sjSDM CV Confirmation Switch
+
+Description:
+
+     Determines whether a calibration rung can be accepted with the
+     confirmation winner instead of the screening winner: the same
+     runner-up wins both confirmation repeats at this rung and at the
+     largest earlier complete confirmation that contains it, with a
+     stable loss between the two rungs.
+
+Usage:
+
+     evaluate_sjsdm_cv_confirmation_switch(
+       data_confirmation_benchmark = NULL,
+       budget_order = NULL,
+       screening_candidate_id = NULL,
+       n_folds_expected = 5L,
+       relative_loss_tolerance = 0.02
+     )
+
+Arguments:
+
+data_confirmation_benchmark: Fold-level confirmation rows of the
+          current rung and of earlier stored confirmations, with
+          `budget_order`, `repeat_id`, `fold_id`, `candidate_id`,
+          `converged`, and `normalized_loss`.
+
+budget_order: Integer scalar. Ladder order of the rung being evaluated.
+
+screening_candidate_id: Character scalar. Screening winner that repeat
+          two did not confirm.
+
+n_folds_expected: Positive integer scalar. Number of confirmation folds
+          each candidate and repeat must have.
+
+relative_loss_tolerance: Non-negative relative change of the switch
+          candidate's mean loss allowed between the reference rung and
+          the evaluated rung, in each repeat.
+
+Details:
+
+     A rung is complete when every candidate has all expected folds in
+     repeats one and two, all converged with finite losses. The
+     candidate with the lowest mean loss wins a repeat; ties are broken
+     by `candidate_id`. The switch candidate is the winner of both
+     repeats at `budget_order` and must differ from
+     `screening_candidate_id`. The reference rung is the largest
+     earlier `budget_order` with a complete confirmation that contains
+     the switch candidate; the switch candidate must win both repeats
+     there too. The loss change is `abs(loss_current - loss_reference)
+     / max(abs(loss_reference), .Machine$double.eps)` in each repeat,
+     and both changes must be at most `relative_loss_tolerance`.
+
+Value:
+
+     One-row tibble with `confirmation_switch_candidate_id`,
+     `confirmation_switch_reference_budget_order`,
+     `confirmation_switch_loss_change_repeat_one`,
+     `confirmation_switch_loss_change_repeat_two`,
+     `confirmation_switch_loss_tolerance`, and
+     `confirmation_switch_confirmed`. Fields that cannot be computed
+     are `NA`.
+
+See Also:
+
+     [evaluate_sjsdm_cv_repeat_confirmation()],
+     [run_sjsdm_cv_calibration_benchmark()]
+
+Examples:
+
+     ## Not run:
+
+     evaluate_sjsdm_cv_confirmation_switch(
+       data_confirmation_benchmark = data_confirmation_benchmark,
+       budget_order = 2L,
+       screening_candidate_id = "candidate_001"
+     )
+     ## End(Not run)
