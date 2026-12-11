@@ -2,7 +2,7 @@ analysis_id,tier_id,n_units,scheduled_candidate_fold_fits,estimated_initial_gpu_
 modern_spatial,continental,9,630,23.209958333333343,137.3040221298989,0,regularization_tuning_only
 modern_spatial,local,786,45948,117.68582777777776,912.611801489592,0,regularization_tuning_only
 modern_spatial,regional,87,3150,52.16574999999994,301.4812043941034,0,regularization_tuning_only
-paleo_spatial,continental,9,560,5.99569444444445,33.77741236125551,0,regularization_tuning_only
-paleo_spatial,local,786,10920,25.614633333333224,164.62850500941457,0,regularization_tuning_only
-paleo_spatial,regional,87,3262,16.541699999999967,98.83840154506315,0,regularization_tuning_only
+paleo_spatial,continental,9,560,9.684402777777787,63.81494355268182,0,regularization_tuning_only
+paleo_spatial,local,786,11606,31.050133333333296,198.78108887871636,0,regularization_tuning_only
+paleo_spatial,regional,87,3290,27.123930555555553,186.18178644181475,0,regularization_tuning_only
 paleo_temporal,continental,3,140,0.4930138888888903,2.626825531521284,0,regularization_tuning_only

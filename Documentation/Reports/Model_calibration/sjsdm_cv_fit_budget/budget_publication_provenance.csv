@@ -1,2 +1,8 @@
-commit,published_at,n_units,n_representatives
-5bbc8a449f6a6b45b68d150dc95b8ff1e3534cb9,2026-10-07T21:20:34Z,1767,20
+group_id,analysis_id,resolution_id,commit,published_at,n_units,n_representatives
+paleo_spatial_genus,paleo_spatial,genus,c36930460585d9890cbc116b44371c126551b1d9,2026-12-07T05:05:09Z,294,3
+paleo_spatial_family,paleo_spatial,family,c36930460585d9890cbc116b44371c126551b1d9,2026-12-07T05:05:09Z,294,3
+paleo_spatial_functional_type,paleo_spatial,functional_type,5bbc8a449f6a6b45b68d150dc95b8ff1e3534cb9,2026-10-07T21:20:34Z,NA,NA
+modern_spatial_genus,modern_spatial,genus,5bbc8a449f6a6b45b68d150dc95b8ff1e3534cb9,2026-10-07T21:20:34Z,NA,NA
+modern_spatial_family,modern_spatial,family,5bbc8a449f6a6b45b68d150dc95b8ff1e3534cb9,2026-10-07T21:20:34Z,NA,NA
+modern_spatial_functional_type,modern_spatial,functional_type,5bbc8a449f6a6b45b68d150dc95b8ff1e3534cb9,2026-10-07T21:20:34Z,NA,NA
+paleo_temporal_genus,paleo_temporal,genus,5bbc8a449f6a6b45b68d150dc95b8ff1e3534cb9,2026-10-07T21:20:34Z,NA,NA
