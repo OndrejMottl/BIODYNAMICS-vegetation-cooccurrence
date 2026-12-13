@@ -1,0 +1,108 @@
+<!DOCTYPE html><html><head><title>R: Load the Tier Artifact of a Donor Configuration Profile</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>load_sjsdm_donor_tier_tuning_artifact</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Load the Tier Artifact of a Donor Configuration Profile</h2>
+
+<h3>Description</h3>
+
+<p>Reads the pooled tier regularization of another configuration profile,
+for units whose own tier has no pooled artifact. The donor's target
+store and tier identifier are read from the donor profile.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>load_sjsdm_donor_tier_tuning_artifact(
+  donor_profile = NULL,
+  data_model_context = NULL,
+  config_file = here::here("config.yml"),
+  read_target_function = targets::tar_read_raw
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="donor_profile">donor_profile</code></td>
+<td>
+<p>Character scalar naming the donor configuration profile, or 'NULL' when
+no donor is configured.</p>
+</td></tr>
+<tr><td><code id="data_model_context">data_model_context</code></td>
+<td>
+<p>One-row model-context table of the receiving unit, with 'tier_id',
+'taxonomic_resolution', 'response_family', 'predictor_structure', and
+'candidate_table_hash'.</p>
+</td></tr>
+<tr><td><code id="config_file">config_file</code></td>
+<td>
+<p>Path to the project configuration file. Defaults to the root
+'config.yml'.</p>
+</td></tr>
+<tr><td><code id="read_target_function">read_target_function</code></td>
+<td>
+<p>Injectable target reader passed to [load_sjsdm_tier_tuning_artifact()].
+Defaults to [targets::tar_read_raw()].</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The artifact is looked up in
+'&lt;donor target_store&gt;/pipeline_sjsdm_tier_tuning' with the receiving
+context whose &lsquo;tier_id' is replaced by the donor&rsquo;s
+'model_fitting.cross_validation.tier_id'. The other four context columns
+must therefore match, so the donor's candidate table is the receiving
+unit's candidate table.
+</p>
+
+
+<h3>Value</h3>
+
+<p>The donor's matching tier-artifact row, or the typed-empty table from
+[build_sjsdm_empty_tier_regularization_selection()] when 'donor_profile'
+is 'NULL', the donor store is unavailable, or the donor has no artifact
+for the receiving unit's context with the donor tier.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[load_sjsdm_tier_tuning_artifact()],
+[resolve_sjsdm_low_coverage_regularization()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+load_sjsdm_donor_tier_tuning_artifact(
+  donor_profile = "project_paleo_temporal_america",
+  data_model_context = data_sjsdm_model_context
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

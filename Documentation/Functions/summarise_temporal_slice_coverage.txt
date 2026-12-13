@@ -1,0 +1,76 @@
+Summarise the Data Coverage of One Temporal Slice
+
+Description:
+
+     Builds one row describing the data behind a time slice and the
+     route that gives it a model: the main route (main
+     informative-taxon rule), the low-coverage route (relaxed rule with
+     pooled or borrowed regularization), or no model.
+
+Usage:
+
+     summarise_temporal_slice_coverage(
+       slice_id = NULL,
+       age = NULL,
+       data_feasibility = NULL,
+       data_feasibility_low_coverage = NULL,
+       data_regularization_low_coverage = NULL,
+       data_community_matrix = NULL
+     )
+
+Arguments:
+
+slice_id: Character scalar slice identifier, for example
+          `"timeslice_500"`.
+
+     age: Numeric scalar age of the slice (cal yr BP).
+
+data_feasibility: One-row main-route feasibility table returned by
+          [resolve_cross_validation_strategy()], with `n_locations`,
+          `n_samples`, `n_taxa`, and `cv_feasibility_status`. Its
+          `n_taxa` counts the taxa that pass the main informative-taxon
+          rule.
+
+data_feasibility_low_coverage: One-row feasibility table of the same
+          slice under the relaxed rule, with `n_taxa` and
+          `cv_feasibility_status`.
+
+data_regularization_low_coverage: One-row table returned by
+          [resolve_sjsdm_low_coverage_regularization()], with
+          `selection_status`, `regularization_source`, `source_tier`,
+          and `candidate_id`.
+
+data_community_matrix: Community matrix of the slice with one column
+          per taxon; its column count is reported as `n_taxa_total`.
+
+Value:
+
+     One-row tibble with columns `slice_id`, `age`, `n_locations`,
+     `n_samples`, `n_taxa_total`, `n_taxa_informative`,
+     `n_taxa_informative_low_coverage`, `cv_feasibility_status`,
+     `cv_feasibility_status_low_coverage`,
+     `selection_status_low_coverage`, `model_source`,
+     `regularization_source_low_coverage`, `source_tier_low_coverage`,
+     and `candidate_id_low_coverage`. `model_source` is `"main"` when
+     the low-coverage selection status is `"main_route"`,
+     `"low_coverage"` when it is `"selected"`, and `"none"` otherwise.
+
+See Also:
+
+     [resolve_sjsdm_low_coverage_regularization()],
+     [classify_temporal_slice_coverage()]
+
+Examples:
+
+     ## Not run:
+
+     summarise_temporal_slice_coverage(
+       slice_id = "timeslice_500",
+       age = 500,
+       data_feasibility = data_cross_validation_feasibility,
+       data_feasibility_low_coverage = data_low_coverage_feasibility,
+       data_regularization_low_coverage =
+         data_low_coverage_regularization_selection,
+       data_community_matrix = data_community_prepared
+     )
+     ## End(Not run)

@@ -106,3 +106,34 @@ testthat::test_that(
     testthat::expect_match(text_readme, "modern minus paleo")
   }
 )
+
+testthat::test_that(
+  "temporal trajectories mark the data coverage of each slice",
+  {
+    text_synthesis <-
+      here::here(
+        "R/02_Main_analyses/04_Synthesis/_components",
+        "04_analyse_paleo_temporal_patterns.R"
+      ) |>
+      base::readLines(warn = FALSE) |>
+      stringr::str_c(collapse = "\n")
+    text_plot <-
+      here::here(
+        "R/02_Main_analyses/05_Visualisation/_components",
+        "07_plot_paleo_temporal_trajectories.R"
+      ) |>
+      base::readLines(warn = FALSE) |>
+      stringr::str_c(collapse = "\n")
+
+    testthat::expect_match(text_synthesis, "classify_temporal_slice_coverage")
+    testthat::expect_match(
+      text_synthesis,
+      "data_low_coverage_anova_components_by_age"
+    )
+    testthat::expect_match(text_synthesis, "paleo_temporal_coverage_")
+    testthat::expect_match(text_plot, "coverage_category")
+    testthat::expect_match(text_plot, "Data coverage")
+    testthat::expect_match(text_plot, "scale_linetype_manual")
+    testthat::expect_match(text_plot, "scale_shape_manual")
+  }
+)

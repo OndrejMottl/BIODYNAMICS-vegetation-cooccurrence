@@ -74,13 +74,101 @@ if (
 # 2. Load accepted temporal results -----
 #----------------------------------------------------------#
 
+# Coverage descriptors per slice: the model each slice relies on (main or
+#   low-coverage) and its coverage category, with thresholds from the
+#   profile's temporal_slices.coverage. Stores built before the low-coverage
+#   targets existed have no coverage table.
+data_temporal_coverage <-
+  data_temporal_stores |>
+  purrr::pmap(
+    function(continent_id, store_path, store_exists) {
+      data_slice_coverage <-
+        base::tryCatch(
+          expr = targets::tar_read_raw(
+            name = "data_temporal_slice_coverage_by_age",
+            store = store_path
+          ),
+          error = function(condition) NULL
+        )
+      if (
+        !base::is.data.frame(data_slice_coverage) ||
+          base::nrow(data_slice_coverage) == 0L
+      ) {
+        return(NULL)
+      }
+      list_coverage_thresholds <-
+        load_config_value(
+          config_id = stringr::str_c("project_paleo_temporal_", continent_id),
+          value = base::c("temporal_slices", "coverage")
+        )
+      classify_temporal_slice_coverage(
+        data_slice_coverage = data_slice_coverage,
+        excellent_min_locations = purrr::chuck(
+          list_coverage_thresholds,
+          "excellent_min_locations"
+        ),
+        excellent_min_informative_taxa = purrr::chuck(
+          list_coverage_thresholds,
+          "excellent_min_informative_taxa"
+        )
+      ) |>
+        dplyr::mutate(continent_id = continent_id, .before = 1L)
+    }
+  ) |>
+  purrr::list_rbind()
+
+if (
+  !base::is.data.frame(data_temporal_coverage) ||
+    base::nrow(data_temporal_coverage) == 0L
+) {
+  data_temporal_coverage <-
+    tibble::tibble(
+      continent_id = base::character(),
+      slice_id = base::character(),
+      age = base::numeric(),
+      selection_status_low_coverage = base::character(),
+      model_source = base::character(),
+      coverage_category = base::character()
+    )
+}
+
+data_temporal_coverage_join <-
+  data_temporal_coverage |>
+  dplyr::select("continent_id", "age", "model_source", "coverage_category")
+
 # Regularisation provenance, build times and VegVault release per slice, so
 #   published rows show which fit, partition and database they come from.
+#   Slices that rely on a low-coverage model take its provenance.
 data_temporal_provenance <-
   data_temporal_stores |>
   purrr::pmap(
     function(continent_id, store_path, store_exists) {
-      load_paleo_temporal_slice_provenance(store_path = store_path) |>
+      sel_continent_id <- continent_id
+      vec_low_coverage_ages <-
+        data_temporal_coverage |>
+        dplyr::filter(
+          .data[["continent_id"]] == sel_continent_id,
+          .data[["model_source"]] == "low_coverage"
+        ) |>
+        dplyr::pull("age")
+      data_provenance_low_coverage <-
+        if (
+          base::length(vec_low_coverage_ages) > 0L
+        ) {
+          load_paleo_temporal_slice_provenance(
+            store_path = store_path,
+            model_route = "low_coverage"
+          ) |>
+            dplyr::filter(.data[["age"]] %in% vec_low_coverage_ages)
+        } else {
+          NULL
+        }
+      load_paleo_temporal_slice_provenance(
+        store_path = store_path,
+        model_route = "main"
+      ) |>
+        dplyr::filter(!.data[["age"]] %in% vec_low_coverage_ages) |>
+        dplyr::bind_rows(data_provenance_low_coverage) |>
         dplyr::mutate(continent_id = continent_id) |>
         dplyr::select(
           "continent_id",
@@ -100,10 +188,27 @@ data_temporal_anova <-
   data_temporal_stores |>
   purrr::pmap(
     function(continent_id, store_path, store_exists) {
-      targets::tar_read_raw(
-        name = "data_anova_components_by_age",
-        store = store_path
-      ) |>
+      # Main and low-coverage models cover disjoint slices.
+      data_anova_components <-
+        dplyr::bind_rows(
+          targets::tar_read_raw(
+            name = "data_anova_components_by_age",
+            store = store_path
+          ),
+          base::tryCatch(
+            expr = targets::tar_read_raw(
+              name = "data_low_coverage_anova_components_by_age",
+              store = store_path
+            ),
+            error = function(condition) NULL
+          )
+        )
+      if (
+        base::nrow(data_anova_components) == 0L
+      ) {
+        return(NULL)
+      }
+      data_anova_components |>
         compute_predictor_inclusive_variance_components() |>
         dplyr::mutate(
           age = .data$age,
@@ -165,6 +270,11 @@ data_temporal_unit <-
     by = dplyr::join_by(continent_id, age),
     relationship = "many-to-one"
   ) |>
+  dplyr::left_join(
+    data_temporal_coverage_join,
+    by = dplyr::join_by(continent_id, age),
+    relationship = "many-to-one"
+  ) |>
   dplyr::select(
     "continent_id",
     "scale",
@@ -175,6 +285,8 @@ data_temporal_unit <-
     "series",
     "value",
     "availability_status",
+    "model_source",
+    "coverage_category",
     "cv_strategy",
     "regularization_source",
     "candidate_id",
@@ -243,6 +355,15 @@ data_temporal_density <-
         data_window_slices |>
         dplyr::filter(!.data$flag_modelled) |>
         dplyr::pull("age_name")
+      sel_continent_id <- continent_id
+      data_slice_coverage_store <-
+        data_temporal_coverage |>
+        dplyr::filter(.data[["continent_id"]] == sel_continent_id) |>
+        dplyr::select(
+          "slice_id",
+          "model_source",
+          "selection_status_low_coverage"
+        )
       data_slice_status <-
         classify_sjsdm_timeslice_status(
           data_target_errors = data_target_meta_all,
@@ -250,7 +371,16 @@ data_temporal_density <-
             data_target_meta[["name"]],
             "timeslice_[0-9]+$"
           ),
-          vec_window_slice_ids = vec_window_slice_ids
+          vec_window_slice_ids = vec_window_slice_ids,
+          data_slice_coverage = if (
+            base::nrow(data_slice_coverage_store) > 0L
+          ) {
+            data_slice_coverage_store
+          } else {
+            NULL
+          },
+          terminal_target_prefix_low_coverage =
+            "list_low_coverage_jsdm_variance_partition_"
         ) |>
         dplyr::filter(!base::is.na(.data$slice_id))
 
@@ -325,6 +455,27 @@ data_temporal_density <-
                     reason_code = list_slice_status[["reason_code"]],
                     root_target = NA_character_,
                     root_error = NA_character_
+                  )
+                )
+              }
+              # A slice without a main-route model is judged by its
+              #   low-coverage route, or reported as having no model.
+              if (
+                base::isTRUE(
+                  list_slice_status[["model_source"]] %in%
+                    base::c("low_coverage", "none")
+                )
+              ) {
+                return(
+                  base::list(
+                    status = dplyr::if_else(
+                      list_slice_status[["status"]] == "ok",
+                      "available",
+                      list_slice_status[["status"]]
+                    ),
+                    reason_code = list_slice_status[["reason_code"]],
+                    root_target = list_slice_status[["root_target"]],
+                    root_error = list_slice_status[["root_error"]]
                   )
                 )
               }
@@ -454,6 +605,21 @@ data_temporal_density <-
     by = dplyr::join_by(continent_id, age),
     relationship = "one-to-one"
   ) |>
+  dplyr::left_join(
+    data_temporal_coverage_join,
+    by = dplyr::join_by(continent_id, age),
+    relationship = "one-to-one"
+  ) |>
+  # Slices that stop before the coverage descriptors (for example too few
+  #   samples) cannot support a model.
+  dplyr::mutate(
+    coverage_category = dplyr::if_else(
+      base::is.na(.data[["coverage_category"]]) &
+        .data[["availability_status"]] == "expected_infeasible",
+      "not_possible",
+      .data[["coverage_category"]]
+    )
+  ) |>
   dplyr::arrange(
     .data$continent_id,
     dplyr::desc(.data$age)
@@ -488,9 +654,16 @@ file_temporal_density <-
     path_output_tables,
     stringr::str_glue("paleo_temporal_density_{tag_date}.csv")
   )
+file_temporal_coverage <-
+  base::file.path(
+    path_output_tables,
+    stringr::str_glue("paleo_temporal_coverage_{tag_date}.csv")
+  )
 
 readr::write_csv(data_temporal_unit, file_temporal_unit)
 readr::write_csv(data_temporal_density, file_temporal_density)
+readr::write_csv(data_temporal_coverage, file_temporal_coverage)
 
 base::message("Saved paleo temporal unit table: ", file_temporal_unit)
 base::message("Saved paleo temporal density: ", file_temporal_density)
+base::message("Saved paleo temporal coverage: ", file_temporal_coverage)

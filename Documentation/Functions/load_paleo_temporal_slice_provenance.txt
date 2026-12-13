@@ -10,6 +10,7 @@ Usage:
 
      load_paleo_temporal_slice_provenance(
        store_path,
+       model_route = base::c("main", "low_coverage"),
        read_target_fn = targets::tar_read_raw,
        meta_fn = targets::tar_meta
      )
@@ -17,6 +18,11 @@ Usage:
 Arguments:
 
 store_path: Path to one `pipeline_paleo_temporal` targets store.
+
+model_route: Which model of each slice to read: `"main"` (default) for
+          the model fitted with the slice's own regularisation route,
+          or `"low_coverage"` for the low-coverage model fitted under
+          the relaxed taxon rule.
 
 read_target_fn: Function used to load one target. Defaults to
           [targets::tar_read_raw()].
@@ -27,11 +33,15 @@ read_target_fn: Function used to load one target. Defaults to
 Details:
 
      Slices are taken from the `data_sample_ids_timeslice_<age>`
-     targets. Provenance comes from
+     targets. On the main route, provenance comes from
      `data_sjsdm_cv_model_provenance_timeslice_<age>`; build times are
      the metadata `time` of `mod_jsdm_selected_timeslice_<age>` and
-     `list_jsdm_variance_partition_timeslice_<age>`. Targets that
-     errored are treated as absent.
+     `list_jsdm_variance_partition_timeslice_<age>`. On the
+     low-coverage route the targets are
+     `data_low_coverage_model_provenance_`,
+     `mod_low_coverage_jsdm_selected_`, and
+     `list_low_coverage_jsdm_variance_partition_`. Targets that errored
+     are treated as absent.
 
 Value:
 

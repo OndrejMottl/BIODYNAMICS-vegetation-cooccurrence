@@ -5,6 +5,10 @@
 #' variance partition.
 #' @param store_path
 #' Path to one `pipeline_paleo_temporal` targets store.
+#' @param model_route
+#' Which model of each slice to read: `"main"` (default) for the model
+#' fitted with the slice's own regularisation route, or `"low_coverage"` for
+#' the low-coverage model fitted under the relaxed taxon rule.
 #' @param read_target_fn
 #' Function used to load one target. Defaults to [targets::tar_read_raw()].
 #' @param meta_fn
@@ -20,10 +24,14 @@
 #' built before the `config_vegvault_release` target existed.
 #' @details
 #' Slices are taken from the `data_sample_ids_timeslice_<age>` targets.
-#' Provenance comes from `data_sjsdm_cv_model_provenance_timeslice_<age>`;
-#' build times are the metadata `time` of `mod_jsdm_selected_timeslice_<age>`
-#' and `list_jsdm_variance_partition_timeslice_<age>`. Targets that errored
-#' are treated as absent.
+#' On the main route, provenance comes from
+#' `data_sjsdm_cv_model_provenance_timeslice_<age>`; build times are the
+#' metadata `time` of `mod_jsdm_selected_timeslice_<age>` and
+#' `list_jsdm_variance_partition_timeslice_<age>`. On the low-coverage route
+#' the targets are `data_low_coverage_model_provenance_`,
+#' `mod_low_coverage_jsdm_selected_`, and
+#' `list_low_coverage_jsdm_variance_partition_`. Targets that errored are
+#' treated as absent.
 #' @seealso [load_spatial_model_results()]
 #' @examples
 #' \dontrun{
@@ -34,12 +42,20 @@
 #' @export
 load_paleo_temporal_slice_provenance <- function(
     store_path,
+    model_route = base::c("main", "low_coverage"),
     read_target_fn = targets::tar_read_raw,
     meta_fn = targets::tar_meta) {
   assertthat::assert_that(
     assertthat::is.string(store_path),
     msg = "`store_path` must be one path."
   )
+  assertthat::assert_that(
+    base::is.character(model_route),
+    base::length(model_route) >= 1L,
+    base::all(model_route %in% base::c("main", "low_coverage")),
+    msg = "`model_route` must be \"main\" or \"low_coverage\"."
+  )
+  model_route <- model_route[[1L]]
   assertthat::assert_that(
     base::is.function(read_target_fn),
     base::is.function(meta_fn),
@@ -51,6 +67,23 @@ load_paleo_temporal_slice_provenance <- function(
       store = store_path,
       fields = base::c("name", "error", "time")
     )
+
+  list_target_prefixes <-
+    if (
+      model_route == "low_coverage"
+    ) {
+      base::list(
+        provenance = "data_low_coverage_model_provenance_",
+        model = "mod_low_coverage_jsdm_selected_",
+        partition = "list_low_coverage_jsdm_variance_partition_"
+      )
+    } else {
+      base::list(
+        provenance = "data_sjsdm_cv_model_provenance_",
+        model = "mod_jsdm_selected_",
+        partition = "list_jsdm_variance_partition_"
+      )
+    }
 
   vec_successful_targets <-
     data_meta[["name"]][
@@ -76,11 +109,11 @@ load_paleo_temporal_slice_provenance <- function(
         timeslice_id <- .x
 
         target_provenance <-
-          stringr::str_c("data_sjsdm_cv_model_provenance_", timeslice_id)
+          stringr::str_c(list_target_prefixes[["provenance"]], timeslice_id)
         vec_target_times <-
           base::c(
-            stringr::str_c("mod_jsdm_selected_", timeslice_id),
-            stringr::str_c("list_jsdm_variance_partition_", timeslice_id)
+            stringr::str_c(list_target_prefixes[["model"]], timeslice_id),
+            stringr::str_c(list_target_prefixes[["partition"]], timeslice_id)
           ) |>
           purrr::map(
             .f = ~ {

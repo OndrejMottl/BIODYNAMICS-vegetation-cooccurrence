@@ -191,3 +191,96 @@ testthat::test_that(
     testthat::expect_type(res_empty[["vegvault_version"]], "character")
   }
 )
+
+testthat::test_that(
+  "load_paleo_temporal_slice_provenance() reads the low-coverage route",
+  {
+    res <-
+      load_paleo_temporal_slice_provenance(
+        store_path = "store",
+        model_route = "low_coverage",
+        meta_fn = function(...) {
+          tibble::tibble(
+            name = base::c(
+              "data_sample_ids_timeslice_0",
+              "data_sample_ids_timeslice_500",
+              "data_sjsdm_cv_model_provenance_timeslice_0",
+              "mod_jsdm_selected_timeslice_0",
+              "data_low_coverage_model_provenance_timeslice_500",
+              "mod_low_coverage_jsdm_selected_timeslice_500",
+              "list_low_coverage_jsdm_variance_partition_timeslice_500"
+            ),
+            error = NA_character_,
+            time = base::as.POSIXct(
+              base::c(
+                "2026-12-01 10:00:00",
+                "2026-12-01 10:00:00",
+                "2026-12-02 10:00:00",
+                "2026-12-03 10:00:00",
+                "2026-12-14 10:00:00",
+                "2026-12-15 10:00:00",
+                "2026-12-16 10:00:00"
+              ),
+              tz = "UTC"
+            )
+          )
+        },
+        read_target_fn = function(name, store) {
+          if (
+            !stringr::str_detect(name, "low_coverage")
+          ) {
+            base::stop("Main-route target read: ", name)
+          }
+          tibble::tibble(
+            cv_strategy = "none",
+            regularization_source = "borrowed_tier",
+            candidate_id = "candidate_008"
+          )
+        }
+      )
+
+    data_low_coverage <-
+      res |>
+      dplyr::filter(.data[["age"]] == 500)
+    data_main_only <-
+      res |>
+      dplyr::filter(.data[["age"]] == 0)
+
+    testthat::expect_equal(res[["timeslice_id"]], base::c(
+      "timeslice_0",
+      "timeslice_500"
+    ))
+    testthat::expect_equal(
+      data_low_coverage[["regularization_source"]],
+      "borrowed_tier"
+    )
+    testthat::expect_equal(
+      data_low_coverage[["final_model_built_at"]],
+      base::as.POSIXct("2026-12-15 10:00:00", tz = "UTC")
+    )
+    testthat::expect_equal(
+      data_low_coverage[["variance_partition_built_at"]],
+      base::as.POSIXct("2026-12-16 10:00:00", tz = "UTC")
+    )
+    # Main-route targets are not read on the low-coverage route.
+    testthat::expect_true(base::is.na(data_main_only[["candidate_id"]]))
+    testthat::expect_true(
+      base::is.na(data_main_only[["final_model_built_at"]])
+    )
+  }
+)
+
+testthat::test_that(
+  "load_paleo_temporal_slice_provenance() validates the model route",
+  {
+    testthat::expect_error(
+      load_paleo_temporal_slice_provenance(
+        store_path = "store",
+        model_route = "extension",
+        meta_fn = function(...) NULL,
+        read_target_fn = function(...) NULL
+      ),
+      "model_route"
+    )
+  }
+)

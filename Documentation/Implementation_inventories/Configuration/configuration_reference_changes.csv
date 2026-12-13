@@ -17,8 +17,8 @@ issue181_window_america,project_paleo_temporal_america,temporal_slices,#181,Mode
 issue181_window_issue138_america,project_paleo_temporal_issue138_america_staged,temporal_slices,#181,Inherited from project_paleo_temporal_america.
 issue181_window_asia,project_paleo_temporal_asia,temporal_slices,#181,Modelled-slice window separate from the extraction window age_lim.
 issue181_window_issue138_asia,project_paleo_temporal_issue138_asia_staged,temporal_slices,#181,Inherited from project_paleo_temporal_asia.
-issue181_excluded_asia,project_paleo_temporal_asia,temporal_slices.excluded_ages,#181,Asia 0 ka has one sample and would abort the whole temporal build.
-issue181_excluded_issue138_asia,project_paleo_temporal_issue138_asia_staged,temporal_slices.excluded_ages,#181,Inherited from project_paleo_temporal_asia.
+asia_zero_ka_included,project_paleo_temporal_asia,temporal_slices.excluded_ages,#207,The one-sample reason for excluding Asia 0 ka no longer holds; the slice is classified by the coverage rule instead.
+asia_zero_ka_included_issue138,project_paleo_temporal_issue138_asia_staged,temporal_slices.excluded_ages,#207,Inherited from project_paleo_temporal_asia.
 issue204_continent_europe,project_paleo_temporal_europe,continent_id,#204,Selects the per-continent projection for temporal stores.
 issue204_continent_issue138_europe,project_paleo_temporal_issue138_europe_staged,continent_id,#204,Inherited from project_paleo_temporal_europe.
 issue204_continent_america,project_paleo_temporal_america,continent_id,#204,Selects the per-continent projection for temporal stores.
@@ -31,3 +31,9 @@ vegvault_version_block,*,vegvault_data,#180,New default block holding the requir
 vegvault_version_key,*,vegvault_data.vegvault_version,#180,Release that Data/Input/VegVault.sqlite must hold; read by the config_vegvault_release target.
 vegvault_version_order,*,[order],#180,The new default vegvault_data block moves the top-level key order.
 plot_relative_abundance_key,*,data_processing.minimal_relative_abundance_plots,#205,Minimum relative abundance of a taxon in a vegetation plot; read only by the modern pipelines. Value 0.0025 chosen from the threshold diagnostics (Documentation/Reports/Model_evaluation/plot_relative_abundance_threshold_2026-11/).
+temporal_coverage_europe,project_paleo_temporal_europe,temporal_slices.coverage,#207,Data-coverage categories of the slices and the low-coverage route for slices that fail the main informative-taxon rule.
+temporal_coverage_issue138_europe,project_paleo_temporal_issue138_europe_staged,temporal_slices.coverage,#207,Inherited from project_paleo_temporal_europe.
+temporal_coverage_america,project_paleo_temporal_america,temporal_slices.coverage,#207,Data-coverage categories of the slices and the low-coverage route for slices that fail the main informative-taxon rule.
+temporal_coverage_issue138_america,project_paleo_temporal_issue138_america_staged,temporal_slices.coverage,#207,Inherited from project_paleo_temporal_america.
+temporal_coverage_asia,project_paleo_temporal_asia,temporal_slices.coverage,#207,Data-coverage categories of the slices and the low-coverage route; Asia borrows the American pooled regularisation.
+temporal_coverage_issue138_asia,project_paleo_temporal_issue138_asia_staged,temporal_slices.coverage,#207,Inherited from project_paleo_temporal_asia.

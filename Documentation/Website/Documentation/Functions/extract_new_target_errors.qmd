@@ -31,7 +31,11 @@ returns errors newly recorded or retried by that run.
 
 <h3>Usage</h3>
 
-<pre><code class='language-R'>extract_new_target_errors(data_errors_before = NULL, data_errors_after = NULL)
+<pre><code class='language-R'>extract_new_target_errors(
+  data_errors_before = NULL,
+  data_errors_after = NULL,
+  vec_errored_target_names = NULL
+)
 </code></pre>
 
 
@@ -46,7 +50,23 @@ returns errors newly recorded or retried by that run.
 <td>
 <p>Error metadata captured after execution.</p>
 </td></tr>
+<tr><td><code id="vec_errored_target_names">vec_errored_target_names</code></td>
+<td>
+<p>Optional character vector of targets that errored during the run, for
+example from [targets::tar_progress()]. Their errors in
+'data_errors_after' are returned even when metadata are unchanged.
+'NULL' (default) compares metadata only.</p>
+</td></tr>
 </table>
+
+
+<h3>Details</h3>
+
+<p>'targets' can keep the earlier metadata time when a target fails again
+with the same message, so a metadata comparison alone misses a repeated
+error. &lsquo;vec_errored_target_names' recovers those errors from the run&rsquo;s
+progress record.
+</p>
 
 
 <h3>Value</h3>

@@ -110,19 +110,46 @@ condition_pipeline <-
 # 5. Record per-slice status -----
 #----------------------------------------------------------#
 
+path_store <-
+  resolve_pipeline_store_path(
+    pipeline_script = "R/Pipelines/pipeline_paleo_temporal.R"
+  )
+
+# Metadata rows of retired targets stay in the store; only targets of the
+#   current pipeline are classified.
+vec_current_target_names <-
+  targets::tar_manifest(
+    script = "R/Pipelines/pipeline_paleo_temporal.R",
+    fields = "name"
+  ) |>
+  dplyr::pull("name")
+
+# Coverage descriptors decide which model (main or low-coverage) each slice
+#   relies on. Without them the slices are classified on the main route only.
+data_slice_coverage <-
+  base::tryCatch(
+    expr = targets::tar_read_raw(
+      name = "data_temporal_slice_coverage_by_age",
+      store = path_store
+    ),
+    error = function(condition) NULL
+  )
+
 data_slice_status <-
   classify_sjsdm_timeslice_status(
     data_target_errors = load_targets_store_metadata(
-      store_path = resolve_pipeline_store_path(
-        pipeline_script = "R/Pipelines/pipeline_paleo_temporal.R"
-      ),
+      store_path = path_store,
       fields = base::c("name", "error")
     ),
     vec_slice_ids = dplyr::pull(data_slices_window, "age_name"),
     vec_excluded_slice_ids = data_slices_window |>
       dplyr::filter(!.data[["flag_modelled"]]) |>
       dplyr::pull("age_name"),
-    terminal_target_prefix = "list_jsdm_variance_partition_"
+    terminal_target_prefix = "list_jsdm_variance_partition_",
+    vec_current_target_names = vec_current_target_names,
+    data_slice_coverage = data_slice_coverage,
+    terminal_target_prefix_low_coverage =
+      "list_low_coverage_jsdm_variance_partition_"
   ) |>
   dplyr::mutate(
     profile_id = base::Sys.getenv("R_CONFIG_ACTIVE"),
@@ -151,7 +178,44 @@ readr::write_csv(data_slice_status, file_status)
 base::message("Temporal slice status: ", file_status)
 
 if (
-  base::inherits(condition_pipeline, "sjsdm_unit_pipeline_error") ||
+  base::is.data.frame(data_slice_coverage)
+) {
+  list_coverage_thresholds <-
+    load_active_config_value(
+      value = base::c("temporal_slices", "coverage")
+    )
+
+  file_coverage <-
+    stringr::str_replace(
+      file_status,
+      "_slice_status_",
+      "_slice_coverage_"
+    )
+
+  classify_temporal_slice_coverage(
+    data_slice_coverage = data_slice_coverage,
+    excellent_min_locations = purrr::chuck(
+      list_coverage_thresholds,
+      "excellent_min_locations"
+    ),
+    excellent_min_informative_taxa = purrr::chuck(
+      list_coverage_thresholds,
+      "excellent_min_informative_taxa"
+    )
+  ) |>
+    readr::write_csv(file_coverage)
+  base::message("Temporal slice coverage: ", file_coverage)
+}
+
+# The slice status classifies every errored target of the current pipeline,
+#   including those behind the pipeline condition. A main-route error of a
+#   slice covered by a low-coverage model is expected; the pipeline condition
+#   alone stops the run only when the coverage table could not be read.
+if (
+  (
+    base::inherits(condition_pipeline, "sjsdm_unit_pipeline_error") &&
+      !base::is.data.frame(data_slice_coverage)
+  ) ||
     base::any(
       data_slice_status[["status"]] %in%
         base::c("unexpected_error", "not_built")

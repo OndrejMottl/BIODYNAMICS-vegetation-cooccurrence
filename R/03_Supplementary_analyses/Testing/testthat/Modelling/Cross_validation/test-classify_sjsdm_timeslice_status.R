@@ -176,3 +176,248 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "classify_sjsdm_timeslice_status() ignores retired targets",
+  {
+    data_target_errors <-
+      tibble::tibble(
+        name = base::c(
+          "model_jsdm_timeslice_0",
+          "mod_jsdm_timeslice_0",
+          "list_jsdm_variance_partition_timeslice_0"
+        ),
+        error = base::c(
+          "ZeroDivisionError: division by zero",
+          NA_character_,
+          NA_character_
+        )
+      )
+
+    res_all <-
+      classify_sjsdm_timeslice_status(
+        data_target_errors = data_target_errors,
+        vec_slice_ids = "timeslice_0"
+      )
+
+    res_current <-
+      classify_sjsdm_timeslice_status(
+        data_target_errors = data_target_errors,
+        vec_slice_ids = "timeslice_0",
+        vec_current_target_names = base::c(
+          "mod_jsdm_timeslice_0",
+          "list_jsdm_variance_partition_timeslice_0"
+        )
+      )
+
+    testthat::expect_equal(res_all[["status"]], "unexpected_error")
+    testthat::expect_equal(res_current[["status"]], "ok")
+    testthat::expect_true(base::is.na(res_current[["model_source"]]))
+  }
+)
+
+testthat::test_that(
+  "classify_sjsdm_timeslice_status() uses the slice coverage",
+  {
+    data_target_errors <-
+      tibble::tibble(
+        name = base::c(
+          "data_sjsdm_regularization_selection_for_fit_timeslice_6500",
+          "list_low_coverage_jsdm_variance_partition_timeslice_6500",
+          "list_jsdm_variance_partition_timeslice_500",
+          "list_jsdm_variance_partition_timeslice_1000",
+          "mod_low_coverage_jsdm_timeslice_1500",
+          "list_jsdm_variance_partition_timeslice_2000",
+          "list_jsdm_variance_partition_timeslice_2500"
+        ),
+        error = base::c(
+          "Tier-pooled feasibility requires one complete tier artifact.",
+          NA_character_,
+          NA_character_,
+          NA_character_,
+          "CUDA out of memory",
+          NA_character_,
+          NA_character_
+        )
+      )
+
+    data_slice_coverage <-
+      tibble::tibble(
+        slice_id = base::c(
+          "timeslice_6500",
+          "timeslice_500",
+          "timeslice_1000",
+          "timeslice_1500",
+          "timeslice_2000",
+          "timeslice_2500"
+        ),
+        model_source = base::c(
+          "low_coverage",
+          "main",
+          "none",
+          "low_coverage",
+          "none",
+          "low_coverage"
+        ),
+        selection_status_low_coverage = base::c(
+          "selected",
+          "main_route",
+          "full_model_infeasible",
+          "selected",
+          "regularization_unavailable",
+          "selected"
+        )
+      )
+
+    res <-
+      classify_sjsdm_timeslice_status(
+        data_target_errors = data_target_errors,
+        vec_slice_ids = data_slice_coverage[["slice_id"]],
+        terminal_target_prefix = "list_jsdm_variance_partition_",
+        data_slice_coverage = data_slice_coverage,
+        terminal_target_prefix_low_coverage =
+          "list_low_coverage_jsdm_variance_partition_"
+      )
+
+    testthat::expect_equal(
+      res[["status"]],
+      base::c(
+        "ok",
+        "ok",
+        "no_model",
+        "unexpected_error",
+        "not_built",
+        "not_built"
+      )
+    )
+    testthat::expect_equal(
+      res[["model_source"]],
+      data_slice_coverage[["model_source"]]
+    )
+    testthat::expect_equal(
+      res[["reason_code"]][[1L]],
+      "covered_by_low_coverage_model"
+    )
+    testthat::expect_equal(
+      res[["root_target"]][[1L]],
+      "data_sjsdm_regularization_selection_for_fit_timeslice_6500"
+    )
+    testthat::expect_equal(res[["reason_code"]][[3L]], "full_model_infeasible")
+    testthat::expect_equal(
+      res[["root_target"]][[4L]],
+      "mod_low_coverage_jsdm_timeslice_1500"
+    )
+    testthat::expect_equal(
+      res[["reason_code"]][[5L]],
+      "low_coverage_regularization_unavailable"
+    )
+    testthat::expect_equal(
+      res[["root_target"]][[6L]],
+      "list_low_coverage_jsdm_variance_partition_timeslice_2500"
+    )
+  }
+)
+
+testthat::test_that(
+  "classify_sjsdm_timeslice_status() validates the coverage arguments",
+  {
+    testthat::expect_error(
+      classify_sjsdm_timeslice_status(
+        data_target_errors = NULL,
+        vec_slice_ids = "timeslice_0",
+        vec_current_target_names = 1
+      ),
+      regexp = "vec_current_target_names"
+    )
+
+    testthat::expect_error(
+      classify_sjsdm_timeslice_status(
+        data_target_errors = NULL,
+        vec_slice_ids = "timeslice_0",
+        data_slice_coverage = tibble::tibble(slice_id = "timeslice_0")
+      ),
+      regexp = "data_slice_coverage"
+    )
+
+    testthat::expect_error(
+      classify_sjsdm_timeslice_status(
+        data_target_errors = NULL,
+        vec_slice_ids = "timeslice_0",
+        terminal_target_prefix_low_coverage = base::c("a", "b")
+      ),
+      regexp = "terminal_target_prefix_low_coverage"
+    )
+  }
+)
+
+testthat::test_that(
+  "classify_sjsdm_timeslice_status() expects empty main summaries",
+  {
+    data_target_errors <-
+      tibble::tibble(
+        name = base::c(
+          "data_anova_components_by_age_percentage",
+          "list_low_coverage_jsdm_variance_partition_timeslice_500",
+          "list_low_coverage_jsdm_variance_partition_timeslice_1000"
+        ),
+        error = base::c(
+          "'data_source' must be a non-empty data frame.",
+          NA_character_,
+          NA_character_
+        )
+      )
+
+    res_without_main <-
+      classify_sjsdm_timeslice_status(
+        data_target_errors = data_target_errors,
+        vec_slice_ids = base::c("timeslice_500", "timeslice_1000"),
+        data_slice_coverage = tibble::tibble(
+          slice_id = base::c("timeslice_500", "timeslice_1000"),
+          model_source = base::c("low_coverage", "none"),
+          selection_status_low_coverage = base::c(
+            "selected",
+            "full_model_infeasible"
+          )
+        ),
+        terminal_target_prefix_low_coverage =
+          "list_low_coverage_jsdm_variance_partition_"
+      )
+
+    res_with_main <-
+      classify_sjsdm_timeslice_status(
+        data_target_errors = data_target_errors,
+        vec_slice_ids = base::c("timeslice_500", "timeslice_1000"),
+        data_slice_coverage = tibble::tibble(
+          slice_id = base::c("timeslice_500", "timeslice_1000"),
+          model_source = base::c("low_coverage", "main"),
+          selection_status_low_coverage = base::c(
+            "selected",
+            "main_route"
+          )
+        ),
+        terminal_target_prefix_low_coverage =
+          "list_low_coverage_jsdm_variance_partition_"
+      )
+
+    data_shared_without_main <-
+      res_without_main |>
+      dplyr::filter(base::is.na(.data[["slice_id"]]))
+    data_shared_with_main <-
+      res_with_main |>
+      dplyr::filter(base::is.na(.data[["slice_id"]]))
+
+    testthat::expect_equal(data_shared_without_main[["status"]], "no_model")
+    testthat::expect_equal(
+      data_shared_without_main[["reason_code"]],
+      "no_main_route_models"
+    )
+    testthat::expect_equal(
+      data_shared_without_main[["root_target"]],
+      "data_anova_components_by_age_percentage"
+    )
+    testthat::expect_equal(
+      data_shared_with_main[["status"]],
+      "unexpected_error"
+    )
+  }
+)

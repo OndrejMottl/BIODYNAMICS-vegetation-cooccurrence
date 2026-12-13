@@ -104,7 +104,8 @@ validate_manuscript_plot_data(
     "age",
     "n_samples",
     "n_locations",
-    "availability_status"
+    "availability_status",
+    "coverage_category"
   )
 )
 
@@ -123,6 +124,11 @@ vec_component_labels <-
     Abiotic = "Climate",
     Associations = "Biotic co-occurrence"
   )
+# Slices with a model fitted without their own cross-validation (coverage
+#   category "low") are drawn hollow with dashed connections; slices without
+#   a model leave gaps.
+vec_coverage_levels <-
+  base::c("Good or excellent", "Low")
 
 data_temporal_components_observed <-
   data_temporal_unit |>
@@ -140,7 +146,8 @@ data_temporal_components <-
   dplyr::distinct(
     .data$continent_id,
     .data$age,
-    .data$availability_status
+    .data$availability_status,
+    .data$coverage_category
   ) |>
   tidyr::crossing(series = vec_component_levels) |>
   dplyr::left_join(
@@ -159,7 +166,60 @@ data_temporal_components <-
     continent_id = base::factor(
       .data$continent_id,
       levels = vec_continent_levels
+    ),
+    coverage_band = dplyr::case_when(
+      .data[["coverage_category"]] == "low" ~ "Low",
+      .data[["coverage_category"]] %in% base::c("good", "excellent") ~
+        "Good or excellent",
+      .default = NA_character_
+    ) |>
+      base::factor(levels = vec_coverage_levels)
+  )
+
+# Every slice with a result must carry its coverage category; stores built
+#   before the low-coverage targets existed have none.
+n_results_without_category <-
+  data_temporal_components |>
+  dplyr::filter(
+    !base::is.na(.data[["value"]]),
+    base::is.na(.data[["coverage_category"]])
+  ) |>
+  base::nrow()
+
+if (
+  n_results_without_category > 0L
+) {
+  cli::cli_abort(
+    stringr::str_c(
+      "{n_results_without_category} temporal result(s) lack a coverage ",
+      "category. Build the low-coverage targets and rerun Stage 04."
     )
+  )
+}
+
+# Segments between consecutive slices; a segment touching a low-coverage
+#   slice is dashed, and a slice without a value breaks the line.
+data_temporal_components_segments <-
+  data_temporal_components |>
+  dplyr::arrange(.data[["age"]]) |>
+  dplyr::mutate(
+    age_next = dplyr::lead(.data[["age"]]),
+    value_next = dplyr::lead(.data[["value"]]),
+    coverage_band_next = dplyr::lead(.data[["coverage_band"]]),
+    .by = base::c("continent_id", "series")
+  ) |>
+  dplyr::filter(
+    !base::is.na(.data[["value"]]),
+    !base::is.na(.data[["value_next"]])
+  ) |>
+  dplyr::mutate(
+    segment_coverage = dplyr::if_else(
+      .data[["coverage_band"]] %in% "Low" |
+        .data[["coverage_band_next"]] %in% "Low",
+      "Low",
+      "Good or excellent"
+    ) |>
+      base::factor(levels = vec_coverage_levels)
   )
 
 data_temporal_modularity_observed <-
@@ -178,7 +238,8 @@ data_temporal_modularity <-
   dplyr::distinct(
     .data$continent_id,
     .data$age,
-    .data$availability_status
+    .data$availability_status,
+    .data$coverage_category
   ) |>
   dplyr::left_join(
     data_temporal_modularity_observed,
@@ -186,10 +247,47 @@ data_temporal_modularity <-
     multiple = "error"
   ) |>
   dplyr::mutate(
+    # Network metrics come from the data, not the model; slices that cannot
+    #   support a model are left as gaps.
+    modularity_q = dplyr::if_else(
+      .data[["coverage_category"]] %in% "not_possible",
+      NA_real_,
+      .data[["modularity_q"]]
+    ),
     continent_id = base::factor(
       .data$continent_id,
       levels = vec_continent_levels
-    )
+    ),
+    coverage_band = dplyr::case_when(
+      .data[["coverage_category"]] == "low" ~ "Low",
+      .data[["coverage_category"]] %in% base::c("good", "excellent") ~
+        "Good or excellent",
+      .default = NA_character_
+    ) |>
+      base::factor(levels = vec_coverage_levels)
+  )
+
+data_temporal_modularity_segments <-
+  data_temporal_modularity |>
+  dplyr::arrange(.data[["age"]]) |>
+  dplyr::mutate(
+    age_next = dplyr::lead(.data[["age"]]),
+    modularity_q_next = dplyr::lead(.data[["modularity_q"]]),
+    coverage_band_next = dplyr::lead(.data[["coverage_band"]]),
+    .by = "continent_id"
+  ) |>
+  dplyr::filter(
+    !base::is.na(.data[["modularity_q"]]),
+    !base::is.na(.data[["modularity_q_next"]])
+  ) |>
+  dplyr::mutate(
+    segment_coverage = dplyr::if_else(
+      .data[["coverage_band"]] %in% "Low" |
+        .data[["coverage_band_next"]] %in% "Low",
+      "Low",
+      "Good or excellent"
+    ) |>
+      base::factor(levels = vec_coverage_levels)
   )
 
 data_temporal_density_plot <-
@@ -266,6 +364,23 @@ plot_components <-
     values = vec_temporal_colours,
     name = "Predictor domain"
   ) +
+  ggplot2::scale_linetype_manual(
+    values = base::c(
+      "Good or excellent" = "solid",
+      "Low" = "dashed"
+    ),
+    name = "Data coverage",
+    drop = FALSE
+  ) +
+  ggplot2::scale_shape_manual(
+    values = base::c(
+      "Good or excellent" = 16,
+      "Low" = 1
+    ),
+    name = "Data coverage",
+    drop = FALSE,
+    na.translate = FALSE
+  ) +
   ggplot2::labs(
     x = NULL,
     y = "Predictor-inclusive explained variation",
@@ -279,11 +394,18 @@ plot_components <-
     legend.position = "top",
     panel.grid.minor = ggplot2::element_blank()
   ) +
-  ggplot2::geom_line(
+  ggplot2::geom_segment(
+    data = data_temporal_components_segments,
+    mapping = ggplot2::aes(
+      xend = .data[["age_next"]],
+      yend = .data[["value_next"]],
+      linetype = .data[["segment_coverage"]]
+    ),
     linewidth = 0.65,
     na.rm = TRUE
   ) +
   ggplot2::geom_point(
+    mapping = ggplot2::aes(shape = .data[["coverage_band"]]),
     size = 1.1,
     na.rm = TRUE
   )
@@ -310,12 +432,34 @@ plot_modularity <-
   ) +
   build_manuscript_theme(base_size = 8) +
   ggplot2::theme(legend.position = "none") +
-  ggplot2::geom_line(
+  ggplot2::scale_linetype_manual(
+    values = base::c(
+      "Good or excellent" = "solid",
+      "Low" = "dashed"
+    ),
+    drop = FALSE
+  ) +
+  ggplot2::scale_shape_manual(
+    values = base::c(
+      "Good or excellent" = 16,
+      "Low" = 1
+    ),
+    drop = FALSE,
+    na.translate = FALSE
+  ) +
+  ggplot2::geom_segment(
+    data = data_temporal_modularity_segments,
+    mapping = ggplot2::aes(
+      xend = .data[["age_next"]],
+      yend = .data[["modularity_q_next"]],
+      linetype = .data[["segment_coverage"]]
+    ),
     colour = "#009E73",
     linewidth = 0.65,
     na.rm = TRUE
   ) +
   ggplot2::geom_point(
+    mapping = ggplot2::aes(shape = .data[["coverage_band"]]),
     colour = "#009E73",
     size = 1.1,
     na.rm = TRUE
@@ -343,19 +487,25 @@ plot_density <-
   ggplot2::scale_shape_manual(
     values = base::c(
       expected_infeasible = 4,
+      no_model = 0,
       unexpected_error = 8,
+      not_built = 2,
       missing_model = 1,
       outside_window = 3
     ),
     breaks = base::c(
       "expected_infeasible",
+      "no_model",
       "unexpected_error",
+      "not_built",
       "missing_model",
       "outside_window"
     ),
     labels = base::c(
       "Expected infeasible",
+      "No model (too little data)",
       "Unexpected model error",
+      "Model not built",
       "Missing model",
       "Outside modelled window"
     ),

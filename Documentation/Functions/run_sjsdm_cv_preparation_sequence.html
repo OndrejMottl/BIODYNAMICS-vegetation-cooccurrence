@@ -39,6 +39,7 @@ without requesting tuning fits or final models.
   resolve_store_function = resolve_pipeline_store_path,
   load_metadata_function = load_targets_store_metadata,
   classify_error_function = classify_sjsdm_unit_pipeline_error,
+  load_progress_function = targets::tar_progress,
   diagnose_endpoints_function = diagnose_sjsdm_cv_preparation_endpoints,
   read_target_function = targets::tar_read_raw,
   invalidate_target_function = targets::tar_invalidate,
@@ -91,6 +92,13 @@ non-nested store used by a temporal profile.</p>
 <tr><td><code id="load_metadata_function">load_metadata_function</code>, <code id="classify_error_function">classify_error_function</code></td>
 <td>
 <p>Injectable target-metadata loader and unit-error classifier.</p>
+</td></tr>
+<tr><td><code id="load_progress_function">load_progress_function</code></td>
+<td>
+<p>Injectable progress reader called with 'store', returning 'name' and
+'progress' columns. Defaults to [targets::tar_progress()]. Targets with
+progress 'errored' count as failing in the current run even when their
+error metadata are unchanged. A failed read counts as no errored targets.</p>
 </td></tr>
 <tr><td><code id="diagnose_endpoints_function">diagnose_endpoints_function</code></td>
 <td>
