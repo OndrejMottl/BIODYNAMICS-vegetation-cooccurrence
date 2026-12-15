@@ -310,11 +310,31 @@ min_n_samples_temporal <-
 
 min_n_taxa_temporal <-
   config_temporal$data_processing$min_n_taxa
+
+list_temporal_coverage <-
+  purrr::chuck(config_temporal, "temporal_slices", "coverage")
+
+n_low_coverage_min_samples <-
+  purrr::chuck(list_temporal_coverage, "low_coverage_min_taxon_samples")
+
+n_excellent_min_sites <-
+  purrr::chuck(list_temporal_coverage, "excellent_min_locations")
+
+n_excellent_min_taxa <-
+  purrr::chuck(list_temporal_coverage, "excellent_min_informative_taxa")
 ```
 
-We applied the same three data-quality thresholds at each time slice within each continental region.
-We excluded a taxon from a given time slice if it appeared in fewer than `r min_n_cores` distinct sediment cores, or in fewer than `r min_n_samples_temporal` distinct site–age combinations.
-We excluded a time slice entirely if fewer than `r min_n_taxa_temporal` qualifying taxa remained after all pre-processing.
+We applied the same data-quality thresholds at each time slice within each continental region.
+We modelled a time slice only if it contained at least `r min_n_samples_temporal` samples.
+We counted a taxon as informative in a time slice if it was present in at least `r min_n_samples_temporal` samples from at least `r min_n_cores` distinct sediment cores.
+These thresholds decide whether and how a time slice is modelled, not which taxa enter the model: each model included every taxon that was present in some, but not all, samples of the time slice.
+
+We chose the regularisation of each model by cross-validation within the time slice, which required every training partition to meet the thresholds above, including at least `r min_n_taxa_temporal` informative taxa.
+When no cross-validation partition met this requirement but the full time slice did, we used the regularisation selected jointly across the time slices of the same region.
+When fewer than `r min_n_taxa_temporal` taxa were informative in the full time slice, we lowered the presence threshold to `r n_low_coverage_min_samples` samples, still from at least `r min_n_cores` sediment cores, and fitted the model with the region's jointly selected regularisation if at least `r min_n_taxa_temporal` taxa then qualified.
+No time slice in northern Asia supported cross-validation, so the northern Asian models used the regularisation selected jointly for North America.
+We then assigned each time slice a data-coverage category: *excellent* (own cross-validation, at least `r n_excellent_min_sites` sediment cores and at least `r n_excellent_min_taxa` informative taxa), *good* (own cross-validation below these sizes), *low* (a model fitted with jointly selected or borrowed regularisation, including under the lowered presence threshold), or *not possible* (no model even under the lowered threshold).
+We report the category with every time-slice result and mark low-coverage time slices in the temporal trajectories.
 
 #### Taxonomic axis
 
