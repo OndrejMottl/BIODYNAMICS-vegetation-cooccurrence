@@ -188,9 +188,9 @@ if (
 
   file_coverage <-
     stringr::str_replace(
-      file_status,
-      "_slice_status_",
-      "_slice_coverage_"
+      string = file_status,
+      pattern = "_slice_status_",
+      replacement = "_slice_coverage_"
     )
 
   classify_temporal_slice_coverage(
@@ -204,7 +204,7 @@ if (
       "excellent_min_informative_taxa"
     )
   ) |>
-    readr::write_csv(file_coverage)
+    readr::write_csv(file = file_coverage)
   base::message("Temporal slice coverage: ", file_coverage)
 }
 

@@ -9,7 +9,11 @@ testthat::test_that(
         n_sampling = 100L,
         n_iter = 50L,
         n_step_size = 10L,
-        n_early_stopping = 5L
+        n_early_stopping = 5L,
+        cross_validation = base::list(
+          fit_seed = 4321L,
+          fit_device = "cpu"
+        )
       )
 
     res_null <-
@@ -60,7 +64,11 @@ testthat::test_that(
         n_sampling = 100L,
         n_iter = 50L,
         n_step_size = 10L,
-        n_early_stopping = 5L
+        n_early_stopping = 5L,
+        cross_validation = base::list(
+          fit_seed = 4321L,
+          fit_device = "cpu"
+        )
       )
 
     data_selection <-
@@ -92,13 +100,13 @@ testthat::test_that(
     testthat::expect_equal(res[["spatial_method"]], "linear")
     testthat::expect_equal(res[["sel_spatial_formula"]], ~ 0 + .)
     testthat::expect_equal(res[["error_family"]], "binomial")
-    testthat::expect_equal(res[["device"]], "gpu")
+    testthat::expect_equal(res[["device"]], "cpu")
     testthat::expect_equal(res[["parallel"]], 2L)
     testthat::expect_equal(res[["sampling"]], 100L)
     testthat::expect_equal(res[["iter"]], 50L)
     testthat::expect_equal(res[["step_size"]], 10L)
     testthat::expect_equal(res[["n_early_stopping"]], 5L)
-    testthat::expect_equal(res[["seed"]], 900723)
+    testthat::expect_equal(res[["seed"]], 4321L)
     testthat::expect_true(res[["verbose"]])
     testthat::expect_false(res[["compute_se"]])
     testthat::expect_equal(res[["alpha_cov"]], 0.1)
@@ -111,7 +119,7 @@ testthat::test_that(
 )
 
 testthat::test_that(
-  "fit_low_coverage_jsdm_model() drops the spatial term when switched off",
+  "fit_low_coverage_jsdm_model() drops the spatial term and passes verbose",
   {
     list_config_fitting <-
       base::list(
@@ -121,7 +129,11 @@ testthat::test_that(
         n_sampling = 100L,
         n_iter = 50L,
         n_step_size = 10L,
-        n_early_stopping = 5L
+        n_early_stopping = 5L,
+        cross_validation = base::list(
+          fit_seed = 4321L,
+          fit_device = "cpu"
+        )
       )
 
     res <-
@@ -141,10 +153,12 @@ testthat::test_that(
         config_sjsdm_cv_fitting = base::list(n_iter = 50L),
         fit_model_function = function(...) {
           base::list(...)
-        }
+        },
+        verbose = FALSE
       )
 
     testthat::expect_equal(res[["spatial_method"]], "none")
+    testthat::expect_false(res[["verbose"]])
   }
 )
 
@@ -159,7 +173,11 @@ testthat::test_that(
         n_sampling = 100L,
         n_iter = 50L,
         n_step_size = 10L,
-        n_early_stopping = 5L
+        n_early_stopping = 5L,
+        cross_validation = base::list(
+          fit_seed = 4321L,
+          fit_device = "cpu"
+        )
       )
 
     data_selection <-
@@ -219,6 +237,31 @@ testthat::test_that(
         fit_model_function = "fit_jsdm_model"
       ),
       regexp = "fit_model_function"
+    )
+
+    testthat::expect_error(
+      fit_low_coverage_jsdm_model(
+        data_to_fit = base::list(),
+        data_regularization_selection = NULL,
+        formula_environment = ~ 0 + x,
+        config_model_fitting = list_config_fitting[
+          base::setdiff(base::names(list_config_fitting), "cross_validation")
+        ],
+        config_sjsdm_cv_fitting = base::list(n_iter = 50L)
+      ),
+      regexp = "fit_seed"
+    )
+
+    testthat::expect_error(
+      fit_low_coverage_jsdm_model(
+        data_to_fit = base::list(),
+        data_regularization_selection = NULL,
+        formula_environment = ~ 0 + x,
+        config_model_fitting = list_config_fitting,
+        config_sjsdm_cv_fitting = base::list(n_iter = 50L),
+        verbose = "yes"
+      ),
+      regexp = "verbose"
     )
   }
 )

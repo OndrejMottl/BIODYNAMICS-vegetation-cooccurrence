@@ -49,15 +49,15 @@ pipe_segment_config_temporal_slice_coverage <-
         "without the coverage-category thresholds"
       ),
       name = "config_temporal_slice_coverage",
-      command = purrr::keep_at(
-        load_active_config_value(
-          value = base::c("temporal_slices", "coverage")
+      command = load_active_config_value(
+        value = base::c("temporal_slices", "coverage")
+      ) |>
+        purrr::keep_at(
+          at = base::c(
+            "low_coverage_min_taxon_samples",
+            "low_coverage_regularization_donor_profile"
+          )
         ),
-        at = base::c(
-          "low_coverage_min_taxon_samples",
-          "low_coverage_regularization_donor_profile"
-        )
-      ),
       cue = targets::tar_cue(mode = "always")
     )
   )

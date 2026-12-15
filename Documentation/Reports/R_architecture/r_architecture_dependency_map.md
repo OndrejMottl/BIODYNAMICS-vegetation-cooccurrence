@@ -25,7 +25,7 @@ flowchart TD
 
 | Classification | Active inventory rows |
 |---|---:|
-| diagnostic | 21 |
+| diagnostic | 22 |
 | issue_reproduction | 6 |
 | main_analysis | 37 |
 | one_time | 4 |
@@ -35,7 +35,7 @@ flowchart TD
 | scientific_reference | 2 |
 | sensitivity | 1 |
 | supplementary_or_processing | 57 |
-| test | 520 |
+| test | 521 |
 
 ## Function capabilities
 

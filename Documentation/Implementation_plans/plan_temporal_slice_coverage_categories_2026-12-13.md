@@ -27,7 +27,7 @@ The limiting factor is the rule for which taxa count as informative, not the num
 
 The value 10 does two jobs: it is the minimum number of training samples and the minimum number of presences per taxon.
 
-The diagnostics table is `Data/Temp/diag_temporal_coverage_2026-12-13.csv`. If a taxon only has to be present at 5 or more sites, 23 of the 26 slices reach 5 or more informative taxa:
+The diagnostics table is `Documentation/Reports/Model_evaluation/temporal_slice_coverage_2026-12/temporal_slice_coverage_diagnostics.csv`, written by `R/03_Supplementary_analyses/Diagnostics/Pipelines/Temporal/Paleo/diagnose_temporal_slice_coverage.R` (first made on 13 Dec in a temporary script; the kept script reproduces it exactly on 15 Dec). If a taxon only has to be present at 5 or more sites, 23 of the 26 slices reach 5 or more informative taxa:
 
 - Europe: 6–8 informative taxa in the 3 slices.
 - America: 7–8 in the 2 slices.
@@ -139,7 +139,7 @@ The approach has two parts.
 
 Where the implementation on branch `coverage-categories` departs from the plan above, or adds to it:
 
-- **Empty upstream data.** Every low-coverage target returns `NULL` when the slice's data stop upstream (for example too few samples), so the new segment adds no errors of its own. Such a slice has no coverage row; Stage 04 labels it `not_possible` when its status is `expected_infeasible`.
+- **Empty upstream data.** Every low-coverage target returns `NULL` when the slice's data stop upstream (for example too few samples), so the new segment adds no errors of its own. Such a slice has no coverage row; Stage 04 takes its status from its upstream errors and labels it `not_possible` when that status is `expected_infeasible`.
 - **Main-route percentage table.** When no slice of a store has a main-route model (Asia), `data_anova_components_by_age_percentage` cannot be built. `classify_sjsdm_timeslice_status()` reports this shared error as `no_model` with reason `no_main_route_models`.
 - **Runner abort rule.** The runners abort on `unexpected_error` or `not_built` in the per-slice table, which classifies every errored target of the current pipeline. The pipeline condition alone stops a run only when the coverage table could not be read, because the Asia 6500 main-route error recurs on every run by design.
 - **Density table slice list.** Kept from store metadata (it carries the `outside_window` rows from [#181]) rather than switched to `load_temporal_slice_ages()`. Stage 04 does not pass `vec_current_target_names`, because building the manifest per continent is slow; outdated errors only matter for slices on the low-coverage route, and there they are treated as covered main-route errors.
@@ -147,8 +147,11 @@ Where the implementation on branch `coverage-categories` departs from the plan a
 - **Freshness register.** Besides the temporary rows for unbuilt targets, one lasting row covers the Asia 6500 main-route errors and the Asia percentage table, which remain by design after the build. It expires with [#232], the post-submission issue on Asia's own pooled regularisation.
 - **Asia 0 ka.** The store still holds the errors of the 16 Nov 2026 build, which found 1 sample at 0 ka (10 required). A count of 13 sites at 0 ka on VegVault 2.0.0 was noted on 13 Dec, but it cannot be traced to a saved diagnostic table (the 13 Dec table has no Asia 0 ka row), so the sample count is unverified until the build. If the slice has fewer than 10 samples, its targets stop upstream and Stage 04 labels it `not_possible`.
 - **Threshold changes stay in Stage 04 (14 Dec 2026, after review).** The store target `config_temporal_slice_coverage` keeps only `low_coverage_min_taxon_samples` and `low_coverage_regularization_donor_profile`; Stage 04 reads the category thresholds from the configuration directly. Changing a category threshold therefore leaves the model stores current.
-- **Low-coverage fit function (14 Dec 2026, after review).** `mod_low_coverage_jsdm` calls the new function `fit_low_coverage_jsdm_model()`, which holds the selection check and the same `fit_jsdm_model()` settings as `mod_jsdm` (including seed 900723), instead of a multi-statement target command.
+- **Low-coverage fit function (14 Dec 2026, after review).** `mod_low_coverage_jsdm` calls the new function `fit_low_coverage_jsdm_model()`, which holds the selection check and the same `fit_jsdm_model()` settings as `mod_jsdm`, instead of a multi-statement target command. Its seed and device come from the `cross_validation` settings (`fit_seed` 900723, `fit_device` GPU), the values `mod_jsdm` uses.
 - **Category of slices without a model (14 Dec 2026, after review).** The category follows feasibility. Stage 04 marks a slice `not_possible` when its model is not available (for example a fit that failed), in the density table and in the published coverage table.
+- **Slices that stop upstream (15 Dec 2026, after the second review).** A slice whose data stop before the coverage descriptors still builds its terminal targets, holding `NULL` without an error. Stage 04 therefore takes the status of a slice without a coverage row from its upstream errors, not from the terminal target, and adds such slices to the published coverage table (model source `none`). The unit table takes its category from the density table, so the three tables agree, and the figure leaves a `not_possible` slice as a gap in both panels.
+- **Convergence of the low-coverage fits (15 Dec 2026).** `diagnose_temporal_continents.R` reads the low-coverage evaluation of every slice without a main-route model and reports `model_source` beside the convergence values.
+- **Methods text (15 Dec 2026).** The temporal-axis paragraph of `Documentation/Manuscript/sections/03_methods.qmd` describes the coverage routes and categories, with values read from the configuration.
 
 ## Work order
 
@@ -191,7 +194,7 @@ Where the implementation on branch `coverage-categories` departs from the plan a
   - every existing `mod_jsdm_timeslice_*` keeps its hash.
 - **After the build:**
   - `Validate_model_stores.R` passes with only the lasting Asia 6500 register row (expiry [#232]);
-  - every low-coverage fit converged (`list_convergence_diagnostics`: slope < 0.01, median diff < 1);
+  - every low-coverage fit converged (`list_convergence_diagnostics`: slope < 0.01, median diff < 1), checked with `diagnose_temporal_continents.R`;
   - the coverage table has 97 rows (98 if Asia 0 ka returns), and the category counts match the diagnostics table;
   - the runners' status CSVs contain no `unexpected_error`.
 
@@ -222,6 +225,8 @@ Claude proposed the category rule, the relaxed taxon threshold and the borrowed-
 - the category rule;
 - the relaxed taxon rule;
 - that Asia's regularisation is borrowed from America.
+
+Claude drafted that methods text on 15 Dec 2026; it is for Ondřej to check and to disclose as an AI contribution.
 
 [#181]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/181
 [#232]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/232

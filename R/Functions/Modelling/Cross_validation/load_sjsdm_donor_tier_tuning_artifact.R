@@ -74,7 +74,9 @@ load_sjsdm_donor_tier_tuning_artifact <- function(
   if (
     base::is.null(donor_profile)
   ) {
-    return(build_sjsdm_empty_tier_regularization_selection())
+    res_empty <-
+      build_sjsdm_empty_tier_regularization_selection()
+    return(res_empty)
   }
 
   store_donor <-

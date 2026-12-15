@@ -16,7 +16,8 @@ Usage:
        formula_environment = NULL,
        config_model_fitting = NULL,
        config_sjsdm_cv_fitting = NULL,
-       fit_model_function = fit_jsdm_model
+       fit_model_function = fit_jsdm_model,
+       verbose = TRUE
      )
 
 Arguments:
@@ -35,7 +36,8 @@ formula_environment: Formula of the abiotic predictors, passed as
 
 config_model_fitting: Named list of model-fitting settings with
           `use_spatial`, `error_family`, `n_cores`, `n_sampling`,
-          `n_iter`, `n_step_size`, and `n_early_stopping`.
+          `n_iter`, `n_step_size`, `n_early_stopping`, and a
+          `cross_validation` list holding `fit_seed` and `fit_device`.
 
 config_sjsdm_cv_fitting: Named list holding the calibrated CV fitting
           configuration. No value is taken from it; it is required so
@@ -45,9 +47,14 @@ config_sjsdm_cv_fitting: Named list holding the calibrated CV fitting
 fit_model_function: Injectable model fitter. Defaults to
           [fit_jsdm_model()].
 
+ verbose: Logical. Passed to `fit_model_function` to print fitting
+          progress. Defaults to `TRUE`.
+
 Details:
 
-     The seed is fixed at 900723, the seed of the main-route fit, so
+     The seed and the device are read from the `cross_validation`
+     settings (`fit_seed`, `fit_device`); in the project configuration
+     they equal the values of the main-route fit (seed 900723, GPU), so
      that main-route and low-coverage models are fitted alike. Standard
      errors are computed in a separate step (`compute_se = FALSE`).
 
@@ -71,6 +78,7 @@ Examples:
          data_low_coverage_regularization_selection,
        formula_environment = formula_jsdm_environment,
        config_model_fitting = config_model_fitting,
-       config_sjsdm_cv_fitting = config_sjsdm_cv_fitting
+       config_sjsdm_cv_fitting = config_sjsdm_cv_fitting,
+       verbose = TRUE
      )
      ## End(Not run)

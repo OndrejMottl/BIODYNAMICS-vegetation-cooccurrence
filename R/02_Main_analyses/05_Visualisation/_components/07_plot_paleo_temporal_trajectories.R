@@ -147,7 +147,7 @@ data_temporal_components <-
     .data$continent_id,
     .data$age,
     .data$availability_status,
-    .data$coverage_category
+    .data[["coverage_category"]]
   ) |>
   tidyr::crossing(series = vec_component_levels) |>
   dplyr::left_join(
@@ -162,6 +162,13 @@ data_temporal_components <-
     multiple = "error"
   ) |>
   dplyr::mutate(
+    # Slices that cannot support a model are left as gaps, also when one of
+    #   their low-coverage targets failed after the variance partition.
+    value = dplyr::if_else(
+      .data[["coverage_category"]] %in% "not_possible",
+      NA_real_,
+      .data[["value"]]
+    ),
     series_label = base::unname(vec_component_labels[.data$series]),
     continent_id = base::factor(
       .data$continent_id,
@@ -239,7 +246,7 @@ data_temporal_modularity <-
     .data$continent_id,
     .data$age,
     .data$availability_status,
-    .data$coverage_category
+    .data[["coverage_category"]]
   ) |>
   dplyr::left_join(
     data_temporal_modularity_observed,

@@ -16,22 +16,28 @@
 #' Formula of the abiotic predictors, passed as `sel_abiotic_formula`.
 #' @param config_model_fitting
 #' Named list of model-fitting settings with `use_spatial`,
-#' `error_family`, `n_cores`, `n_sampling`, `n_iter`, `n_step_size`, and
-#' `n_early_stopping`.
+#' `error_family`, `n_cores`, `n_sampling`, `n_iter`, `n_step_size`,
+#' `n_early_stopping`, and a `cross_validation` list holding `fit_seed`
+#' and `fit_device`.
 #' @param config_sjsdm_cv_fitting
 #' Named list holding the calibrated CV fitting configuration. No value is
 #' taken from it; it is required so that the pipeline target rebuilds the
 #' fit when the calibrated fit budget changes, as for the main-route fit.
 #' @param fit_model_function
 #' Injectable model fitter. Defaults to [fit_jsdm_model()].
+#' @param verbose
+#' Logical. Passed to `fit_model_function` to print fitting progress.
+#' Defaults to `TRUE`.
 #' @return
 #' The fitted model returned by `fit_model_function`, or `NULL` when
 #' `data_regularization_selection` is `NULL` or its `selection_status` is
 #' not `"selected"`.
 #' @details
-#' The seed is fixed at 900723, the seed of the main-route fit, so that
-#' main-route and low-coverage models are fitted alike. Standard errors are
-#' computed in a separate step (`compute_se = FALSE`).
+#' The seed and the device are read from the `cross_validation` settings
+#' (`fit_seed`, `fit_device`); in the project configuration they equal the
+#' values of the main-route fit (seed 900723, GPU), so that main-route and
+#' low-coverage models are fitted alike. Standard errors are computed in a
+#' separate step (`compute_se = FALSE`).
 #' @seealso [fit_jsdm_model()],
 #'   [resolve_sjsdm_low_coverage_regularization()]
 #' @examples
@@ -42,7 +48,8 @@
 #'     data_low_coverage_regularization_selection,
 #'   formula_environment = formula_jsdm_environment,
 #'   config_model_fitting = config_model_fitting,
-#'   config_sjsdm_cv_fitting = config_sjsdm_cv_fitting
+#'   config_sjsdm_cv_fitting = config_sjsdm_cv_fitting,
+#'   verbose = TRUE
 #' )
 #' }
 #' @export
@@ -52,7 +59,8 @@ fit_low_coverage_jsdm_model <- function(
     formula_environment = NULL,
     config_model_fitting = NULL,
     config_sjsdm_cv_fitting = NULL,
-    fit_model_function = fit_jsdm_model) {
+    fit_model_function = fit_jsdm_model,
+    verbose = TRUE) {
   vec_selection_columns <-
     base::c(
       "selection_status",
@@ -86,6 +94,18 @@ fit_low_coverage_jsdm_model <- function(
   )
 
   assertthat::assert_that(
+    base::is.list(config_model_fitting[["cross_validation"]]) &&
+      base::all(
+        base::c("fit_seed", "fit_device") %in%
+          base::names(config_model_fitting[["cross_validation"]])
+      ),
+    msg = stringr::str_c(
+      "config_model_fitting must hold cross_validation with fit_seed ",
+      "and fit_device."
+    )
+  )
+
+  assertthat::assert_that(
     base::is.list(config_sjsdm_cv_fitting),
     msg = "config_sjsdm_cv_fitting must be a named list."
   )
@@ -93,6 +113,11 @@ fit_low_coverage_jsdm_model <- function(
   assertthat::assert_that(
     base::is.function(fit_model_function),
     msg = "fit_model_function must be a function."
+  )
+
+  assertthat::assert_that(
+    assertthat::is.flag(verbose) && !base::is.na(verbose),
+    msg = "verbose must be TRUE or FALSE."
   )
 
   if (
@@ -123,14 +148,22 @@ fit_low_coverage_jsdm_model <- function(
       spatial_method = spatial_method,
       sel_spatial_formula = ~ 0 + .,
       error_family = config_model_fitting[["error_family"]],
-      device = "gpu",
+      device = purrr::chuck(
+        config_model_fitting,
+        "cross_validation",
+        "fit_device"
+      ),
       parallel = config_model_fitting[["n_cores"]],
       sampling = config_model_fitting[["n_sampling"]],
       iter = config_model_fitting[["n_iter"]],
       step_size = config_model_fitting[["n_step_size"]],
       n_early_stopping = config_model_fitting[["n_early_stopping"]],
-      seed = 900723,
-      verbose = TRUE,
+      seed = purrr::chuck(
+        config_model_fitting,
+        "cross_validation",
+        "fit_seed"
+      ),
+      verbose = verbose,
       compute_se = FALSE,
       alpha_cov = data_regularization_selection[["alpha_cov"]][[1L]],
       alpha_coef = data_regularization_selection[["alpha_coef"]][[1L]],

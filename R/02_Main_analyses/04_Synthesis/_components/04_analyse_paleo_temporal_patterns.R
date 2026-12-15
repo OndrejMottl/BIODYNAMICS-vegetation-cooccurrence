@@ -495,6 +495,25 @@ data_temporal_density <-
               }
               model_error <-
                 data_model_target[["error"]][[1L]]
+              # In a store with coverage descriptors, a slice without them
+              #   stopped upstream. Its terminal target is still built,
+              #   holding NULL without an error, so its upstream errors
+              #   decide its status. Stores built before the low-coverage
+              #   targets keep the terminal-target rule, because their
+              #   metadata still hold errors of retired targets.
+              if (
+                base::nrow(data_slice_coverage_store) > 0L &&
+                  base::is.na(list_slice_status[["model_source"]]) &&
+                  !list_slice_status[["status"]] %in% "ok"
+              ) {
+                return(
+                  list_slice_status[
+                    base::c(
+                      "status", "reason_code", "root_target", "root_error"
+                    )
+                  ]
+                )
+              }
               if (
                 base::is.na(model_error) ||
                   !base::nzchar(model_error)
@@ -666,19 +685,56 @@ file_temporal_coverage <-
     stringr::str_glue("paleo_temporal_coverage_{tag_date}.csv")
   )
 
-readr::write_csv(data_temporal_unit, file_temporal_unit)
-readr::write_csv(data_temporal_density, file_temporal_density)
-# The published coverage table carries the category after the availability
-#   check of the density table.
-data_temporal_coverage_published <-
-  data_temporal_coverage |>
+# The published unit and coverage tables carry the category after the
+#   availability check of the density table, so all three tables agree.
+data_temporal_category_checked <-
+  data_temporal_density |>
+  dplyr::select("continent_id", "age", "coverage_category")
+
+data_temporal_unit_published <-
+  data_temporal_unit |>
   dplyr::select(-"coverage_category") |>
   dplyr::left_join(
-    data_temporal_density |>
-      dplyr::select("continent_id", "age", "coverage_category"),
+    data_temporal_category_checked,
+    by = dplyr::join_by(continent_id, age),
+    relationship = "many-to-one"
+  ) |>
+  dplyr::relocate("coverage_category", .after = "model_source")
+
+# Candidate slices that stopped before their coverage descriptors were
+#   built have no coverage row; they enter the coverage table with their
+#   density-table category. Slices outside the window or excluded in the
+#   profile are not candidates.
+data_temporal_coverage_published <-
+  data_temporal_density |>
+  dplyr::filter(
+    !.data[["availability_status"]] %in% "outside_window",
+    !.data[["infeasibility_reason"]] %in% "excluded_in_configuration"
+  ) |>
+  dplyr::select("continent_id", "age", "coverage_category") |>
+  dplyr::left_join(
+    data_temporal_coverage |>
+      dplyr::select(-"coverage_category"),
     by = dplyr::join_by(continent_id, age),
     relationship = "one-to-one"
-  )
+  ) |>
+  dplyr::mutate(
+    slice_id = dplyr::coalesce(
+      .data[["slice_id"]],
+      stringr::str_c("timeslice_", .data[["age"]])
+    ),
+    model_source = dplyr::coalesce(.data[["model_source"]], "none")
+  ) |>
+  dplyr::relocate("coverage_category", .after = dplyr::last_col())
+
+readr::write_csv(
+  x = data_temporal_unit_published,
+  file = file_temporal_unit
+)
+readr::write_csv(
+  x = data_temporal_density,
+  file = file_temporal_density
+)
 
 readr::write_csv(
   x = data_temporal_coverage_published,

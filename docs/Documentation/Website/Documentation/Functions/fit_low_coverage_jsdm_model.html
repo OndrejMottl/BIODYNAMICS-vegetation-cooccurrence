@@ -2944,7 +2944,8 @@ Usage
   formula_environment = NULL,
   config_model_fitting = NULL,
   config_sjsdm_cv_fitting = NULL,
-  fit_model_function = fit_jsdm_model
+  fit_model_function = fit_jsdm_model,
+  verbose = TRUE
 )
 </code></pre>
 <h3 class="anchored">
@@ -2987,7 +2988,7 @@ Formula of the abiotic predictors, passed as ‘sel_abiotic_formula’.
 </td>
 <td>
 <p>
-Named list of model-fitting settings with ‘use_spatial’, ‘error_family’, ‘n_cores’, ‘n_sampling’, ‘n_iter’, ‘n_step_size’, and ‘n_early_stopping’.
+Named list of model-fitting settings with ‘use_spatial’, ‘error_family’, ‘n_cores’, ‘n_sampling’, ‘n_iter’, ‘n_step_size’, ‘n_early_stopping’, and a ‘cross_validation’ list holding ‘fit_seed’ and ‘fit_device’.
 </p>
 </td>
 </tr>
@@ -3011,12 +3012,22 @@ Injectable model fitter. Defaults to [fit_jsdm_model()].
 </p>
 </td>
 </tr>
+<tr>
+<td>
+<code id="verbose">verbose</code>
+</td>
+<td>
+<p>
+Logical. Passed to ‘fit_model_function’ to print fitting progress. Defaults to ‘TRUE’.
+</p>
+</td>
+</tr>
 </tbody></table>
 <h3 class="anchored">
 Details
 </h3>
 <p>
-The seed is fixed at 900723, the seed of the main-route fit, so that main-route and low-coverage models are fitted alike. Standard errors are computed in a separate step (‘compute_se = FALSE’).
+The seed and the device are read from the ‘cross_validation’ settings (‘fit_seed’, ‘fit_device’); in the project configuration they equal the values of the main-route fit (seed 900723, GPU), so that main-route and low-coverage models are fitted alike. Standard errors are computed in a separate step (‘compute_se = FALSE’).
 </p>
 <h3 class="anchored">
 Value
@@ -3040,7 +3051,8 @@ fit_low_coverage_jsdm_model(
     data_low_coverage_regularization_selection,
   formula_environment = formula_jsdm_environment,
   config_model_fitting = config_model_fitting,
-  config_sjsdm_cv_fitting = config_sjsdm_cv_fitting
+  config_sjsdm_cv_fitting = config_sjsdm_cv_fitting,
+  verbose = TRUE
 )
 
 ## End(Not run)
