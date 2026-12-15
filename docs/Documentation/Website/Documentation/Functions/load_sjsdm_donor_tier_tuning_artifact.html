@@ -1314,6 +1314,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../../../Documentation/Website/Documentation/Functions/fit_low_coverage_jsdm_model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">fit_low_coverage_jsdm_model()</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../../../Documentation/Website/Documentation/Functions/fit_sjsdm_cross_validation_candidate.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">fit_sjsdm_cross_validation_candidate()</span></a>
   </div>
@@ -2138,6 +2144,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="../../../../Documentation/Website/Documentation/Functions/resolve_spatial_mev_strategy.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">resolve_spatial_mev_strategy()</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../../Documentation/Website/Documentation/Functions/resolve_temporal_slice_availability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">resolve_temporal_slice_availability()</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -2969,7 +2981,7 @@ One-row model-context table of the receiving unit, with ‘tier_id’, ‘taxono
 </td>
 <td>
 <p>
-Path to the project configuration file. Defaults to the root ‘config.yml’.
+Path to an existing project configuration file. Defaults to the root ‘config.yml’.
 </p>
 </td>
 </tr>
@@ -2979,7 +2991,7 @@ Path to the project configuration file. Defaults to the root ‘config.yml’.
 </td>
 <td>
 <p>
-Injectable target reader passed to [load_sjsdm_tier_tuning_artifact()]. Defaults to [targets::tar_read_raw()].
+Function. Injectable target reader passed to [load_sjsdm_tier_tuning_artifact()]. Defaults to [targets::tar_read_raw()].
 </p>
 </td>
 </tr>
@@ -2988,7 +3000,7 @@ Injectable target reader passed to [load_sjsdm_tier_tuning_artifact()]. Defaults
 Details
 </h3>
 <p>
-The artifact is looked up in ‘&lt;donor target_store&gt;/pipeline_sjsdm_tier_tuning’ with the receiving context whose ‘tier_id’ is replaced by the donor’s ‘model_fitting.cross_validation.tier_id’. The other four context columns must therefore match, so the donor’s candidate table is the receiving unit’s candidate table.
+The artifact is looked up in ‘&lt;donor target_store&gt;/pipeline_sjsdm_tier_tuning’ with the receiving context whose ‘tier_id’ is replaced by the donor’s ‘model_fitting.cross_validation.tier_id’. The other four context columns must therefore match, so the donor’s candidate table is the receiving unit’s candidate table. A donor profile without ‘target_store’ or ‘model_fitting.cross_validation.tier_id’ raises an error.
 </p>
 <h3 class="anchored">
 Value

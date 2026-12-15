@@ -319,6 +319,55 @@ testthat::test_that(
 )
 
 testthat::test_that(
+  "a low-coverage model covers main fitting errors but not data errors",
+  {
+    data_target_errors <-
+      tibble::tibble(
+        name = base::c(
+          "data_sjsdm_regularization_selection_for_fit_timeslice_6500",
+          "data_network_metrics_timeslice_6500",
+          "list_low_coverage_jsdm_variance_partition_timeslice_6500",
+          "data_sjsdm_regularization_selection_for_fit_timeslice_7000",
+          "list_low_coverage_jsdm_variance_partition_timeslice_7000"
+        ),
+        error = base::c(
+          "Tier-pooled feasibility requires one complete tier artifact.",
+          "subscript out of bounds",
+          NA_character_,
+          "Tier-pooled feasibility requires one complete tier artifact.",
+          NA_character_
+        )
+      )
+
+    res <-
+      classify_sjsdm_timeslice_status(
+        data_target_errors = data_target_errors,
+        vec_slice_ids = base::c("timeslice_6500", "timeslice_7000"),
+        data_slice_coverage = tibble::tibble(
+          slice_id = base::c("timeslice_6500", "timeslice_7000"),
+          model_source = "low_coverage",
+          selection_status_low_coverage = "selected"
+        ),
+        terminal_target_prefix_low_coverage =
+          "list_low_coverage_jsdm_variance_partition_"
+      )
+
+    testthat::expect_equal(res[["status"]], base::c("unexpected_error", "ok"))
+    testthat::expect_equal(
+      res[["root_target"]],
+      base::c(
+        "data_network_metrics_timeslice_6500",
+        "data_sjsdm_regularization_selection_for_fit_timeslice_7000"
+      )
+    )
+    testthat::expect_equal(
+      res[["reason_code"]][[2L]],
+      "covered_by_low_coverage_model"
+    )
+  }
+)
+
+testthat::test_that(
   "classify_sjsdm_timeslice_status() validates the coverage arguments",
   {
     testthat::expect_error(

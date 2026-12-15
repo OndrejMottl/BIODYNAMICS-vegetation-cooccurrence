@@ -239,6 +239,71 @@ testthat::test_that("temporal tuning drops expected infeasible slices only", {
   )
 })
 
+testthat::test_that("temporal tuning ignores errors recorded before the round", {
+  vec_unit_requests <- NULL
+  flag_tier_called <- FALSE
+
+  run_sjsdm_tuning_sequence(
+    unit_pipeline = "pipeline.R",
+    target_store = withr::local_tempdir(),
+    tuning_strategy = "exhaustive",
+    n_rounds = 1L,
+    tuning_target_names = base::c(
+      "list_sjsdm_cv_tuning_artifact_timeslice_0",
+      "list_sjsdm_cv_tuning_artifact_timeslice_500"
+    ),
+    slice_ids = base::c("timeslice_0", "timeslice_500"),
+    validate_tuning_targets = FALSE,
+    run_pipeline_function = function(sel_script, target_names = NULL, ...) {
+      if (
+        sel_script == "pipeline.R"
+      ) {
+        vec_unit_requests <<- target_names
+        if (
+          "list_sjsdm_cv_tuning_artifact_timeslice_0" %in% target_names
+        ) {
+          rlang::abort(
+            "1 target(s) errored",
+            class = "sjsdm_unit_expected_infeasible"
+          )
+        }
+        return(base::invisible(NULL))
+      }
+      flag_tier_called <<- TRUE
+    },
+    # A retired target and a downstream target outside the round keep
+    #   errors from an earlier build; only the sample check reran.
+    load_metadata_function = function(...) {
+      tibble::tibble(
+        name = base::c(
+          "data_sample_ids_checked_timeslice_0",
+          "model_jsdm_timeslice_0",
+          "data_sjsdm_regularization_selection_for_fit_timeslice_500"
+        ),
+        error = base::c(
+          stringr::str_c(
+            "Too few samples in this time slice to proceed. ",
+            "Found 1 sample(s) but at least 10 are required."
+          ),
+          "ZeroDivisionError: division by zero",
+          "Tier-pooled feasibility requires one complete tier artifact."
+        ),
+        time = base::Sys.time() -
+          base::c(0, 86400, 86400)
+      )
+    },
+    has_tuning_evidence_function = function(store_paths, target_names) {
+      TRUE
+    }
+  )
+
+  testthat::expect_true(flag_tier_called)
+  testthat::expect_identical(
+    vec_unit_requests,
+    "list_sjsdm_cv_tuning_artifact_timeslice_500"
+  )
+})
+
 testthat::test_that("temporal tuning blocks on an unexpected slice error", {
   testthat::expect_error(
     run_sjsdm_tuning_sequence(

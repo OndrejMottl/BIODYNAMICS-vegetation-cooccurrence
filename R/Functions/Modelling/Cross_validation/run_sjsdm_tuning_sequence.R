@@ -53,7 +53,9 @@
 #' expected-infeasible is classified per slice with
 #' [classify_sjsdm_timeslice_status()]: expected infeasible slices are dropped
 #' and only feasible slices are tuned, while an unexpected error in any slice
-#' still blocks tier selection. The feasible store-target pairs are written to
+#' still blocks tier selection. Only errors recorded since the start of the
+#' round are classified; errors of retired targets or of targets outside the
+#' round keep their earlier time and are ignored. The feasible store-target pairs are written to
 #' the tier requests file, so tier pooling reads only feasible slices.
 #' @return
 #' Invisible `NULL`. Pipeline stores contain the durable results. Unit-level
@@ -275,6 +277,9 @@ run_sjsdm_tuning_sequence <- function(
     final_round <-
       data_round_plan[["final_round"]][[round_index]]
 
+    time_round_start <-
+      base::Sys.time()
+
     data_unit_status <-
       run_sjsdm_tuning_unit_round(
       round_id = round_id,
@@ -302,12 +307,24 @@ run_sjsdm_tuning_sequence <- function(
         )
     ) {
       # An infeasible slice must not stop the other slices of the store.
+      #   Only errors recorded by this round count: errored targets rerun
+      #   whenever the round reaches them, so older errors belong to
+      #   retired targets or to targets outside the round.
+      data_round_errors <-
+        load_metadata_function(
+          store_path = vec_unit_store_paths[[1L]],
+          fields = base::c("name", "error", "time")
+        ) |>
+        dplyr::filter(
+          base::is.na(.data[["error"]]) |
+            (
+              !base::is.na(.data[["time"]]) &
+                .data[["time"]] >= time_round_start
+            )
+        )
       data_slice_status <-
         classify_sjsdm_timeslice_status(
-          data_target_errors = load_metadata_function(
-            store_path = vec_unit_store_paths[[1L]],
-            fields = base::c("name", "error", "time")
-          ),
+          data_target_errors = data_round_errors,
           vec_slice_ids = vec_feasible_slice_ids
         )
       vec_infeasible_slice_ids <-

@@ -55,7 +55,8 @@ load_paleo_temporal_slice_provenance <- function(
     base::all(model_route %in% base::c("main", "low_coverage")),
     msg = "`model_route` must be \"main\" or \"low_coverage\"."
   )
-  sel_model_route <- model_route[[1L]]
+  sel_model_route <-
+    model_route[[1L]]
   assertthat::assert_that(
     base::is.function(read_target_fn),
     base::is.function(meta_fn),

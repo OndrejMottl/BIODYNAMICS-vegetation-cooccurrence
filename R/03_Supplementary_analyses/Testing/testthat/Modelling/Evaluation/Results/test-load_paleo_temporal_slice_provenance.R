@@ -4,7 +4,7 @@ testthat::test_that(
     res <-
       load_paleo_temporal_slice_provenance(
         store_path = "store",
-        meta_fn = function(...) build_test_temporal_meta(),
+        meta_fn = function(...) build_temporal_meta_fixture(),
         read_target_fn = function(name, store) {
           tibble::tibble(
             cv_strategy = "spatially_stratified_group_kfold",
@@ -89,7 +89,7 @@ testthat::test_that(
       load_paleo_temporal_slice_provenance(
         store_path = "store",
         meta_fn = function(...) {
-          build_test_temporal_meta() |>
+          build_temporal_meta_fixture() |>
             dplyr::bind_rows(
               tibble::tibble(
                 name = "config_vegvault_release",
@@ -122,7 +122,7 @@ testthat::test_that(
     res_without_release <-
       load_paleo_temporal_slice_provenance(
         store_path = "store",
-        meta_fn = function(...) build_test_temporal_meta(),
+        meta_fn = function(...) build_temporal_meta_fixture(),
         read_target_fn = function(name, store) {
           tibble::tibble(
             cv_strategy = "spatially_stratified_group_kfold",

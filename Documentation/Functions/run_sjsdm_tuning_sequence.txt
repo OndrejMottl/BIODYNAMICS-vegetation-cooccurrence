@@ -100,9 +100,11 @@ slice_ids: Optional slice identifiers (for example `timeslice_0`) of a
           slice with [classify_sjsdm_timeslice_status()]: expected
           infeasible slices are dropped and only feasible slices are
           tuned, while an unexpected error in any slice still blocks
-          tier selection. The feasible store-target pairs are written
-          to the tier requests file, so tier pooling reads only
-          feasible slices.
+          tier selection. Only errors recorded since the start of the
+          round are classified; errors of retired targets or of targets
+          outside the round keep their earlier time and are ignored.
+          The feasible store-target pairs are written to the tier
+          requests file, so tier pooling reads only feasible slices.
 
 Value:
 

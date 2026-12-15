@@ -1,6 +1,6 @@
 # Target metadata of a temporal store with slices 0 and 500: slice 500
 #   has a built model chain, slice 0 a failed provenance and model
-build_test_temporal_meta <- function() {
+build_temporal_meta_fixture <- function() {
   res <-
     tibble::tibble(
       name = base::c(

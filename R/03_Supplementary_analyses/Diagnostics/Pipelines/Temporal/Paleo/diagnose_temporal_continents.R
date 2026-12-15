@@ -296,7 +296,14 @@ purrr::pwalk(
       purrr::map2(
         .x = list_model_evaluation_main,
         .y = list_model_evaluation_low_coverage,
-        .f = ~ if (base::is.null(.x)) .y else .x
+        .f = ~ {
+          if (
+            base::is.null(.x)
+          ) {
+            return(.y)
+          }
+          return(.x)
+        }
       ) |>
       purrr::compact()
 

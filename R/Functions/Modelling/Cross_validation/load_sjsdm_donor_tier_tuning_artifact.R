@@ -11,11 +11,12 @@
 #' `taxonomic_resolution`, `response_family`, `predictor_structure`, and
 #' `candidate_table_hash`.
 #' @param config_file
-#' Path to the project configuration file. Defaults to the root
+#' Path to an existing project configuration file. Defaults to the root
 #' `config.yml`.
 #' @param read_target_function
-#' Injectable target reader passed to [load_sjsdm_tier_tuning_artifact()].
-#' Defaults to [targets::tar_read_raw()].
+#' Function. Injectable target reader passed to
+#' [load_sjsdm_tier_tuning_artifact()]. Defaults to
+#' [targets::tar_read_raw()].
 #' @return
 #' The donor's matching tier-artifact row, or the typed-empty table from
 #' [build_sjsdm_empty_tier_regularization_selection()] when `donor_profile`
@@ -28,6 +29,8 @@
 #' `model_fitting.cross_validation.tier_id`. The other four context columns
 #' must therefore match, so the donor's candidate table is the receiving
 #' unit's candidate table.
+#' A donor profile without `target_store` or
+#' `model_fitting.cross_validation.tier_id` raises an error.
 #' @seealso [load_sjsdm_tier_tuning_artifact()],
 #'   [resolve_sjsdm_low_coverage_regularization()]
 #' @examples
@@ -71,6 +74,17 @@ load_sjsdm_donor_tier_tuning_artifact <- function(
     msg = "data_model_context must contain one complete context row."
   )
 
+  assertthat::assert_that(
+    assertthat::is.string(config_file),
+    base::file.exists(config_file),
+    msg = "config_file must be the path of one existing configuration file."
+  )
+
+  assertthat::assert_that(
+    base::is.function(read_target_function),
+    msg = "read_target_function must be a function."
+  )
+
   if (
     base::is.null(donor_profile)
   ) {
@@ -80,27 +94,39 @@ load_sjsdm_donor_tier_tuning_artifact <- function(
   }
 
   store_donor <-
-    load_config_value(
-      config_id = donor_profile,
-      value = "target_store",
-      file = config_file
+    base::tryCatch(
+      expr = load_config_value(
+        config_id = donor_profile,
+        value = "target_store",
+        file = config_file
+      ),
+      error = function(condition) NULL
     )
 
   tier_id_donor <-
-    load_config_value(
-      config_id = donor_profile,
-      value = base::c("model_fitting", "cross_validation", "tier_id"),
-      file = config_file
+    base::tryCatch(
+      expr = load_config_value(
+        config_id = donor_profile,
+        value = base::c("model_fitting", "cross_validation", "tier_id"),
+        file = config_file
+      ),
+      error = function(condition) NULL
     )
 
-  assertthat::assert_that(
-    assertthat::is.string(store_donor),
-    assertthat::is.string(tier_id_donor),
-    msg = stringr::str_c(
-      "The donor profile must define target_store and",
-      " model_fitting.cross_validation.tier_id."
+  if (
+    !assertthat::is.string(store_donor) ||
+      !assertthat::is.string(tier_id_donor)
+  ) {
+    cli::cli_abort(
+      message = base::c(
+        "The donor profile {.val {donor_profile}} cannot lend its tier.",
+        "i" = stringr::str_c(
+          "It must define {.field target_store} and",
+          " {.field model_fitting.cross_validation.tier_id}."
+        )
+      )
     )
-  )
+  }
 
   data_model_context_donor <-
     data_model_context |>

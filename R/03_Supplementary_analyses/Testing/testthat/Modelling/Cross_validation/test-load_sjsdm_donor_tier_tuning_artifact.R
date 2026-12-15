@@ -19,7 +19,7 @@ testthat::test_that(
         }
       )
 
-    testthat::expect_true(base::is.data.frame(res))
+    testthat::expect_s3_class(res, "data.frame")
     testthat::expect_equal(base::nrow(res), 0L)
     testthat::expect_equal(
       base::colnames(res),
@@ -54,6 +54,60 @@ testthat::test_that(
         data_model_context = dplyr::select(data_context, -"tier_id")
       ),
       regexp = "data_model_context"
+    )
+
+    testthat::expect_error(
+      load_sjsdm_donor_tier_tuning_artifact(
+        donor_profile = "project_donor",
+        data_model_context = data_context,
+        config_file = base::tempfile(fileext = ".yml")
+      ),
+      regexp = "config_file"
+    )
+
+    testthat::expect_error(
+      load_sjsdm_donor_tier_tuning_artifact(
+        donor_profile = "project_donor",
+        data_model_context = data_context,
+        read_target_function = "targets::tar_read_raw"
+      ),
+      regexp = "read_target_function"
+    )
+  }
+)
+
+testthat::test_that(
+  "load_sjsdm_donor_tier_tuning_artifact() needs the donor tier",
+  {
+    file_config <-
+      base::tempfile(fileext = ".yml")
+
+    base::writeLines(
+      text = base::c(
+        "default:",
+        "  target_store: Data/targets/default_store",
+        "project_donor:",
+        "  target_store: Data/targets/donor_store"
+      ),
+      con = file_config
+    )
+
+    testthat::expect_error(
+      load_sjsdm_donor_tier_tuning_artifact(
+        donor_profile = "project_donor",
+        data_model_context = tibble::tibble(
+          tier_id = "tier_receiver",
+          taxonomic_resolution = "genus",
+          response_family = "binomial",
+          predictor_structure = "spatial",
+          candidate_table_hash = "hash_1"
+        ),
+        config_file = file_config,
+        read_target_function = function(name, store) {
+          base::stop("The reader must not be called without a donor tier.")
+        }
+      ),
+      regexp = "tier_id"
     )
   }
 )

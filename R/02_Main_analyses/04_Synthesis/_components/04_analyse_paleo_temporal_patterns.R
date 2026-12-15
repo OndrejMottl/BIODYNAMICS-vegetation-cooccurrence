@@ -358,13 +358,30 @@ data_temporal_density <-
         dplyr::filter(!.data$flag_modelled) |>
         dplyr::pull("age_name")
       sel_continent_id <- continent_id
+      # Metadata rows of retired targets stay in the store; only targets of
+      #   the current pipeline are classified.
+      vec_current_target_names <-
+        withr::with_envvar(
+          new = base::c(
+            R_CONFIG_ACTIVE = stringr::str_c(
+              "project_paleo_temporal_",
+              continent_id
+            )
+          ),
+          code = targets::tar_manifest(
+            script = here::here("R/Pipelines/pipeline_paleo_temporal.R"),
+            fields = "name"
+          )
+        ) |>
+        dplyr::pull("name")
       data_slice_coverage_store <-
         data_temporal_coverage |>
         dplyr::filter(.data[["continent_id"]] == sel_continent_id) |>
         dplyr::select(
           "slice_id",
           "model_source",
-          "selection_status_low_coverage"
+          "selection_status_low_coverage",
+          "coverage_category"
         )
       data_slice_status <-
         classify_sjsdm_timeslice_status(
@@ -374,6 +391,7 @@ data_temporal_density <-
             "timeslice_[0-9]+$"
           ),
           vec_window_slice_ids = vec_window_slice_ids,
+          vec_current_target_names = vec_current_target_names,
           data_slice_coverage = if (
             base::nrow(data_slice_coverage_store) > 0L
           ) {
@@ -385,6 +403,19 @@ data_temporal_density <-
             "list_low_coverage_jsdm_variance_partition_"
         ) |>
         dplyr::filter(!base::is.na(.data$slice_id))
+      data_slice_availability <-
+        resolve_temporal_slice_availability(
+          data_slice_status = data_slice_status,
+          data_target_meta = data_target_meta_all,
+          data_slice_coverage = if (
+            base::nrow(data_slice_coverage_store) > 0L
+          ) {
+            data_slice_coverage_store
+          } else {
+            NULL
+          },
+          vec_excluded_slice_ids = vec_excluded_slice_ids
+        )
 
       data_target_meta |>
         dplyr::mutate(
@@ -420,117 +451,6 @@ data_temporal_density <-
                 )
               classify_sjsdm_unit_pipeline_error(
                 data_target_errors = data_slice_errors
-              )
-            }
-          ),
-          model_error_classification = purrr::map(
-            .data$timeslice_id,
-            ~ {
-              timeslice_id <- .x
-              target_name <-
-                stringr::str_glue("list_jsdm_variance_partition_{.x}")
-              list_slice_status <-
-                data_slice_status |>
-                dplyr::filter(.data$slice_id == .env$timeslice_id) |>
-                base::as.list()
-              data_model_target <-
-                data_target_meta_all |>
-                dplyr::filter(.data$name == .env$target_name)
-              if (
-                timeslice_id %in% vec_excluded_slice_ids
-              ) {
-                return(
-                  base::list(
-                    status = "expected_infeasible",
-                    reason_code = "excluded_in_configuration",
-                    root_target = NA_character_,
-                    root_error = NA_character_
-                  )
-                )
-              }
-              if (
-                list_slice_status[["status"]] == "outside_window"
-              ) {
-                return(
-                  base::list(
-                    status = "outside_window",
-                    reason_code = list_slice_status[["reason_code"]],
-                    root_target = NA_character_,
-                    root_error = NA_character_
-                  )
-                )
-              }
-              # A slice without a main-route model is judged by its
-              #   low-coverage route, or reported as having no model.
-              if (
-                base::isTRUE(
-                  list_slice_status[["model_source"]] %in%
-                    base::c("low_coverage", "none")
-                )
-              ) {
-                return(
-                  base::list(
-                    status = dplyr::if_else(
-                      list_slice_status[["status"]] == "ok",
-                      "available",
-                      list_slice_status[["status"]]
-                    ),
-                    reason_code = list_slice_status[["reason_code"]],
-                    root_target = list_slice_status[["root_target"]],
-                    root_error = list_slice_status[["root_error"]]
-                  )
-                )
-              }
-              if (
-                base::nrow(data_model_target) == 0L
-              ) {
-                return(
-                  base::list(
-                    status = "missing_model",
-                    reason_code = NA_character_,
-                    root_target = target_name,
-                    root_error = NA_character_
-                  )
-                )
-              }
-              model_error <-
-                data_model_target[["error"]][[1L]]
-              # In a store with coverage descriptors, a slice without them
-              #   stopped upstream. Its terminal target is still built,
-              #   holding NULL without an error, so its upstream errors
-              #   decide its status. Stores built before the low-coverage
-              #   targets keep the terminal-target rule, because their
-              #   metadata still hold errors of retired targets.
-              if (
-                base::nrow(data_slice_coverage_store) > 0L &&
-                  base::is.na(list_slice_status[["model_source"]]) &&
-                  !list_slice_status[["status"]] %in% "ok"
-              ) {
-                return(
-                  list_slice_status[
-                    base::c(
-                      "status", "reason_code", "root_target", "root_error"
-                    )
-                  ]
-                )
-              }
-              if (
-                base::is.na(model_error) ||
-                  !base::nzchar(model_error)
-              ) {
-                return(
-                  base::list(
-                    status = "available",
-                    reason_code = NA_character_,
-                    root_target = NA_character_,
-                    root_error = NA_character_
-                  )
-                )
-              }
-              return(
-                list_slice_status[
-                  base::c("status", "reason_code", "root_target", "root_error")
-                ]
               )
             }
           ),
@@ -580,28 +500,17 @@ data_temporal_density <-
             .data$sample_error_classification,
             ~ .x[["status"]]
           ),
-          availability_status = purrr::map_chr(
-            .data$model_error_classification,
-            ~ .x[["status"]]
-          ),
-          infeasibility_reason = purrr::map_chr(
-            .data$model_error_classification,
-            ~ .x[["reason_code"]]
-          ),
-          root_target = purrr::map_chr(
-            .data$model_error_classification,
-            ~ .x[["root_target"]]
-          ),
-          model_error = purrr::map_chr(
-            .data$model_error_classification,
-            ~ .x[["root_error"]]
-          ),
           continent_id = continent_id,
           scale = "temporal",
           scale_id = stringr::str_glue(
             "{continent_id}_{.data$timeslice_id}"
           ),
           resolution_id = "genus"
+        ) |>
+        dplyr::left_join(
+          data_slice_availability,
+          by = dplyr::join_by(timeslice_id == slice_id),
+          relationship = "one-to-one"
         ) |>
         dplyr::select(
           "continent_id",
@@ -616,7 +525,8 @@ data_temporal_density <-
           "infeasibility_reason",
           "root_target",
           "model_error",
-          sample_target_error = "error"
+          sample_target_error = "error",
+          "coverage_category"
         )
     }
   ) |>
@@ -627,24 +537,15 @@ data_temporal_density <-
     relationship = "one-to-one"
   ) |>
   dplyr::left_join(
-    data_temporal_coverage_join,
+    data_temporal_coverage_join |>
+      dplyr::select(-"coverage_category"),
     by = dplyr::join_by(continent_id, age),
     relationship = "one-to-one"
   ) |>
-  # Slices that stop before the coverage descriptors (for example too few
-  #   samples) cannot support a model. The category follows feasibility, so
-  #   a slice whose model is not available is also marked not possible.
-  dplyr::mutate(
-    coverage_category = dplyr::case_when(
-      base::is.na(.data[["coverage_category"]]) &
-        .data[["availability_status"]] %in% "expected_infeasible" ~
-        "not_possible",
-      !base::is.na(.data[["coverage_category"]]) &
-        !.data[["availability_status"]] %in% "available" ~
-        "not_possible",
-      .default = .data[["coverage_category"]]
-    )
-  ) |>
+  # The category follows feasibility: slices that stopped before their
+  #   coverage descriptors, or whose model is not available, are not
+  #   possible (resolve_temporal_slice_availability()).
+  dplyr::relocate("coverage_category", .after = dplyr::last_col()) |>
   dplyr::arrange(
     .data$continent_id,
     dplyr::desc(.data$age)

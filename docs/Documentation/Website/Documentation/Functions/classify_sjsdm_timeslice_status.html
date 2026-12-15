@@ -1314,6 +1314,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../../../Documentation/Website/Documentation/Functions/fit_low_coverage_jsdm_model.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">fit_low_coverage_jsdm_model()</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../../../Documentation/Website/Documentation/Functions/fit_sjsdm_cross_validation_candidate.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">fit_sjsdm_cross_validation_candidate()</span></a>
   </div>
@@ -2138,6 +2144,12 @@ ul.task-list li input[type="checkbox"] {
   <div class="sidebar-item-container"> 
   <a href="../../../../Documentation/Website/Documentation/Functions/resolve_spatial_mev_strategy.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">resolve_spatial_mev_strategy()</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../../../../Documentation/Website/Documentation/Functions/resolve_temporal_slice_availability.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">resolve_temporal_slice_availability()</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -3040,7 +3052,7 @@ With ‘data_slice_coverage’, the low-coverage targets (names containing ‘lo
 <ul>
 <li>
 <p>
-A ‘"low_coverage"’ slice is ‘ok’ when its low-coverage targets have no error and its low-coverage terminal target was built; errors of its main route are then expected and reported with reason ‘covered_by_low_coverage_model’.
+A ‘"low_coverage"’ slice is ‘ok’ when its low-coverage targets have no error and its low-coverage terminal target was built; errors of its main fitting chain (targets named ‘data_cross_validation_<em>’, ’list_cross_validation_</em>’, ‘data_sjsdm_<em>’, ’list_sjsdm_</em>’, ‘mod_jsdm<em>’, or ’list_jsdm_</em>’) are then expected and reported with reason ‘covered_by_low_coverage_model’. Errors of its other targets, such as the data preparation or the network metrics, are classified as for any slice.
 </p>
 </li>
 <li>

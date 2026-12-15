@@ -59,8 +59,12 @@
 #' \itemize{
 #'   \item A `"low_coverage"` slice is `ok` when its low-coverage targets
 #'     have no error and its low-coverage terminal target was built; errors
-#'     of its main route are then expected and reported with reason
-#'     `covered_by_low_coverage_model`.
+#'     of its main fitting chain (targets named `data_cross_validation_*`,
+#'     `list_cross_validation_*`, `data_sjsdm_*`, `list_sjsdm_*`,
+#'     `mod_jsdm*`, or `list_jsdm_*`) are then expected and reported with
+#'     reason `covered_by_low_coverage_model`. Errors of its other targets,
+#'     such as the data preparation or the network metrics, are classified
+#'     as for any slice.
 #'   \item A `"none"` slice without errors is `no_model`, with its
 #'     low-coverage selection status as the reason. When that status is
 #'     `regularization_unavailable`, the slice should have had a model and
@@ -201,6 +205,12 @@ classify_sjsdm_timeslice_status <- function(
         )
     }
 
+  pattern_main_fit_targets <-
+    stringr::str_c(
+      "^(data_cross_validation_|list_cross_validation_|data_sjsdm_|",
+      "list_sjsdm_|mod_jsdm|list_jsdm_)"
+    )
+
   data_slices <-
     base::unique(vec_slice_ids) |>
     purrr::map(
@@ -238,6 +248,20 @@ classify_sjsdm_timeslice_status <- function(
           data_slice_errors |>
           dplyr::filter(
             !stringr::str_detect(.data[["name"]], "low_coverage")
+          )
+
+        # Only the main fitting chain is replaced by the low-coverage model;
+        #   the data and network targets are still used for the slice.
+        data_slice_errors_main_fit <-
+          data_slice_errors_main |>
+          dplyr::filter(
+            stringr::str_detect(.data[["name"]], pattern_main_fit_targets)
+          )
+
+        data_slice_errors_main_other <-
+          data_slice_errors_main |>
+          dplyr::filter(
+            !stringr::str_detect(.data[["name"]], pattern_main_fit_targets)
           )
 
         target_terminal <-
@@ -292,11 +316,18 @@ classify_sjsdm_timeslice_status <- function(
             )
           } else if (
             flag_low_coverage &&
-              base::nrow(data_slice_errors_main) > 0L
+              base::nrow(data_slice_errors_main_other) > 0L
+          ) {
+            classify_sjsdm_unit_pipeline_error(
+              data_target_errors = data_slice_errors_main_other
+            )
+          } else if (
+            flag_low_coverage &&
+              base::nrow(data_slice_errors_main_fit) > 0L
           ) {
             list_main_classification <-
               classify_sjsdm_unit_pipeline_error(
-                data_target_errors = data_slice_errors_main
+                data_target_errors = data_slice_errors_main_fit
               )
             base::list(
               status = "ok",

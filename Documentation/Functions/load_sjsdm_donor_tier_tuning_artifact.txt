@@ -25,10 +25,10 @@ data_model_context: One-row model-context table of the receiving unit,
           with `tier_id`, `taxonomic_resolution`, `response_family`,
           `predictor_structure`, and `candidate_table_hash`.
 
-config_file: Path to the project configuration file. Defaults to the
-          root `config.yml`.
+config_file: Path to an existing project configuration file. Defaults
+          to the root `config.yml`.
 
-read_target_function: Injectable target reader passed to
+read_target_function: Function. Injectable target reader passed to
           [load_sjsdm_tier_tuning_artifact()]. Defaults to
           [targets::tar_read_raw()].
 
@@ -39,7 +39,9 @@ Details:
      context whose `tier_id` is replaced by the donor's
      `model_fitting.cross_validation.tier_id`. The other four context
      columns must therefore match, so the donor's candidate table is
-     the receiving unit's candidate table.
+     the receiving unit's candidate table. A donor profile without
+     `target_store` or `model_fitting.cross_validation.tier_id` raises
+     an error.
 
 Value:
 

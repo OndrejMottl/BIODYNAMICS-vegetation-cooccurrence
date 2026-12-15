@@ -57,13 +57,14 @@ no donor is configured.</p>
 </td></tr>
 <tr><td><code id="config_file">config_file</code></td>
 <td>
-<p>Path to the project configuration file. Defaults to the root
+<p>Path to an existing project configuration file. Defaults to the root
 'config.yml'.</p>
 </td></tr>
 <tr><td><code id="read_target_function">read_target_function</code></td>
 <td>
-<p>Injectable target reader passed to [load_sjsdm_tier_tuning_artifact()].
-Defaults to [targets::tar_read_raw()].</p>
+<p>Function. Injectable target reader passed to
+[load_sjsdm_tier_tuning_artifact()]. Defaults to
+[targets::tar_read_raw()].</p>
 </td></tr>
 </table>
 
@@ -76,6 +77,8 @@ context whose &lsquo;tier_id' is replaced by the donor&rsquo;s
 'model_fitting.cross_validation.tier_id'. The other four context columns
 must therefore match, so the donor's candidate table is the receiving
 unit's candidate table.
+A donor profile without 'target_store' or
+'model_fitting.cross_validation.tier_id' raises an error.
 </p>
 
 

@@ -1,0 +1,87 @@
+Resolve the Model Availability and Coverage of Temporal Slices
+
+Description:
+
+     Combines the per-slice pipeline status, the metadata of each
+     slice's terminal model target, and the slice coverage categories
+     into one availability status and one checked coverage category per
+     slice, as published in the temporal synthesis tables.
+
+Usage:
+
+     resolve_temporal_slice_availability(
+       data_slice_status = NULL,
+       data_target_meta = NULL,
+       data_slice_coverage = NULL,
+       vec_excluded_slice_ids = base::character(),
+       terminal_target_prefix = "list_jsdm_variance_partition_"
+     )
+
+Arguments:
+
+data_slice_status: Data frame with one row per slice, as returned by
+          [classify_sjsdm_timeslice_status()] without its shared row:
+          columns `slice_id`, `status`, `reason_code`, `root_target`,
+          `root_error`, and `model_source`. `slice_id` must be unique
+          and not missing.
+
+data_target_meta: Data frame of target metadata with columns `name` and
+          `error`, for example from [targets::tar_meta()]. Only the
+          rows of the terminal targets
+          `<terminal_target_prefix><slice_id>` are used.
+
+data_slice_coverage: Optional data frame with columns `slice_id` and
+          `coverage_category`, as returned by
+          [classify_temporal_slice_coverage()]. `NULL` (default) means
+          the store has no coverage descriptors.
+
+vec_excluded_slice_ids: Character vector of the slices excluded in the
+          configuration profile. Default: none.
+
+terminal_target_prefix: Single string. Prefix of the terminal
+          main-route target of each slice. Default:
+          `"list_jsdm_variance_partition_"`.
+
+Details:
+
+     The availability of each slice is the first rule that applies:
+
+       1. Excluded in the profile: `expected_infeasible`, reason
+          `excluded_in_configuration`.
+
+       2. Outside the modelled window: `outside_window`.
+
+       3. A low-coverage slice or a slice without a model
+          (`model_source` `"low_coverage"` or `"none"`): its pipeline
+          status, with `ok` reported as `available`.
+
+       4. No metadata row for the terminal target: `missing_model`.
+
+       5. A store with coverage descriptors but none for the slice: the
+          slice stopped upstream, so its pipeline status decides,
+          unless that status is `ok`.
+
+       6. A terminal target built without error: `available`.
+
+       7. Otherwise its pipeline status.
+
+     The terminal target of a slice that stopped upstream is still
+     built, holding `NULL` without an error, which is why rule 5
+     precedes rule 6. Stores built before the low-coverage targets have
+     no coverage descriptors and skip rule 5.
+
+     The coverage category is `"not_possible"` for a slice without a
+     category that is `expected_infeasible`, and for a slice with a
+     category whose model is not `available`; otherwise it is the
+     slice's category.
+
+Value:
+
+     A tibble with one row per row of `data_slice_status` and columns
+     `slice_id`, `availability_status`, `infeasibility_reason`,
+     `root_target`, `model_error`, and `coverage_category`.
+
+See Also:
+
+     [classify_sjsdm_timeslice_status()],
+     [classify_temporal_slice_coverage()]

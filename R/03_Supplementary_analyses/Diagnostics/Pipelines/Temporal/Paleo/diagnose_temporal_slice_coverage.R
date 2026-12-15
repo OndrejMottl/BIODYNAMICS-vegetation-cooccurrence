@@ -80,8 +80,10 @@ data_slice_coverage_diagnostics <-
   vec_continents |>
   purrr::map(
     .f = ~ {
+      sel_continent_id <- .x
+
       config_name <-
-        stringr::str_c("project_paleo_temporal_", .x)
+        stringr::str_c("project_paleo_temporal_", sel_continent_id)
 
       path_store_relative <-
         resolve_pipeline_store_path(
@@ -231,7 +233,7 @@ data_slice_coverage_diagnostics <-
           }
         ) |>
         purrr::list_rbind() |>
-        dplyr::mutate(continent_id = .x)
+        dplyr::mutate(continent_id = sel_continent_id)
     }
   ) |>
   purrr::list_rbind() |>
@@ -268,7 +270,8 @@ data_slice_coverage_diagnostics |>
 
 base::message(
   "Slices with more samples than sites: ",
-  base::sum(!data_slice_coverage_diagnostics[["flag_one_sample_per_site"]],
+  base::sum(
+    !data_slice_coverage_diagnostics[["flag_one_sample_per_site"]],
     na.rm = TRUE
   )
 )

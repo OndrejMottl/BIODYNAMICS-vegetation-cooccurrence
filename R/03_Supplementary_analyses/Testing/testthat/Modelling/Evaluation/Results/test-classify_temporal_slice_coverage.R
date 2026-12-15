@@ -167,7 +167,7 @@ testthat::test_that(
       )
 
     testthat::expect_equal(base::nrow(res), 0L)
-    testthat::expect_true("coverage_category" %in% base::colnames(res))
+    testthat::expect_contains(base::colnames(res), "coverage_category")
     testthat::expect_type(dplyr::pull(res, "coverage_category"), "character")
   }
 )

@@ -114,8 +114,12 @@ main-route targets:
 <ul>
 <li><p> A '&quot;low_coverage&quot;' slice is 'ok' when its low-coverage targets
 have no error and its low-coverage terminal target was built; errors
-of its main route are then expected and reported with reason
-'covered_by_low_coverage_model'.
+of its main fitting chain (targets named 'data_cross_validation_*',
+'list_cross_validation_*', 'data_sjsdm_*', 'list_sjsdm_*',
+'mod_jsdm*', or 'list_jsdm_*') are then expected and reported with
+reason 'covered_by_low_coverage_model'. Errors of its other targets,
+such as the data preparation or the network metrics, are classified
+as for any slice.
 </p>
 </li>
 <li><p> A '&quot;none&quot;' slice without errors is 'no_model', with its
