@@ -426,12 +426,6 @@ plot_modularity <-
   ggplot2::scale_y_continuous(
     limits = base::c(0, 1)
   ) +
-  ggplot2::labs(
-    x = NULL,
-    y = "Network modularity Q"
-  ) +
-  build_manuscript_theme(base_size = 8) +
-  ggplot2::theme(legend.position = "none") +
   ggplot2::scale_linetype_manual(
     values = base::c(
       "Good or excellent" = "solid",
@@ -447,6 +441,12 @@ plot_modularity <-
     drop = FALSE,
     na.translate = FALSE
   ) +
+  ggplot2::labs(
+    x = NULL,
+    y = "Network modularity Q"
+  ) +
+  build_manuscript_theme(base_size = 8) +
+  ggplot2::theme(legend.position = "none") +
   ggplot2::geom_segment(
     data = data_temporal_modularity_segments,
     mapping = ggplot2::aes(

@@ -1,0 +1,126 @@
+---
+format: html
+title: fit_low_coverage_jsdm_model()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>fit_low_coverage_jsdm_model</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Fit the Low-Coverage JSDM Model of a Temporal Slice</h2>
+
+<h3>Description</h3>
+
+<p>Fits the full-data JSDM of a slice that has no model on the main route
+but a feasible full model under the relaxed taxon rule. The fit uses the
+same settings as the main-route fit, with the regularisation chosen by
+[resolve_sjsdm_low_coverage_regularization()].
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>fit_low_coverage_jsdm_model(
+  data_to_fit = NULL,
+  data_regularization_selection = NULL,
+  formula_environment = NULL,
+  config_model_fitting = NULL,
+  config_sjsdm_cv_fitting = NULL,
+  fit_model_function = fit_jsdm_model
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_to_fit">data_to_fit</code></td>
+<td>
+<p>Model input of the slice, passed to 'fit_model_function' as
+'data_to_fit'. Not inspected when no fit is made.</p>
+</td></tr>
+<tr><td><code id="data_regularization_selection">data_regularization_selection</code></td>
+<td>
+<p>'NULL' or a one-row table from
+[resolve_sjsdm_low_coverage_regularization()] with 'selection_status',
+'alpha_cov', 'alpha_coef', 'alpha_spatial', 'lambda_cov', 'lambda_coef',
+and 'lambda_spatial'.</p>
+</td></tr>
+<tr><td><code id="formula_environment">formula_environment</code></td>
+<td>
+<p>Formula of the abiotic predictors, passed as 'sel_abiotic_formula'.</p>
+</td></tr>
+<tr><td><code id="config_model_fitting">config_model_fitting</code></td>
+<td>
+<p>Named list of model-fitting settings with 'use_spatial',
+'error_family', 'n_cores', 'n_sampling', 'n_iter', 'n_step_size', and
+'n_early_stopping'.</p>
+</td></tr>
+<tr><td><code id="config_sjsdm_cv_fitting">config_sjsdm_cv_fitting</code></td>
+<td>
+<p>Named list holding the calibrated CV fitting configuration. No value is
+taken from it; it is required so that the pipeline target rebuilds the
+fit when the calibrated fit budget changes, as for the main-route fit.</p>
+</td></tr>
+<tr><td><code id="fit_model_function">fit_model_function</code></td>
+<td>
+<p>Injectable model fitter. Defaults to [fit_jsdm_model()].</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The seed is fixed at 900723, the seed of the main-route fit, so that
+main-route and low-coverage models are fitted alike. Standard errors are
+computed in a separate step ('compute_se = FALSE').
+</p>
+
+
+<h3>Value</h3>
+
+<p>The fitted model returned by 'fit_model_function', or 'NULL' when
+'data_regularization_selection' is 'NULL' or its 'selection_status' is
+not '&quot;selected&quot;'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[fit_jsdm_model()],
+[resolve_sjsdm_low_coverage_regularization()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+fit_low_coverage_jsdm_model(
+  data_to_fit = data_model_input,
+  data_regularization_selection =
+    data_low_coverage_regularization_selection,
+  formula_environment = formula_jsdm_environment,
+  config_model_fitting = config_model_fitting,
+  config_sjsdm_cv_fitting = config_sjsdm_cv_fitting
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -161,64 +161,14 @@ pipe_segment_model_low_coverage <-
     targets::tar_target(
       description = "make the low-coverage JSDM model",
       name = "mod_low_coverage_jsdm",
-      command = {
-        base::invisible(config_sjsdm_cv_fitting)
-        if (
-          !base::is.data.frame(data_low_coverage_regularization_selection) ||
-            data_low_coverage_regularization_selection[[
-              "selection_status"
-            ]][[1L]] != "selected"
-        ) {
-          NULL
-        } else {
-          fit_jsdm_model(
-            data_to_fit = data_model_input,
-            abiotic_method = "linear",
-            sel_abiotic_formula = formula_jsdm_environment,
-            spatial_method = if (
-              base::isTRUE(config_model_fitting[["use_spatial"]])
-            ) {
-              "linear"
-            } else {
-              "none"
-            },
-            sel_spatial_formula = ~ 0 + .,
-            error_family = config_model_fitting[["error_family"]],
-            device = "gpu",
-            parallel = config_model_fitting[["n_cores"]],
-            sampling = config_model_fitting[["n_sampling"]],
-            iter = config_model_fitting[["n_iter"]],
-            step_size = config_model_fitting[["n_step_size"]],
-            n_early_stopping =
-              config_model_fitting[["n_early_stopping"]],
-            seed = 900723,
-            verbose = TRUE,
-            compute_se = FALSE,
-            alpha_cov = data_low_coverage_regularization_selection[[
-              "alpha_cov"
-            ]][[1L]],
-            alpha_coef = data_low_coverage_regularization_selection[[
-              "alpha_coef"
-            ]][[1L]],
-            alpha_spatial =
-              data_low_coverage_regularization_selection[[
-                "alpha_spatial"
-              ]][[1L]],
-            lambda_cov =
-              data_low_coverage_regularization_selection[[
-                "lambda_cov"
-              ]][[1L]],
-            lambda_coef =
-              data_low_coverage_regularization_selection[[
-                "lambda_coef"
-              ]][[1L]],
-            lambda_spatial =
-              data_low_coverage_regularization_selection[[
-                "lambda_spatial"
-              ]][[1L]]
-          )
-        }
-      }
+      command = fit_low_coverage_jsdm_model(
+        data_to_fit = data_model_input,
+        data_regularization_selection =
+          data_low_coverage_regularization_selection,
+        formula_environment = formula_jsdm_environment,
+        config_model_fitting = config_model_fitting,
+        config_sjsdm_cv_fitting = config_sjsdm_cv_fitting
+      )
     ),
     targets::tar_target(
       description = stringr::str_c(

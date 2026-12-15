@@ -78,7 +78,7 @@ if (
 #   low-coverage) and its coverage category, with thresholds from the
 #   profile's temporal_slices.coverage. Stores built before the low-coverage
 #   targets existed have no coverage table.
-data_temporal_coverage <-
+data_temporal_coverage_classified <-
   data_temporal_stores |>
   purrr::pmap(
     function(continent_id, store_path, store_exists) {
@@ -117,11 +117,13 @@ data_temporal_coverage <-
   ) |>
   purrr::list_rbind()
 
-if (
-  !base::is.data.frame(data_temporal_coverage) ||
-    base::nrow(data_temporal_coverage) == 0L
-) {
-  data_temporal_coverage <-
+data_temporal_coverage <-
+  if (
+    base::is.data.frame(data_temporal_coverage_classified) &&
+      base::nrow(data_temporal_coverage_classified) > 0L
+  ) {
+    data_temporal_coverage_classified
+  } else {
     tibble::tibble(
       continent_id = base::character(),
       slice_id = base::character(),
@@ -130,7 +132,7 @@ if (
       model_source = base::character(),
       coverage_category = base::character()
     )
-}
+  }
 
 data_temporal_coverage_join <-
   data_temporal_coverage |>
@@ -611,13 +613,17 @@ data_temporal_density <-
     relationship = "one-to-one"
   ) |>
   # Slices that stop before the coverage descriptors (for example too few
-  #   samples) cannot support a model.
+  #   samples) cannot support a model. The category follows feasibility, so
+  #   a slice whose model is not available is also marked not possible.
   dplyr::mutate(
-    coverage_category = dplyr::if_else(
+    coverage_category = dplyr::case_when(
       base::is.na(.data[["coverage_category"]]) &
-        .data[["availability_status"]] == "expected_infeasible",
-      "not_possible",
-      .data[["coverage_category"]]
+        .data[["availability_status"]] %in% "expected_infeasible" ~
+        "not_possible",
+      !base::is.na(.data[["coverage_category"]]) &
+        !.data[["availability_status"]] %in% "available" ~
+        "not_possible",
+      .default = .data[["coverage_category"]]
     )
   ) |>
   dplyr::arrange(
@@ -662,7 +668,22 @@ file_temporal_coverage <-
 
 readr::write_csv(data_temporal_unit, file_temporal_unit)
 readr::write_csv(data_temporal_density, file_temporal_density)
-readr::write_csv(data_temporal_coverage, file_temporal_coverage)
+# The published coverage table carries the category after the availability
+#   check of the density table.
+data_temporal_coverage_published <-
+  data_temporal_coverage |>
+  dplyr::select(-"coverage_category") |>
+  dplyr::left_join(
+    data_temporal_density |>
+      dplyr::select("continent_id", "age", "coverage_category"),
+    by = dplyr::join_by(continent_id, age),
+    relationship = "one-to-one"
+  )
+
+readr::write_csv(
+  x = data_temporal_coverage_published,
+  file = file_temporal_coverage
+)
 
 base::message("Saved paleo temporal unit table: ", file_temporal_unit)
 base::message("Saved paleo temporal density: ", file_temporal_density)

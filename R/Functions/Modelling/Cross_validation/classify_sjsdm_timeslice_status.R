@@ -395,7 +395,7 @@ classify_sjsdm_timeslice_status <- function(
       .data[["name"]] %in% vec_main_summary_targets
     )
 
-  data_shared_errors <-
+  data_shared_errors_remaining <-
     data_shared_errors |>
     dplyr::filter(
       !.data[["name"]] %in% data_shared_errors_main_summary[["name"]]
@@ -403,7 +403,7 @@ classify_sjsdm_timeslice_status <- function(
 
   data_shared <-
     if (
-      base::nrow(data_shared_errors) == 0L &&
+      base::nrow(data_shared_errors_remaining) == 0L &&
         base::nrow(data_shared_errors_main_summary) > 0L
     ) {
       tibble::tibble(
@@ -415,11 +415,11 @@ classify_sjsdm_timeslice_status <- function(
         model_source = NA_character_
       )
     } else if (
-      base::nrow(data_shared_errors) > 0L
+      base::nrow(data_shared_errors_remaining) > 0L
     ) {
       list_classification_shared <-
         classify_sjsdm_unit_pipeline_error(
-          data_target_errors = data_shared_errors
+          data_target_errors = data_shared_errors_remaining
         )
       tibble::tibble(
         slice_id = NA_character_,

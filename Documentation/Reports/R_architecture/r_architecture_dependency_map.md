@@ -35,7 +35,7 @@ flowchart TD
 | scientific_reference | 2 |
 | sensitivity | 1 |
 | supplementary_or_processing | 57 |
-| test | 519 |
+| test | 520 |
 
 ## Function capabilities
 
@@ -53,7 +53,7 @@ flowchart TD
 | Modelling/Decomposition | 19 |
 | Modelling/Evaluation | 18 |
 | Modelling/Fit_inputs | 11 |
-| Modelling/Fitting | 10 |
+| Modelling/Fitting | 11 |
 | Modelling/Spatial_effects | 12 |
 | Modelling/Variance_partitioning | 10 |
 | Pipeline/Configuration | 17 |

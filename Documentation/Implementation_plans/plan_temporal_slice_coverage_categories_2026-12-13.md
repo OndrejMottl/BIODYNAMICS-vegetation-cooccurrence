@@ -40,7 +40,7 @@ Constraints:
 - **Fossil freeze** (3 Dec). Until submission:
   - no edit to the body of any function a fossil store target calls;
   - the 71 existing fits must stay valid;
-  - `Validate_model_stores.R` must show no outdated fossil target beyond the ledger rows.
+  - `Validate_model_stores.R` must show no outdated fossil target beyond the rows of the freshness register (`model_store_freshness_ledger.csv`).
 - **Thresholds are Ondřej's.** This plan prepares the diagnostics and gives a recommended value for each threshold.
 
 ## Approach
@@ -86,7 +86,7 @@ The approach has two parts.
 - `data_low_coverage_regularization_selection`: new function `resolve_sjsdm_low_coverage_regularization()`. It returns one row in the same shape as `resolve_sjsdm_regularization_for_fit()`. The slice gets a low-coverage fit only when both hold:
   - the main route gives no model: `full_model_infeasible`, or tier-pooled without an artifact of its own;
   - the relaxed rule makes the full model feasible.
-  
+
   It records `regularization_source` (`tier_pooled` or `borrowed_tier`), `source_tier`, `candidate_id` and the reason for the decision.
 - `mod_low_coverage_jsdm`: the same `fit_jsdm_model()` arguments as `mod_jsdm` (`pipe_segment_model_fit.R:68-113`), including `invisible(config_sjsdm_cv_fitting)` and the same fit budget. It is NULL unless the selection says to fit.
 - Follow-on targets, all calling existing functions: `mod_low_coverage_jsdm_selected` (`compute_jsdm_se()`), `list_low_coverage_jsdm_evaluation_fitted` (`evaluate_jsdm()`, which includes the convergence diagnostics), `list_low_coverage_jsdm_variance_partition` (`compute_jsdm_variance_partition()`) and `data_low_coverage_model_provenance` (`summarise_sjsdm_model_provenance()`).
@@ -120,7 +120,7 @@ The approach has two parts.
 - Fitting runners 07–09:
   - abort only when a slice has neither a main nor a low-coverage model and the relaxed rule says it should have one;
   - write the coverage table with the slice-status CSV.
-- With these changes, `tar_prune()` of the stale June rows is no longer needed for a clean status.
+- With these changes, `tar_prune()` of the outdated June rows is no longer needed for a clean status.
 
 ### Stage 04 and figures
 
@@ -128,7 +128,7 @@ The approach has two parts.
 - `R/02_Main_analyses/04_Synthesis/_components/04_analyse_paleo_temporal_patterns.R`:
   - Bind the low-coverage variance components to the main ones and add a `model_source` column. Today the main components are read at :99-125.
   - Join `coverage_category` into the unit table (today :153-190, where `availability_status` is hard-coded "available") and into the density table (:212-460).
-  - Build the slice list from `load_temporal_slice_ages(flag_modelled_only = FALSE)` instead of from store metadata, which still includes stale slices.
+  - Build the slice list from `load_temporal_slice_ages(flag_modelled_only = FALSE)` instead of from store metadata, which still includes outdated slices.
 - `load_paleo_temporal_slice_provenance()` also reads the low-coverage provenance (new argument `model_route`). It is a Stage 04 reader, not a store target, so it may change.
 - `R/02_Main_analyses/05_Visualisation/_components/07_plot_paleo_temporal_trajectories.R`:
   - add `coverage_category` to the `distinct()` calls (:138-145, :176-182);
@@ -142,10 +142,13 @@ Where the implementation on branch `coverage-categories` departs from the plan a
 - **Empty upstream data.** Every low-coverage target returns `NULL` when the slice's data stop upstream (for example too few samples), so the new segment adds no errors of its own. Such a slice has no coverage row; Stage 04 labels it `not_possible` when its status is `expected_infeasible`.
 - **Main-route percentage table.** When no slice of a store has a main-route model (Asia), `data_anova_components_by_age_percentage` cannot be built. `classify_sjsdm_timeslice_status()` reports this shared error as `no_model` with reason `no_main_route_models`.
 - **Runner abort rule.** The runners abort on `unexpected_error` or `not_built` in the per-slice table, which classifies every errored target of the current pipeline. The pipeline condition alone stops a run only when the coverage table could not be read, because the Asia 6500 main-route error recurs on every run by design.
-- **Density table slice list.** Kept from store metadata (it carries the `outside_window` rows from #181) rather than switched to `load_temporal_slice_ages()`. Stage 04 does not pass `vec_current_target_names`, because building the manifest per continent is slow; stale errors only matter for slices on the low-coverage route, and there they are treated as covered main-route errors.
+- **Density table slice list.** Kept from store metadata (it carries the `outside_window` rows from [#181]) rather than switched to `load_temporal_slice_ages()`. Stage 04 does not pass `vec_current_target_names`, because building the manifest per continent is slow; outdated errors only matter for slices on the low-coverage route, and there they are treated as covered main-route errors.
 - **Figure.** The coverage legend uses the labels "Good or excellent" and "Low" to fit one row. Network modularity is data-based and exists for every slice; slices with category `not_possible` are drawn as gaps in both panels. The figure stops with a message when a slice with a result has no coverage category (stores built before the low-coverage targets).
-- **Freshness ledger.** Besides the temporary rows for unbuilt targets, one row covers the Asia 6500 main-route errors and the Asia percentage table, which remain by design after the build. It expires with #207.
-- **Asia 0 ka.** The store still holds the errors of the 16 Nov 2026 build, which found 1 sample at 0 ka (10 required). The 13 Dec diagnostics on VegVault 2.0.0 show 13 sites at 0 ka, so the branch is expected to build; its category is known only after the build.
+- **Freshness register.** Besides the temporary rows for unbuilt targets, one lasting row covers the Asia 6500 main-route errors and the Asia percentage table, which remain by design after the build. It expires with [#232], the post-submission issue on Asia's own pooled regularisation.
+- **Asia 0 ka.** The store still holds the errors of the 16 Nov 2026 build, which found 1 sample at 0 ka (10 required). A count of 13 sites at 0 ka on VegVault 2.0.0 was noted on 13 Dec, but it cannot be traced to a saved diagnostic table (the 13 Dec table has no Asia 0 ka row), so the sample count is unverified until the build. If the slice has fewer than 10 samples, its targets stop upstream and Stage 04 labels it `not_possible`.
+- **Threshold changes stay in Stage 04 (14 Dec 2026, after review).** The store target `config_temporal_slice_coverage` keeps only `low_coverage_min_taxon_samples` and `low_coverage_regularization_donor_profile`; Stage 04 reads the category thresholds from the configuration directly. Changing a category threshold therefore leaves the model stores current.
+- **Low-coverage fit function (14 Dec 2026, after review).** `mod_low_coverage_jsdm` calls the new function `fit_low_coverage_jsdm_model()`, which holds the selection check and the same `fit_jsdm_model()` settings as `mod_jsdm` (including seed 900723), instead of a multi-statement target command.
+- **Category of slices without a model (14 Dec 2026, after review).** The category follows feasibility. Stage 04 marks a slice `not_possible` when its model is not available (for example a fit that failed), in the density table and in the published coverage table.
 
 ## Work order
 
@@ -164,7 +167,7 @@ Where the implementation on branch `coverage-categories` departs from the plan a
 6. **Inventories and documentation.**
    - Inventory rows, then `generate_r_architecture_inventories.R`, `generate_persisted_contract_manifest_inventory.R` and `check_r_architecture.R`.
    - `Document_functions.R`, then the Quarto render for the function pages.
-7. **Ledger rows.** Add temporary ledger rows for the targets that cannot be current until the build:
+7. **Register rows.** Add temporary freshness-register rows for the targets that cannot be current until the build:
    - the low-coverage targets in the three temporal stores (`missing_metadata`);
    - the Asia 0 ka branch and the Asia combine targets (`outdated`).
 8. **Draft PR (code)**, then an independent review with `/pr-review`.
@@ -172,7 +175,7 @@ Where the implementation on branch `coverage-categories` departs from the plan a
    - Run the fitting runners in the order Europe, America, Asia, so that Asia's donor artifact already exists.
    - Time the 3 Europe fits before starting the rest. The slices are small (13–23 sites), so each fit should take minutes, not hours; this is not yet measured.
 10. **Record PR.**
-    - Remove the ledger rows.
+    - Remove the temporary register rows.
     - Run Stage 04 and the trajectory figure.
     - Commit the coverage table, the evidence and the progress pages.
 
@@ -184,10 +187,10 @@ Where the implementation on branch `coverage-categories` departs from the plan a
 - **Before the build:**
   - `tar_outdated()` on the Europe and America stores lists only the new low-coverage targets;
   - `tar_outdated()` on the Asia store lists those plus the 0 ka branch and the Asia combine targets;
-  - `Validate_model_stores.R` shows only the ledgered `missing_metadata` rows;
+  - `Validate_model_stores.R` shows only the `missing_metadata` rows listed in the freshness register;
   - every existing `mod_jsdm_timeslice_*` keeps its hash.
 - **After the build:**
-  - `Validate_model_stores.R` passes with an empty ledger;
+  - `Validate_model_stores.R` passes with only the lasting Asia 6500 register row (expiry [#232]);
   - every low-coverage fit converged (`list_convergence_diagnostics`: slope < 0.01, median diff < 1);
   - the coverage table has 97 rows (98 if Asia 0 ka returns), and the category counts match the diagnostics table;
   - the runners' status CSVs contain no `unexpected_error`.
@@ -219,3 +222,6 @@ Claude proposed the category rule, the relaxed taxon threshold and the borrowed-
 - the category rule;
 - the relaxed taxon rule;
 - that Asia's regularisation is borrowed from America.
+
+[#181]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/181
+[#232]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/232
