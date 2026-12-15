@@ -37,22 +37,44 @@
 #'     (`model_source` `"low_coverage"` or `"none"`): its pipeline status,
 #'     with `ok` reported as `available`.
 #'   \item No metadata row for the terminal target: `missing_model`.
-#'   \item A store with coverage descriptors but none for the slice: the
-#'     slice stopped upstream, so its pipeline status decides, unless that
-#'     status is `ok`.
+#'   \item A pipeline status other than `ok`: that status.
 #'   \item A terminal target built without error: `available`.
 #'   \item Otherwise its pipeline status.
 #' }
-#' The terminal target of a slice that stopped upstream is still built,
-#' holding `NULL` without an error, which is why rule 5 precedes rule 6.
-#' Stores built before the low-coverage targets have no coverage
-#' descriptors and skip rule 5.
+#' The pipeline stores keep going after an error, so the terminal target of
+#' a slice that stopped upstream, or whose fit failed, is still built,
+#' holding `NULL` without an error. This is why rule 5 precedes rule 6. The
+#' pipeline status must therefore be judged on current targets only (see
+#' `vec_current_target_names` in [classify_sjsdm_timeslice_status()]), so
+#' that errors of retired targets do not mark a slice as failed.
 #'
 #' The coverage category is `"not_possible"` for a slice without a
 #' category that is `expected_infeasible`, and for a slice with a category
 #' whose model is not `available`; otherwise it is the slice's category.
 #' @seealso [classify_sjsdm_timeslice_status()],
 #'   [classify_temporal_slice_coverage()]
+#' @examples
+#' resolve_temporal_slice_availability(
+#'   data_slice_status = tibble::tibble(
+#'     slice_id = base::c("timeslice_500", "timeslice_1000"),
+#'     status = base::c("ok", "unexpected_error"),
+#'     reason_code = base::c(NA_character_, "unclassified_error"),
+#'     root_target = base::c(NA_character_, "mod_jsdm_timeslice_1000"),
+#'     root_error = base::c(NA_character_, "out of memory"),
+#'     model_source = "main"
+#'   ),
+#'   data_target_meta = tibble::tibble(
+#'     name = base::c(
+#'       "list_jsdm_variance_partition_timeslice_500",
+#'       "list_jsdm_variance_partition_timeslice_1000"
+#'     ),
+#'     error = NA_character_
+#'   ),
+#'   data_slice_coverage = tibble::tibble(
+#'     slice_id = base::c("timeslice_500", "timeslice_1000"),
+#'     coverage_category = base::c("excellent", "good")
+#'   )
+#' )
 #' @export
 resolve_temporal_slice_availability <- function(
     data_slice_status = NULL,
@@ -117,6 +139,7 @@ resolve_temporal_slice_availability <- function(
     msg = "terminal_target_prefix must be one string."
   )
 
+
   data_coverage_lookup <-
     if (
       base::is.null(data_slice_coverage)
@@ -130,8 +153,12 @@ resolve_temporal_slice_availability <- function(
         dplyr::select("slice_id", "coverage_category")
     }
 
-  flag_coverage_store <-
-    base::nrow(data_coverage_lookup) > 0L
+  # First metadata row of each target, as the terminal error of a slice
+  data_terminal_meta <-
+    data_target_meta |>
+    dplyr::select("name", "error") |>
+    dplyr::filter(!base::duplicated(.data[["name"]])) |>
+    dplyr::rename(terminal_error = "error")
 
   data_availability <-
     data_slice_status |>
@@ -143,97 +170,71 @@ resolve_temporal_slice_availability <- function(
       "root_error",
       "model_source"
     ) |>
-    purrr::pmap(
-      .f = function(
-          slice_id,
-          status,
-          reason_code,
-          root_target,
-          root_error,
-          model_source) {
-        target_terminal <-
-          stringr::str_c(terminal_target_prefix, slice_id)
-
-        vec_terminal_error <-
-          data_target_meta[["error"]][
-            data_target_meta[["name"]] == target_terminal
-          ]
-
-        list_status_slice <-
-          base::list(
-            status = status,
-            reason_code = reason_code,
-            root_target = root_target,
-            root_error = root_error
-          )
-
-        list_status <-
-          if (
-            slice_id %in% vec_excluded_slice_ids
-          ) {
-            base::list(
-              status = "expected_infeasible",
-              reason_code = "excluded_in_configuration",
-              root_target = NA_character_,
-              root_error = NA_character_
-            )
-          } else if (
-            status == "outside_window"
-          ) {
-            base::list(
-              status = "outside_window",
-              reason_code = reason_code,
-              root_target = NA_character_,
-              root_error = NA_character_
-            )
-          } else if (
-            base::isTRUE(model_source %in% base::c("low_coverage", "none"))
-          ) {
-            purrr::list_modify(
-              list_status_slice,
-              status = dplyr::if_else(status == "ok", "available", status)
-            )
-          } else if (
-            base::length(vec_terminal_error) == 0L
-          ) {
-            base::list(
-              status = "missing_model",
-              reason_code = NA_character_,
-              root_target = target_terminal,
-              root_error = NA_character_
-            )
-          } else if (
-            flag_coverage_store &&
-              base::is.na(model_source) &&
-              status != "ok"
-          ) {
-            list_status_slice
-          } else if (
-            base::is.na(vec_terminal_error[[1L]]) ||
-              !base::nzchar(vec_terminal_error[[1L]])
-          ) {
-            base::list(
-              status = "available",
-              reason_code = NA_character_,
-              root_target = NA_character_,
-              root_error = NA_character_
-            )
-          } else {
-            list_status_slice
-          }
-
-        tibble::tibble(
-          slice_id = slice_id,
-          availability_status = base::as.character(list_status[["status"]]),
-          infeasibility_reason = base::as.character(
-            list_status[["reason_code"]]
-          ),
-          root_target = base::as.character(list_status[["root_target"]]),
-          model_error = base::as.character(list_status[["root_error"]])
-        )
-      }
+    dplyr::mutate(
+      terminal_target = stringr::str_c(
+        terminal_target_prefix,
+        .data[["slice_id"]]
+      )
     ) |>
-    purrr::list_rbind()
+    dplyr::left_join(
+      data_terminal_meta,
+      by = dplyr::join_by("terminal_target" == "name"),
+      relationship = "one-to-one"
+    ) |>
+    dplyr::mutate(
+      availability_rule = dplyr::case_when(
+        .data[["slice_id"]] %in% vec_excluded_slice_ids ~ "excluded",
+        .data[["status"]] %in% "outside_window" ~ "outside_window",
+        .data[["model_source"]] %in% base::c("low_coverage", "none") ~
+          "low_coverage",
+        !.data[["terminal_target"]] %in% data_target_meta[["name"]] ~
+          "missing_model",
+        !.data[["status"]] %in% "ok" ~ "slice_status",
+        base::is.na(.data[["terminal_error"]]) |
+          !base::nzchar(.data[["terminal_error"]]) ~ "available",
+        .default = "slice_status"
+      ),
+      flag_slice_status = .data[["availability_rule"]] %in%
+        base::c("low_coverage", "slice_status"),
+      availability_status = dplyr::case_when(
+        .data[["availability_rule"]] == "excluded" ~ "expected_infeasible",
+        .data[["availability_rule"]] == "low_coverage" &
+          .data[["status"]] %in% "ok" ~ "available",
+        .data[["flag_slice_status"]] ~ .data[["status"]],
+        .default = .data[["availability_rule"]]
+      ),
+      infeasibility_reason = dplyr::case_when(
+        .data[["availability_rule"]] == "excluded" ~
+          "excluded_in_configuration",
+        .data[["availability_rule"]] == "outside_window" ~
+          .data[["reason_code"]],
+        .data[["flag_slice_status"]] ~ .data[["reason_code"]],
+        .default = NA_character_
+      ),
+      root_target = dplyr::case_when(
+        .data[["availability_rule"]] == "missing_model" ~
+          .data[["terminal_target"]],
+        .data[["flag_slice_status"]] ~ .data[["root_target"]],
+        .default = NA_character_
+      ),
+      model_error = dplyr::case_when(
+        .data[["flag_slice_status"]] ~ .data[["root_error"]],
+        .default = NA_character_
+      )
+    ) |>
+    dplyr::select(
+      "slice_id",
+      "availability_status",
+      "infeasibility_reason",
+      "root_target",
+      "model_error"
+    ) |>
+    dplyr::mutate(
+      dplyr::across(
+        .cols = -"slice_id",
+        .fns = base::as.character
+      )
+    )
 
   res <-
     data_availability |>

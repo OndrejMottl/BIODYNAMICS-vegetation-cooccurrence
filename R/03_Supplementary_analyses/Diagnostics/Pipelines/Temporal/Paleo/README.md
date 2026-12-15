@@ -26,7 +26,7 @@ Project dependencies and `Data/Input/spatial_grid.csv` must be available. Run th
 
 ## Outputs and interpretation
 
-The workflow prints per-continent status, convergence, and R2 summaries and creates convergence plot grids in the active R graphics device. It does not write a canonical report or mutate stores. `diagnose_temporal_slice_coverage.R` writes `Documentation/Reports/Model_evaluation/temporal_slice_coverage_2026-12/temporal_slice_coverage_diagnostics.csv` and reads the stores only. Comparisons are descriptive and do not replace out-of-sample model evaluation.
+The workflow prints per-continent status, convergence, and R2 summaries and creates convergence plot grids in the active R graphics device. It does not write a reference report or mutate stores. `diagnose_temporal_slice_coverage.R` writes `Documentation/Reports/Model_evaluation/temporal_slice_coverage_2026-12/temporal_slice_coverage_diagnostics.csv` and reads the stores only. Comparisons are descriptive and do not replace out-of-sample model evaluation.
 
 ## Regeneration and retirement
 

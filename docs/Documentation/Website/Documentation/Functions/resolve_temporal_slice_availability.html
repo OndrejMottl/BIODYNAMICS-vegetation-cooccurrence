@@ -3036,7 +3036,7 @@ No metadata row for the terminal target: ‘missing_model’.
 </li>
 <li>
 <p>
-A store with coverage descriptors but none for the slice: the slice stopped upstream, so its pipeline status decides, unless that status is ‘ok’.
+A pipeline status other than ‘ok’: that status.
 </p>
 </li>
 <li>
@@ -3051,7 +3051,7 @@ Otherwise its pipeline status.
 </li>
 </ol>
 <p>
-The terminal target of a slice that stopped upstream is still built, holding ‘NULL’ without an error, which is why rule 5 precedes rule 6. Stores built before the low-coverage targets have no coverage descriptors and skip rule 5.
+The pipeline stores keep going after an error, so the terminal target of a slice that stopped upstream, or whose fit failed, is still built, holding ‘NULL’ without an error. This is why rule 5 precedes rule 6. The pipeline status must therefore be judged on current targets only (see ‘vec_current_target_names’ in [classify_sjsdm_timeslice_status()]), so that errors of retired targets do not mark a slice as failed.
 </p>
 <p>
 The coverage category is ‘"not_possible"’ for a slice without a category that is ‘expected_infeasible’, and for a slice with a category whose model is not ‘available’; otherwise it is the slice’s category.
@@ -3068,6 +3068,31 @@ See Also
 <p>
 [classify_sjsdm_timeslice_status()], [classify_temporal_slice_coverage()]
 </p>
+<h3 class="anchored">
+Examples
+</h3>
+<pre><code class="language-R">resolve_temporal_slice_availability(
+  data_slice_status = tibble::tibble(
+    slice_id = base::c("timeslice_500", "timeslice_1000"),
+    status = base::c("ok", "unexpected_error"),
+    reason_code = base::c(NA_character_, "unclassified_error"),
+    root_target = base::c(NA_character_, "mod_jsdm_timeslice_1000"),
+    root_error = base::c(NA_character_, "out of memory"),
+    model_source = "main"
+  ),
+  data_target_meta = tibble::tibble(
+    name = base::c(
+      "list_jsdm_variance_partition_timeslice_500",
+      "list_jsdm_variance_partition_timeslice_1000"
+    ),
+    error = NA_character_
+  ),
+  data_slice_coverage = tibble::tibble(
+    slice_id = base::c("timeslice_500", "timeslice_1000"),
+    coverage_category = base::c("excellent", "good")
+  )
+)
+</code></pre>
 </main>
 </div>
 

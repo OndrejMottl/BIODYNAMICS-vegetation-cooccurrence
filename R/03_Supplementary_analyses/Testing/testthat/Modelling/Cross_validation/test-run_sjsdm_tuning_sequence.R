@@ -239,7 +239,7 @@ testthat::test_that("temporal tuning drops expected infeasible slices only", {
   )
 })
 
-testthat::test_that("temporal tuning ignores errors recorded before the round", {
+testthat::test_that("temporal tuning ignores errors from before the round", {
   vec_unit_requests <- NULL
   flag_tier_called <- FALSE
 

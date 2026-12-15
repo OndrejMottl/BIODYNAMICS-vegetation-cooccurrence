@@ -119,7 +119,7 @@ path_store <-
 #   current pipeline are classified.
 vec_current_target_names <-
   targets::tar_manifest(
-    script = "R/Pipelines/pipeline_paleo_temporal.R",
+    script = here::here("R/Pipelines/pipeline_paleo_temporal.R"),
     fields = "name"
   ) |>
   dplyr::pull("name")

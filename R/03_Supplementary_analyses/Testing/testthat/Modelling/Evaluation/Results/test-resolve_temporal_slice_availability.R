@@ -332,3 +332,66 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "a failed main-route fit is not available, with or without categories",
+  {
+    # The pipeline runs with error = "null": a failed fit leaves the
+    #   terminal target built, holding NULL without an error.
+    data_slice_status <-
+      tibble::tibble(
+        slice_id = base::c("timeslice_500", "timeslice_1000"),
+        status = base::c("unexpected_error", "ok"),
+        reason_code = base::c("unclassified_error", NA_character_),
+        root_target = base::c("mod_jsdm_timeslice_500", NA_character_),
+        root_error = base::c("out of memory", NA_character_),
+        model_source = "main"
+      )
+
+    data_target_meta <-
+      tibble::tibble(
+        name = base::c(
+          "mod_jsdm_timeslice_500",
+          "list_jsdm_variance_partition_timeslice_500",
+          "list_jsdm_variance_partition_timeslice_1000"
+        ),
+        error = base::c("out of memory", NA_character_, NA_character_)
+      )
+
+    res_coverage <-
+      resolve_temporal_slice_availability(
+        data_slice_status = data_slice_status,
+        data_target_meta = data_target_meta,
+        data_slice_coverage = tibble::tibble(
+          slice_id = base::c("timeslice_500", "timeslice_1000"),
+          coverage_category = "excellent"
+        )
+      )
+
+    res_no_coverage <-
+      resolve_temporal_slice_availability(
+        data_slice_status = dplyr::mutate(
+          data_slice_status,
+          model_source = NA_character_
+        ),
+        data_target_meta = data_target_meta
+      )
+
+    testthat::expect_equal(
+      res_coverage[["availability_status"]],
+      base::c("unexpected_error", "available")
+    )
+    testthat::expect_equal(
+      res_coverage[["model_error"]],
+      base::c("out of memory", NA_character_)
+    )
+    testthat::expect_equal(
+      res_coverage[["coverage_category"]],
+      base::c("not_possible", "excellent")
+    )
+    testthat::expect_equal(
+      res_no_coverage[["availability_status"]],
+      base::c("unexpected_error", "available")
+    )
+  }
+)

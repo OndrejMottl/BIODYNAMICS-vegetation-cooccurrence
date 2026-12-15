@@ -157,6 +157,9 @@ Where the implementation on branch `coverage-categories` departs from the plan a
   - *Stage 04 status.* Stage 04 filters the store metadata to the current targets before classifying slices. The per-slice availability and category rules moved into the new tested function `resolve_temporal_slice_availability()`, whose test includes a slice with errors of a retired target.
   - *Covered errors.* For a slice with a low-coverage model, only errors of the main fitting chain (cross-validation, regularisation selection and `mod_jsdm*` targets) count as covered; an error in its data or network-metric targets is still reported.
   - *Donor profile.* `load_sjsdm_donor_tier_tuning_artifact()` checks its configuration file and reader and stops with a clear message when the donor profile lacks `target_store` or the tier identifier.
+- **Fourth review (15 Dec 2026).**
+  - *Failed main-route fits.* A slice whose pipeline status is not `ok` takes that status in Stage 04 for every model route, not only for slices without a coverage row, so a failed `mod_jsdm` (built as `NULL` without an error on its terminal target) is no longer published as available and its category becomes `not_possible`. Judging only current targets makes this safe. On the current stores this changes one row: Asia 6500, which has no model until its low-coverage fit is built, is now `unexpected_error` instead of available.
+  - *Form.* `resolve_temporal_slice_availability()` applies its rules with vectorised `dplyr::case_when()` calls instead of a per-row anonymous function, and has an example.
 
 ## Work order
 

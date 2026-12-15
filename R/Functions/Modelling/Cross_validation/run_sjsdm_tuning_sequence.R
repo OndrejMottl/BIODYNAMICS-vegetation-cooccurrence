@@ -55,8 +55,9 @@
 #' and only feasible slices are tuned, while an unexpected error in any slice
 #' still blocks tier selection. Only errors recorded since the start of the
 #' round are classified; errors of retired targets or of targets outside the
-#' round keep their earlier time and are ignored. The feasible store-target pairs are written to
-#' the tier requests file, so tier pooling reads only feasible slices.
+#' round keep their earlier time and are ignored. The feasible store-target
+#' pairs are written to the tier requests file, so tier pooling reads only
+#' feasible slices.
 #' @return
 #' Invisible `NULL`. Pipeline stores contain the durable results. Unit-level
 #' failures are reported and skipped; successful units continue.
