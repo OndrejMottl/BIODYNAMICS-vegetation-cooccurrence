@@ -1,0 +1,124 @@
+continent_id,age,availability_status,coverage_category,modularity_q,coverage_band
+america,20000,outside_window,NA,NA,NA
+america,19500,available,low,0.31493827160493815,Low
+america,19000,available,low,0.29182413706223215,Low
+america,18500,available,good,0.27154075083366197,Good or excellent
+america,18000,available,low,0.28251811911347635,Low
+america,17500,available,good,0.2772937950447716,Good or excellent
+america,17000,available,good,0.27184027777777764,Good or excellent
+america,16500,available,good,0.2648347272003184,Good or excellent
+america,16000,available,good,0.25275840421048984,Good or excellent
+america,15500,available,good,0.2426521966984014,Good or excellent
+america,15000,available,good,0.2335056236898624,Good or excellent
+america,14500,available,good,0.2427578440953846,Good or excellent
+america,14000,available,good,0.2388062017253352,Good or excellent
+america,13500,available,good,0.22079606346823416,Good or excellent
+america,13000,available,good,0.2212171949726139,Good or excellent
+america,12500,available,good,0.23121589534959727,Good or excellent
+america,12000,available,excellent,0.2285053090816249,Good or excellent
+america,11500,available,excellent,0.22709029056521204,Good or excellent
+america,11000,available,excellent,0.24720606774547033,Good or excellent
+america,10500,available,excellent,0.2509325687299725,Good or excellent
+america,10000,available,excellent,0.2647655024670284,Good or excellent
+america,9500,available,excellent,0.25574688311478483,Good or excellent
+america,9000,available,excellent,0.2640927952631725,Good or excellent
+america,8500,available,excellent,0.27625465354196815,Good or excellent
+america,8000,available,excellent,0.2847132325258181,Good or excellent
+america,7500,available,excellent,0.2861337739742551,Good or excellent
+america,7000,available,excellent,0.2917842498451501,Good or excellent
+america,6500,available,excellent,0.2929008018978493,Good or excellent
+america,6000,available,excellent,0.2893681278931962,Good or excellent
+america,5500,available,excellent,0.28755260416666006,Good or excellent
+america,5000,available,excellent,0.28364593017275425,Good or excellent
+america,4500,available,excellent,0.28629662342289813,Good or excellent
+america,4000,available,excellent,0.28932711984221016,Good or excellent
+america,3500,available,excellent,0.28684875411199623,Good or excellent
+america,3000,available,excellent,0.28426144660180774,Good or excellent
+america,2500,available,excellent,0.2743841201681058,Good or excellent
+america,2000,available,excellent,0.2745521582514006,Good or excellent
+america,1500,available,excellent,0.271560516120006,Good or excellent
+america,1000,available,excellent,0.26784790461703223,Good or excellent
+america,500,available,excellent,0.266575189060091,Good or excellent
+america,0,available,low,0.29608888888888885,Low
+asia,20000,outside_window,NA,NA,NA
+asia,19500,outside_window,NA,NA,NA
+asia,19000,outside_window,NA,NA,NA
+asia,18500,outside_window,NA,NA,NA
+asia,18000,outside_window,NA,NA,NA
+asia,17500,outside_window,NA,NA,NA
+asia,17000,outside_window,NA,NA,NA
+asia,16500,outside_window,NA,NA,NA
+asia,16000,outside_window,NA,NA,NA
+asia,15500,outside_window,NA,NA,NA
+asia,15000,outside_window,NA,NA,NA
+asia,14500,outside_window,NA,NA,NA
+asia,14000,outside_window,NA,NA,NA
+asia,13500,outside_window,NA,NA,NA
+asia,13000,outside_window,NA,NA,NA
+asia,12500,outside_window,NA,NA,NA
+asia,12000,outside_window,NA,NA,NA
+asia,11500,outside_window,NA,NA,NA
+asia,11000,outside_window,NA,NA,NA
+asia,10500,available,low,0.2092,Low
+asia,10000,available,low,0.20775623268698065,Low
+asia,9500,available,low,0.2292768959435628,Low
+asia,9000,available,low,0.2236328125,Low
+asia,8500,available,low,0.1905777777777778,Low
+asia,8000,available,low,0.22783933518005556,Low
+asia,7500,available,low,0.1975308641975308,Low
+asia,7000,available,low,0.1991213151927438,Low
+asia,6500,available,low,0.19913053978988052,Low
+asia,6000,no_model,not_possible,NA,NA
+asia,5500,available,low,0.2126200274348423,Low
+asia,5000,available,low,0.214144185337601,Low
+asia,4500,available,low,0.19348296376419685,Low
+asia,4000,available,low,0.1823979591836735,Low
+asia,3500,available,low,0.1889172335600907,Low
+asia,3000,available,low,0.232421875,Low
+asia,2500,available,low,0.2392578125,Low
+asia,2000,available,low,0.237217598097503,Low
+asia,1500,available,low,0.23803329864724257,Low
+asia,1000,no_model,not_possible,NA,NA
+asia,500,no_model,not_possible,NA,NA
+asia,0,expected_infeasible,not_possible,NA,NA
+europe,20000,outside_window,NA,NA,NA
+europe,19500,outside_window,NA,NA,NA
+europe,19000,outside_window,NA,NA,NA
+europe,18500,outside_window,NA,NA,NA
+europe,18000,outside_window,NA,NA,NA
+europe,17500,available,low,0.39802289281997927,Low
+europe,17000,available,low,0.32088846880907385,Low
+europe,16500,available,low,0.3585069444444446,Low
+europe,16000,available,good,0.2927944675788222,Good or excellent
+europe,15500,available,good,0.28470123456790114,Good or excellent
+europe,15000,available,good,0.2770759625390221,Good or excellent
+europe,14500,available,good,0.3319763891715861,Good or excellent
+europe,14000,available,good,0.2670800971959262,Good or excellent
+europe,13500,available,good,0.28378224852070827,Good or excellent
+europe,13000,available,good,0.28800406445057464,Good or excellent
+europe,12500,available,good,0.2894644991034932,Good or excellent
+europe,12000,available,good,0.2755711547262051,Good or excellent
+europe,11500,available,good,0.2775970481336615,Good or excellent
+europe,11000,available,good,0.2805301599290277,Good or excellent
+europe,10500,available,excellent,0.24193329340034408,Good or excellent
+europe,10000,available,good,0.21735354465949244,Good or excellent
+europe,9500,available,good,0.19918691601864155,Good or excellent
+europe,9000,available,excellent,0.1940427383962956,Good or excellent
+europe,8500,available,excellent,0.1895819019773116,Good or excellent
+europe,8000,available,excellent,0.17813197010576146,Good or excellent
+europe,7500,available,excellent,0.17416906650093808,Good or excellent
+europe,7000,available,excellent,0.16805028566778418,Good or excellent
+europe,6500,available,excellent,0.16886366428577887,Good or excellent
+europe,6000,available,excellent,0.16618564400295316,Good or excellent
+europe,5500,available,excellent,0.1730138841530746,Good or excellent
+europe,5000,available,excellent,0.17092107775259813,Good or excellent
+europe,4500,available,excellent,0.17995697859363677,Good or excellent
+europe,4000,available,excellent,0.1882370113659962,Good or excellent
+europe,3500,available,excellent,0.1832834553843377,Good or excellent
+europe,3000,available,excellent,0.1877637581039432,Good or excellent
+europe,2500,available,excellent,0.1855420334874158,Good or excellent
+europe,2000,available,excellent,0.18636415952719976,Good or excellent
+europe,1500,available,excellent,0.19052716814777437,Good or excellent
+europe,1000,available,excellent,0.188160934684106,Good or excellent
+europe,500,available,excellent,0.2022831437009275,Good or excellent
+europe,0,available,good,0.2604108452302323,Good or excellent
