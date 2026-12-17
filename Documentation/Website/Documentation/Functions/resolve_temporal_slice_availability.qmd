@@ -1,0 +1,168 @@
+---
+format: html
+title: resolve_temporal_slice_availability()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>resolve_temporal_slice_availability</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Resolve the Model Availability and Coverage of Temporal Slices</h2>
+
+<h3>Description</h3>
+
+<p>Combines the per-slice pipeline status, the metadata of each slice's
+terminal model target, and the slice coverage categories into one
+availability status and one checked coverage category per slice, as
+published in the temporal synthesis tables.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>resolve_temporal_slice_availability(
+  data_slice_status = NULL,
+  data_target_meta = NULL,
+  data_slice_coverage = NULL,
+  vec_excluded_slice_ids = base::character(),
+  terminal_target_prefix = "list_jsdm_variance_partition_"
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_slice_status">data_slice_status</code></td>
+<td>
+<p>Data frame with one row per slice, as returned by
+[classify_sjsdm_timeslice_status()] without its shared row: columns
+'slice_id', 'status', 'reason_code', 'root_target', 'root_error', and
+'model_source'. 'slice_id' must be unique and not missing.</p>
+</td></tr>
+<tr><td><code id="data_target_meta">data_target_meta</code></td>
+<td>
+<p>Data frame of target metadata with columns 'name' and 'error', for
+example from [targets::tar_meta()]. Only the rows of the terminal
+targets '&lt;terminal_target_prefix&gt;&lt;slice_id&gt;' are used.</p>
+</td></tr>
+<tr><td><code id="data_slice_coverage">data_slice_coverage</code></td>
+<td>
+<p>Optional data frame with columns 'slice_id' and 'coverage_category', as
+returned by [classify_temporal_slice_coverage()]. 'NULL' (default) means
+the store has no coverage descriptors.</p>
+</td></tr>
+<tr><td><code id="vec_excluded_slice_ids">vec_excluded_slice_ids</code></td>
+<td>
+<p>Character vector of the slices excluded in the configuration profile.
+Default: none.</p>
+</td></tr>
+<tr><td><code id="terminal_target_prefix">terminal_target_prefix</code></td>
+<td>
+<p>Single string. Prefix of the terminal main-route target of each slice.
+Default: '&quot;list_jsdm_variance_partition_&quot;'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The availability of each slice is the first rule that applies:
+</p>
+
+<ol>
+<li><p> Excluded in the profile: 'expected_infeasible', reason
+'excluded_in_configuration'.
+</p>
+</li>
+<li><p> Outside the modelled window: 'outside_window'.
+</p>
+</li>
+<li><p> A low-coverage slice or a slice without a model
+('model_source' '&quot;low_coverage&quot;' or '&quot;none&quot;'): its pipeline status,
+with 'ok' reported as 'available'.
+</p>
+</li>
+<li><p> No metadata row for the terminal target: 'missing_model'.
+</p>
+</li>
+<li><p> A pipeline status other than 'ok': that status.
+</p>
+</li>
+<li><p> A terminal target built without error: 'available'.
+</p>
+</li>
+<li><p> Otherwise its pipeline status.
+</p>
+</li></ol>
+
+<p>The pipeline stores keep going after an error, so the terminal target of
+a slice that stopped upstream, or whose fit failed, is still built,
+holding 'NULL' without an error. This is why rule 5 precedes rule 6. The
+pipeline status must therefore be judged on current targets only (see
+'vec_current_target_names' in [classify_sjsdm_timeslice_status()]), so
+that errors of retired targets do not mark a slice as failed.
+</p>
+<p>The coverage category is '&quot;not_possible&quot;' for a slice without a
+category that is 'expected_infeasible', and for a slice with a category
+whose model is not &lsquo;available'; otherwise it is the slice&rsquo;s category.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per row of 'data_slice_status' and columns
+'slice_id', 'availability_status', 'infeasibility_reason',
+'root_target', 'model_error', and 'coverage_category'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[classify_sjsdm_timeslice_status()],
+[classify_temporal_slice_coverage()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>resolve_temporal_slice_availability(
+  data_slice_status = tibble::tibble(
+    slice_id = base::c("timeslice_500", "timeslice_1000"),
+    status = base::c("ok", "unexpected_error"),
+    reason_code = base::c(NA_character_, "unclassified_error"),
+    root_target = base::c(NA_character_, "mod_jsdm_timeslice_1000"),
+    root_error = base::c(NA_character_, "out of memory"),
+    model_source = "main"
+  ),
+  data_target_meta = tibble::tibble(
+    name = base::c(
+      "list_jsdm_variance_partition_timeslice_500",
+      "list_jsdm_variance_partition_timeslice_1000"
+    ),
+    error = NA_character_
+  ),
+  data_slice_coverage = tibble::tibble(
+    slice_id = base::c("timeslice_500", "timeslice_1000"),
+    coverage_category = base::c("excellent", "good")
+  )
+)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

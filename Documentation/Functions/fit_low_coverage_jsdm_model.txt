@@ -1,0 +1,84 @@
+Fit the Low-Coverage JSDM Model of a Temporal Slice
+
+Description:
+
+     Fits the full-data JSDM of a slice that has no model on the main
+     route but a feasible full model under the relaxed taxon rule. The
+     fit uses the same settings as the main-route fit, with the
+     regularisation chosen by
+     [resolve_sjsdm_low_coverage_regularization()].
+
+Usage:
+
+     fit_low_coverage_jsdm_model(
+       data_to_fit = NULL,
+       data_regularization_selection = NULL,
+       formula_environment = NULL,
+       config_model_fitting = NULL,
+       config_sjsdm_cv_fitting = NULL,
+       fit_model_function = fit_jsdm_model,
+       verbose = TRUE
+     )
+
+Arguments:
+
+data_to_fit: Model input of the slice, passed to `fit_model_function`
+          as `data_to_fit`. Not inspected when no fit is made.
+
+data_regularization_selection: `NULL` or a one-row table from
+          [resolve_sjsdm_low_coverage_regularization()] with
+          `selection_status`, `alpha_cov`, `alpha_coef`,
+          `alpha_spatial`, `lambda_cov`, `lambda_coef`, and
+          `lambda_spatial`.
+
+formula_environment: Formula of the abiotic predictors, passed as
+          `sel_abiotic_formula`.
+
+config_model_fitting: Named list of model-fitting settings with
+          `use_spatial`, `error_family`, `n_cores`, `n_sampling`,
+          `n_iter`, `n_step_size`, `n_early_stopping`, and a
+          `cross_validation` list holding `fit_seed` and `fit_device`.
+
+config_sjsdm_cv_fitting: Named list holding the calibrated CV fitting
+          configuration. No value is taken from it; it is required so
+          that the pipeline target rebuilds the fit when the calibrated
+          fit budget changes, as for the main-route fit.
+
+fit_model_function: Injectable model fitter. Defaults to
+          [fit_jsdm_model()].
+
+ verbose: Logical. Passed to `fit_model_function` to print fitting
+          progress. Defaults to `TRUE`.
+
+Details:
+
+     The seed and the device are read from the `cross_validation`
+     settings (`fit_seed`, `fit_device`); in the project configuration
+     they equal the values of the main-route fit (seed 900723, GPU), so
+     that main-route and low-coverage models are fitted alike. Standard
+     errors are computed in a separate step (`compute_se = FALSE`).
+
+Value:
+
+     The fitted model returned by `fit_model_function`, or `NULL` when
+     `data_regularization_selection` is `NULL` or its
+     `selection_status` is not `"selected"`.
+
+See Also:
+
+     [fit_jsdm_model()], [resolve_sjsdm_low_coverage_regularization()]
+
+Examples:
+
+     ## Not run:
+
+     fit_low_coverage_jsdm_model(
+       data_to_fit = data_model_input,
+       data_regularization_selection =
+         data_low_coverage_regularization_selection,
+       formula_environment = formula_jsdm_environment,
+       config_model_fitting = config_model_fitting,
+       config_sjsdm_cv_fitting = config_sjsdm_cv_fitting,
+       verbose = TRUE
+     )
+     ## End(Not run)

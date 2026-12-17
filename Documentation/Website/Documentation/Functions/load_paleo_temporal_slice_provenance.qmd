@@ -34,6 +34,7 @@ variance partition.
 
 <pre><code class='language-R'>load_paleo_temporal_slice_provenance(
   store_path,
+  model_route = base::c("main", "low_coverage"),
   read_target_fn = targets::tar_read_raw,
   meta_fn = targets::tar_meta
 )
@@ -46,6 +47,12 @@ variance partition.
 <tr><td><code id="store_path">store_path</code></td>
 <td>
 <p>Path to one 'pipeline_paleo_temporal' targets store.</p>
+</td></tr>
+<tr><td><code id="model_route">model_route</code></td>
+<td>
+<p>Which model of each slice to read: '&quot;main&quot;' (default) for the model
+fitted with the slice's own regularisation route, or '&quot;low_coverage&quot;' for
+the low-coverage model fitted under the relaxed taxon rule.</p>
 </td></tr>
 <tr><td><code id="read_target_fn">read_target_fn</code></td>
 <td>
@@ -61,10 +68,14 @@ variance partition.
 <h3>Details</h3>
 
 <p>Slices are taken from the 'data_sample_ids_timeslice_&lt;age&gt;' targets.
-Provenance comes from 'data_sjsdm_cv_model_provenance_timeslice_&lt;age&gt;';
-build times are the metadata 'time' of 'mod_jsdm_selected_timeslice_&lt;age&gt;'
-and 'list_jsdm_variance_partition_timeslice_&lt;age&gt;'. Targets that errored
-are treated as absent.
+On the main route, provenance comes from
+'data_sjsdm_cv_model_provenance_timeslice_&lt;age&gt;'; build times are the
+metadata 'time' of 'mod_jsdm_selected_timeslice_&lt;age&gt;' and
+'list_jsdm_variance_partition_timeslice_&lt;age&gt;'. On the low-coverage route
+the targets are 'data_low_coverage_model_provenance_',
+'mod_low_coverage_jsdm_selected_', and
+'list_low_coverage_jsdm_variance_partition_'. Targets that errored are
+treated as absent.
 </p>
 
 

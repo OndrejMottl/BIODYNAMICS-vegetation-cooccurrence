@@ -9,6 +9,18 @@ project_paleo_temporal_europe:
   #   extraction window because it feeds the age interpolation.
   temporal_slices:
     age_window: !expr c(0, 17500)
+    # Data-coverage categories of the slices and the low-coverage route.
+    #   A slice that fails the main informative-taxon rule is still fitted
+    #   when enough taxa occur at min_n_cores sites with at least
+    #   low_coverage_min_taxon_samples presences; its regularisation comes
+    #   from the region's pooled CV or, when the region has none, from the
+    #   donor profile. Excellent slices have their own CV and at least the
+    #   given locations and informative taxa (main rule).
+    coverage:
+      low_coverage_min_taxon_samples: 5
+      low_coverage_regularization_donor_profile: ~
+      excellent_min_locations: 200
+      excellent_min_informative_taxa: 20
   vegvault_data:
     x_lim: !expr c(-10, 40)
     y_lim: !expr c(35, 70)
@@ -58,6 +70,13 @@ project_paleo_temporal_america:
   #   extraction window because it feeds the age interpolation.
   temporal_slices:
     age_window: !expr c(0, 19500)
+    # Data-coverage categories and the low-coverage route; see the
+    #   European profile.
+    coverage:
+      low_coverage_min_taxon_samples: 5
+      low_coverage_regularization_donor_profile: ~
+      excellent_min_locations: 200
+      excellent_min_informative_taxa: 20
   vegvault_data:
     x_lim: !expr c(-130, -60)
     y_lim: !expr c(30, 70)
@@ -107,9 +126,15 @@ project_paleo_temporal_asia:
   #   extraction window because it feeds the age interpolation.
   temporal_slices:
     age_window: !expr c(0, 10500)
-    # 0 ka has 1 sample (min_n_samples is 10). An infeasible slice aborts
-    #   the whole temporal build at its tuning branches, so it is excluded.
-    excluded_ages: !expr c(0)
+    # Data-coverage categories and the low-coverage route; see the
+    #   European profile. No Asian slice supports its own CV, so Asia has
+    #   no pooled regularisation and borrows the American one (same
+    #   candidate table and model context).
+    coverage:
+      low_coverage_min_taxon_samples: 5
+      low_coverage_regularization_donor_profile: project_paleo_temporal_america
+      excellent_min_locations: 200
+      excellent_min_informative_taxa: 20
   vegvault_data:
     x_lim: !expr c(60, 140)
     y_lim: !expr c(50, 75)

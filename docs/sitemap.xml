@@ -206,7 +206,7 @@
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/run_sjsdm_cv_preparation_sequence.html</loc>
-    <lastmod>2026-11-26T20:38:54.004Z</lastmod>
+    <lastmod>2026-12-13T13:06:28.726Z</lastmod>
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/run_sjsdm_cv_calibration_benchmark.html</loc>
@@ -442,7 +442,7 @@
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/load_paleo_temporal_slice_provenance.html</loc>
-    <lastmod>2026-11-27T17:37:18.251Z</lastmod>
+    <lastmod>2026-12-13T13:06:29.902Z</lastmod>
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/load_model_tuning_parameter_for_scale_and_resolution.html</loc>
@@ -702,7 +702,7 @@
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/classify_sjsdm_timeslice_status.html</loc>
-    <lastmod>2026-11-26T20:38:53.137Z</lastmod>
+    <lastmod>2026-12-15T10:33:30.287Z</lastmod>
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/classify_dataset_prefix.html</loc>
@@ -1234,7 +1234,7 @@
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/extract_new_target_errors.html</loc>
-    <lastmod>2026-11-26T20:38:56.109Z</lastmod>
+    <lastmod>2026-12-13T13:06:30.860Z</lastmod>
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/extract_sample_ages.html</loc>
@@ -1582,7 +1582,7 @@
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/run_sjsdm_tuning_sequence.html</loc>
-    <lastmod>2026-11-26T20:38:54.151Z</lastmod>
+    <lastmod>2026-12-15T14:33:03.867Z</lastmod>
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/run_sjsdm_tuning_unit_round.html</loc>
@@ -1807,5 +1807,29 @@
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/evaluate_sjsdm_cv_confirmation_switch.html</loc>
     <lastmod>2026-12-08T07:38:55.125Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/classify_temporal_slice_coverage.html</loc>
+    <lastmod>2026-12-13T13:06:29.886Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/load_sjsdm_donor_tier_tuning_artifact.html</loc>
+    <lastmod>2026-12-15T10:33:30.732Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/resolve_sjsdm_low_coverage_regularization.html</loc>
+    <lastmod>2026-12-13T13:06:28.598Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/summarise_temporal_slice_coverage.html</loc>
+    <lastmod>2026-12-13T13:06:29.267Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/fit_low_coverage_jsdm_model.html</loc>
+    <lastmod>2026-12-15T08:21:23.694Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/resolve_temporal_slice_availability.html</loc>
+    <lastmod>2026-12-15T14:33:05.044Z</lastmod>
   </url>
 </urlset>

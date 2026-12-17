@@ -1,0 +1,73 @@
+Classify the Data Coverage of Temporal Slices
+
+Description:
+
+     Assigns each time slice one of four data-coverage categories from
+     the route that gives it a model and the size of its data.
+
+Usage:
+
+     classify_temporal_slice_coverage(
+       data_slice_coverage = NULL,
+       excellent_min_locations = NULL,
+       excellent_min_informative_taxa = NULL
+     )
+
+Arguments:
+
+data_slice_coverage: Data frame with one row per slice, as built by
+          [summarise_temporal_slice_coverage()], with at least
+          `model_source`, `cv_feasibility_status`, `n_locations`, and
+          `n_taxa_informative`.
+
+excellent_min_locations: Positive number. Minimum locations (sites) of
+          an excellent slice.
+
+excellent_min_informative_taxa: Positive number. Minimum taxa passing
+          the main informative-taxon rule in an excellent slice.
+
+Details:
+
+     The categories are:
+
+     `"not_possible"` No model (`model_source` is `"none"`).
+
+     `"low"` A model without the slice's own cross-validation: a
+          low-coverage model, or a main-route model whose
+          regularization was pooled from other slices.
+
+     `"excellent"` A main-route model with its own cross-validation
+          (`grouped_kfold_feasible` or
+          `leave_one_location_out_required`) and at least
+          `excellent_min_locations` locations and
+          `excellent_min_informative_taxa` informative taxa.
+
+     `"good"` Any other main-route model with its own cross-validation.
+
+Value:
+
+     `data_slice_coverage` with an added character column
+     `coverage_category`, one of `"excellent"`, `"good"`, `"low"`, or
+     `"not_possible"`.
+
+See Also:
+
+     [summarise_temporal_slice_coverage()]
+
+Examples:
+
+     classify_temporal_slice_coverage(
+       data_slice_coverage = tibble::tibble(
+         model_source = c("main", "main", "low_coverage", "none"),
+         cv_feasibility_status = c(
+           "grouped_kfold_feasible",
+           "grouped_kfold_feasible",
+           "full_model_infeasible",
+           "full_model_infeasible"
+         ),
+         n_locations = c(500L, 40L, 20L, 16L),
+         n_taxa_informative = c(30L, 10L, 3L, 2L)
+       ),
+       excellent_min_locations = 200,
+       excellent_min_informative_taxa = 20
+     )

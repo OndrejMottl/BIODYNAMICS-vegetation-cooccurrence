@@ -83,9 +83,12 @@ path_pipe_parts <-
 #   so it must come before pipe_segment_model_input and model prep.
 # pipe_segment_model_summary_by_age references targets_models_by_age, so it
 #   is sourced AFTER that object is built (see section 1.3 below).
+# pipe_segment_model_low_coverage_by_age likewise indexes
+#   targets_models_by_age and is sourced after it.
 c(
   "pipe_segment_config_common.R",
   "pipe_segment_config_model.R",
+  "pipe_segment_config_temporal_slice_coverage.R",
   "pipe_segment_vegvault_extract.R",
   "pipe_segment_community_extract.R",
   "pipe_segment_taxa_classification.R",
@@ -103,7 +106,8 @@ c(
   "pipe_segment_model_assemble.R",
   "pipe_segment_model_fit.R",
   "pipe_segment_model_anova.R",
-  "pipe_segment_network_metrics.R"
+  "pipe_segment_network_metrics.R",
+  "pipe_segment_model_low_coverage.R"
 ) %>%
   rlang::set_names() %>%
   purrr::walk(
@@ -136,7 +140,8 @@ targets_per_age_slice <-
     pipe_segment_model_assemble,
     pipe_segment_model_fit,
     pipe_segment_model_anova,
-    pipe_segment_network_metrics
+    pipe_segment_network_metrics,
+    pipe_segment_model_low_coverage
   )
 
 targets_models_by_age <-
@@ -161,6 +166,11 @@ source(
   local = TRUE
 )
 
+source(
+  file = file.path(path_pipe_parts, "pipe_segment_model_low_coverage_by_age.R"),
+  local = TRUE
+)
+
 #--------------------------------------------------#
 ## 1.3 Combine all targets into the pipeline -----
 #--------------------------------------------------#
@@ -168,6 +178,7 @@ source(
 list(
   pipe_segment_config_common,
   pipe_segment_config_model,
+  pipe_segment_config_temporal_slice_coverage,
   pipe_segment_vegvault_extract,
   pipe_segment_community_extract,
   pipe_segment_taxa_classification,
@@ -177,5 +188,6 @@ list(
   pipe_segment_model_spatial_shared,
   targets_models_by_age,
   pipe_segment_model_summary_by_age,
-  pipe_segment_network_summary_by_age
+  pipe_segment_network_summary_by_age,
+  pipe_segment_model_low_coverage_by_age
 )

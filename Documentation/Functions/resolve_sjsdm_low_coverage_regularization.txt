@@ -1,0 +1,101 @@
+Resolve sjSDM Regularization for a Low-Coverage Slice
+
+Description:
+
+     Decides whether one unit is fitted by the low-coverage route and,
+     if so, which pooled regularization candidate the final fit uses.
+     The route covers units that the main route leaves without a model:
+     units whose full model is infeasible under the main
+     informative-taxon rule, and tier-pooled units whose own tier has
+     no pooled artifact.
+
+Usage:
+
+     resolve_sjsdm_low_coverage_regularization(
+       data_feasibility = NULL,
+       data_feasibility_low_coverage = NULL,
+       data_model_context = NULL,
+       data_tier_artifact = NULL,
+       data_donor_tier_artifact = NULL
+     )
+
+Arguments:
+
+data_feasibility: One-row main-route feasibility table returned by
+          [resolve_cross_validation_strategy()], containing
+          `cv_feasibility_status`.
+
+data_feasibility_low_coverage: One-row feasibility table of the same
+          unit under the relaxed low-coverage taxon rule, containing
+          `cv_feasibility_status`. Any status other than
+          `"full_model_infeasible"` means the full model is feasible.
+
+data_model_context: One-row table with `tier_id`,
+          `taxonomic_resolution`, `response_family`,
+          `predictor_structure`, and `candidate_table_hash`.
+
+data_tier_artifact: Tier artifact of the unit's own tier, as returned
+          by [load_sjsdm_tier_tuning_artifact()]: one row, or zero rows
+          when the tier has no pooled artifact.
+
+data_donor_tier_artifact: Tier artifact of the donor tier, as returned
+          by [load_sjsdm_donor_tier_tuning_artifact()]: one row, or
+          zero rows when no donor is configured or the donor has no
+          matching artifact.
+
+Details:
+
+     The own-tier artifact must match all five context columns, come
+     from tier pooling, and name the unit's tier as its source. A donor
+     artifact must match every context column except `tier_id`, come
+     from tier pooling, and name a tier other than the unit's own.
+     Mismatches abort, because a mismatched candidate table would apply
+     penalties tuned for a different model.
+
+Value:
+
+     One-row tibble with the model-context columns, `candidate_id`, the
+     six regularization parameters (`alpha_cov`, `alpha_coef`,
+     `alpha_spatial`, `lambda_cov`, `lambda_coef`, `lambda_spatial`),
+     `cv_feasibility_status` (main route),
+     `cv_feasibility_status_low_coverage`, `regularization_source`,
+     `source_tier`, and `selection_status`. `selection_status` is one
+     of:
+
+     `"main_route"` The main route fits this unit; no low-coverage
+          model.
+
+     `"full_model_infeasible"` The full model is infeasible also under
+          the relaxed rule; no model.
+
+     `"selected"` Fit the low-coverage model with the returned
+          parameters. `regularization_source` is `"tier_pooled"` (own
+          tier) or `"borrowed_tier"` (donor tier); `source_tier` names
+          that tier.
+
+     `"regularization_unavailable"` The full model is feasible but
+          neither the own nor the donor tier has a pooled artifact; no
+          model.
+
+     Rows without a selected candidate have missing parameters,
+     `regularization_source = "none"`, and a missing `source_tier`.
+
+See Also:
+
+     [resolve_sjsdm_regularization_for_fit()],
+     [load_sjsdm_tier_tuning_artifact()],
+     [load_sjsdm_donor_tier_tuning_artifact()]
+
+Examples:
+
+     ## Not run:
+
+     resolve_sjsdm_low_coverage_regularization(
+       data_feasibility = data_cross_validation_feasibility,
+       data_feasibility_low_coverage = data_low_coverage_feasibility,
+       data_model_context = data_sjsdm_model_context,
+       data_tier_artifact = data_low_coverage_tier_regularization_artifact,
+       data_donor_tier_artifact =
+         data_low_coverage_donor_tier_regularization_artifact
+     )
+     ## End(Not run)

@@ -1,0 +1,145 @@
+<!DOCTYPE html><html><head><title>R: Resolve sjSDM Regularization for a Low-Coverage Slice</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>resolve_sjsdm_low_coverage_regularization</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Resolve sjSDM Regularization for a Low-Coverage Slice</h2>
+
+<h3>Description</h3>
+
+<p>Decides whether one unit is fitted by the low-coverage route and, if so,
+which pooled regularization candidate the final fit uses. The route
+covers units that the main route leaves without a model: units whose full
+model is infeasible under the main informative-taxon rule, and
+tier-pooled units whose own tier has no pooled artifact.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>resolve_sjsdm_low_coverage_regularization(
+  data_feasibility = NULL,
+  data_feasibility_low_coverage = NULL,
+  data_model_context = NULL,
+  data_tier_artifact = NULL,
+  data_donor_tier_artifact = NULL
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_feasibility">data_feasibility</code></td>
+<td>
+<p>One-row main-route feasibility table returned by
+[resolve_cross_validation_strategy()], containing 'cv_feasibility_status'.</p>
+</td></tr>
+<tr><td><code id="data_feasibility_low_coverage">data_feasibility_low_coverage</code></td>
+<td>
+<p>One-row feasibility table of the same unit under the relaxed
+low-coverage taxon rule, containing 'cv_feasibility_status'. Any status
+other than '&quot;full_model_infeasible&quot;' means the full model is feasible.</p>
+</td></tr>
+<tr><td><code id="data_model_context">data_model_context</code></td>
+<td>
+<p>One-row table with 'tier_id', 'taxonomic_resolution', 'response_family',
+'predictor_structure', and 'candidate_table_hash'.</p>
+</td></tr>
+<tr><td><code id="data_tier_artifact">data_tier_artifact</code></td>
+<td>
+<p>Tier artifact of the unit's own tier, as returned by
+[load_sjsdm_tier_tuning_artifact()]: one row, or zero rows when the tier
+has no pooled artifact.</p>
+</td></tr>
+<tr><td><code id="data_donor_tier_artifact">data_donor_tier_artifact</code></td>
+<td>
+<p>Tier artifact of the donor tier, as returned by
+[load_sjsdm_donor_tier_tuning_artifact()]: one row, or zero rows when no
+donor is configured or the donor has no matching artifact.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The own-tier artifact must match all five context columns, come from
+tier pooling, and name the unit's tier as its source. A donor artifact
+must match every context column except 'tier_id', come from tier
+pooling, and name a tier other than the unit's own. Mismatches abort,
+because a mismatched candidate table would apply penalties tuned for a
+different model.
+</p>
+
+
+<h3>Value</h3>
+
+<p>One-row tibble with the model-context columns, 'candidate_id', the six
+regularization parameters ('alpha_cov', 'alpha_coef', 'alpha_spatial',
+'lambda_cov', 'lambda_coef', 'lambda_spatial'), 'cv_feasibility_status'
+(main route), 'cv_feasibility_status_low_coverage',
+'regularization_source', 'source_tier', and 'selection_status'.
+'selection_status' is one of:
+</p>
+
+<dl>
+<dt>'&quot;main_route&quot;'</dt><dd><p>The main route fits this unit; no low-coverage
+model.</p>
+</dd>
+<dt>'&quot;full_model_infeasible&quot;'</dt><dd><p>The full model is infeasible also
+under the relaxed rule; no model.</p>
+</dd>
+<dt>'&quot;selected&quot;'</dt><dd><p>Fit the low-coverage model with the returned
+parameters. 'regularization_source' is '&quot;tier_pooled&quot;' (own tier)
+or '&quot;borrowed_tier&quot;' (donor tier); 'source_tier' names that tier.</p>
+</dd>
+<dt>'&quot;regularization_unavailable&quot;'</dt><dd><p>The full model is feasible but
+neither the own nor the donor tier has a pooled artifact; no model.</p>
+</dd>
+</dl>
+
+<p>Rows without a selected candidate have missing parameters,
+'regularization_source = &quot;none&quot;', and a missing 'source_tier'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[resolve_sjsdm_regularization_for_fit()],
+[load_sjsdm_tier_tuning_artifact()],
+[load_sjsdm_donor_tier_tuning_artifact()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+resolve_sjsdm_low_coverage_regularization(
+  data_feasibility = data_cross_validation_feasibility,
+  data_feasibility_low_coverage = data_low_coverage_feasibility,
+  data_model_context = data_sjsdm_model_context,
+  data_tier_artifact = data_low_coverage_tier_regularization_artifact,
+  data_donor_tier_artifact =
+    data_low_coverage_donor_tier_regularization_artifact
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

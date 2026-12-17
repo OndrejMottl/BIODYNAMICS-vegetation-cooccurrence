@@ -244,13 +244,14 @@ purrr::pwalk(
     ## 2.4. Read model evaluation targets -----
     #--------------------------------------------------#
 
-    list_model_evaluation <-
+    vec_successful_age_names <-
+      data_slices_successful |>
+      dplyr::pull(age_name)
+
+    list_model_evaluation_main <-
       data_slices_successful |>
       dplyr::pull(target_name) |>
-      purrr::set_names(
-        data_slices_successful |>
-          dplyr::pull(age_name)
-      ) |>
+      purrr::set_names(vec_successful_age_names) |>
       purrr::map(
         .f = purrr::possibly(
           ~ targets::tar_read_raw(
@@ -259,6 +260,50 @@ purrr::pwalk(
           ),
           otherwise = NULL
         )
+      )
+
+    # Slices without a main-route model may rely on the low-coverage model;
+    #   its evaluation target holds NULL when no low-coverage fit was made.
+    list_model_evaluation_low_coverage <-
+      vec_successful_age_names |>
+      purrr::set_names() |>
+      purrr::map(
+        .f = ~ {
+          target_name_low_coverage <-
+            stringr::str_c("list_low_coverage_jsdm_evaluation_fitted_", .x)
+          if (
+            !target_name_low_coverage %in% vec_completed_target_names
+          ) {
+            return(NULL)
+          }
+          base::tryCatch(
+            expr = targets::tar_read_raw(
+              name = target_name_low_coverage,
+              store = store_path
+            ),
+            error = function(condition) NULL
+          )
+        }
+      )
+
+    vec_low_coverage_age_names <-
+      vec_successful_age_names[
+        purrr::map_lgl(list_model_evaluation_main, base::is.null) &
+          !purrr::map_lgl(list_model_evaluation_low_coverage, base::is.null)
+      ]
+
+    list_model_evaluation <-
+      purrr::map2(
+        .x = list_model_evaluation_main,
+        .y = list_model_evaluation_low_coverage,
+        .f = ~ {
+          if (
+            base::is.null(.x)
+          ) {
+            return(.y)
+          }
+          return(.x)
+        }
       ) |>
       purrr::compact()
 
@@ -294,6 +339,11 @@ purrr::pwalk(
       ) |>
       purrr::list_rbind() |>
       dplyr::mutate(
+        model_source = dplyr::if_else(
+          age_name %in% vec_low_coverage_age_names,
+          "low_coverage",
+          "main"
+        ),
         # Thresholds per diagnose_jsdm_convergence() documentation:
         #   slope < 0.01 and diff < 1 indicate convergence.
         converged = linear_trend_slope < 0.01 & median_diff < 1
@@ -306,6 +356,7 @@ purrr::pwalk(
       dplyr::select(
         age,
         age_name,
+        model_source,
         linear_trend_slope,
         median_diff,
         converged

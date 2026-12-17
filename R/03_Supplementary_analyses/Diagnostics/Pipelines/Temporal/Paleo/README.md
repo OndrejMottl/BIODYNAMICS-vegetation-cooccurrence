@@ -8,12 +8,16 @@ This diagnostic compares target status, convergence, and fitted-model R2 across 
 
 Status: active diagnostic.
 
-Supported entry point: `diagnose_temporal_continents.R`.
+Supported entry points:
+
+- `diagnose_temporal_continents.R`: status, convergence and R2 per slice. For slices without a main-route model it reads the low-coverage model's evaluation and reports `model_source`.
+- `diagnose_temporal_slice_coverage.R`: data coverage per slice (sites, taxa, informative taxa under the main and the relaxed low-coverage taxon rule, CV feasibility, whether the main-route model was fitted). It is the evidence behind the temporal coverage categories. Pass `--store-root=<path>` to read the stores of another checkout.
 
 Run from the repository root:
 
 ```powershell
 Rscript R/03_Supplementary_analyses/Diagnostics/Pipelines/Temporal/Paleo/diagnose_temporal_continents.R
+Rscript R/03_Supplementary_analyses/Diagnostics/Pipelines/Temporal/Paleo/diagnose_temporal_slice_coverage.R
 ```
 
 ## Prerequisites and configuration
@@ -22,7 +26,7 @@ Project dependencies and `Data/Input/spatial_grid.csv` must be available. Run th
 
 ## Outputs and interpretation
 
-The workflow prints per-continent status, convergence, and R2 summaries and creates convergence plot grids in the active R graphics device. It does not write a canonical report or mutate stores. Comparisons are descriptive and do not replace out-of-sample model evaluation.
+The workflow prints per-continent status, convergence, and R2 summaries and creates convergence plot grids in the active R graphics device. It does not write a reference report or mutate stores. `diagnose_temporal_slice_coverage.R` writes `Documentation/Reports/Model_evaluation/temporal_slice_coverage_2026-12/temporal_slice_coverage_diagnostics.csv` and reads the stores only. Comparisons are descriptive and do not replace out-of-sample model evaluation.
 
 ## Regeneration and retirement
 

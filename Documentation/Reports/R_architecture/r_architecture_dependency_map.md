@@ -25,17 +25,17 @@ flowchart TD
 
 | Classification | Active inventory rows |
 |---|---:|
-| diagnostic | 21 |
+| diagnostic | 22 |
 | issue_reproduction | 6 |
 | main_analysis | 37 |
 | one_time | 4 |
-| pipeline_definition | 47 |
+| pipeline_definition | 50 |
 | project_setup | 3 |
 | reference | 14 |
 | scientific_reference | 2 |
 | sensitivity | 1 |
 | supplementary_or_processing | 57 |
-| test | 515 |
+| test | 522 |
 
 ## Function capabilities
 
@@ -49,11 +49,11 @@ flowchart TD
 | Data/Traits | 58 |
 | Data_access/Files | 1 |
 | Data_access/Vegvault | 7 |
-| Modelling/Cross_validation | 152 |
+| Modelling/Cross_validation | 155 |
 | Modelling/Decomposition | 19 |
-| Modelling/Evaluation | 17 |
+| Modelling/Evaluation | 19 |
 | Modelling/Fit_inputs | 11 |
-| Modelling/Fitting | 10 |
+| Modelling/Fitting | 11 |
 | Modelling/Spatial_effects | 12 |
 | Modelling/Variance_partitioning | 10 |
 | Pipeline/Configuration | 17 |
@@ -102,6 +102,7 @@ flowchart TD
 | `R/Pipelines/_pipes/pipe_segment_config_model_by_resolution.R` | Modelling/Cross_validation | 1 |
 | `R/Pipelines/_pipes/pipe_segment_config_model_by_resolution.R` | Pipeline/Configuration | 3 |
 | `R/Pipelines/_pipes/pipe_segment_config_model_by_resolution.R` | Pipeline/Stores | 1 |
+| `R/Pipelines/_pipes/pipe_segment_config_temporal_slice_coverage.R` | Pipeline/Configuration | 1 |
 | `R/Pipelines/_pipes/pipe_segment_ft_classification_continental.R` | Data/Traits | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_anova.R` | Modelling/Variance_partitioning | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_assemble.R` | Modelling/Fit_inputs | 1 |
@@ -119,6 +120,12 @@ flowchart TD
 | `R/Pipelines/_pipes/pipe_segment_model_fit.R` | Modelling/Fit_inputs | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_fit.R` | Modelling/Fitting | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_input.R` | Modelling/Fit_inputs | 2 |
+| `R/Pipelines/_pipes/pipe_segment_model_low_coverage.R` | Modelling/Cross_validation | 7 |
+| `R/Pipelines/_pipes/pipe_segment_model_low_coverage.R` | Modelling/Evaluation | 2 |
+| `R/Pipelines/_pipes/pipe_segment_model_low_coverage.R` | Modelling/Fitting | 1 |
+| `R/Pipelines/_pipes/pipe_segment_model_low_coverage.R` | Modelling/Variance_partitioning | 1 |
+| `R/Pipelines/_pipes/pipe_segment_model_low_coverage.R` | Pipeline/Configuration | 1 |
+| `R/Pipelines/_pipes/pipe_segment_model_low_coverage_by_age.R` | Modelling/Variance_partitioning | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_prepare_response.R` | Data/Community | 2 |
 | `R/Pipelines/_pipes/pipe_segment_model_prepare_response.R` | Modelling/Fit_inputs | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_spatial_samples.R` | Modelling/Fit_inputs | 2 |
@@ -183,7 +190,7 @@ flowchart TD
 
 | Contract type | Scope | Contracts |
 |---|---|---:|
-| literal_target | persisted_internal | 411 |
+| literal_target | persisted_internal | 424 |
 | literal_target | public_or_frozen_cv_review | 72 |
 
 ## Architecture exceptions

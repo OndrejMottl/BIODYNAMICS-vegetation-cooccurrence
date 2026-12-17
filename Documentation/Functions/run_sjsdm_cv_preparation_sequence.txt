@@ -19,6 +19,7 @@ Usage:
        resolve_store_function = resolve_pipeline_store_path,
        load_metadata_function = load_targets_store_metadata,
        classify_error_function = classify_sjsdm_unit_pipeline_error,
+       load_progress_function = targets::tar_progress,
        diagnose_endpoints_function = diagnose_sjsdm_cv_preparation_endpoints,
        read_target_function = targets::tar_read_raw,
        invalidate_target_function = targets::tar_invalidate,
@@ -56,6 +57,13 @@ resolve_store_function: Injectable unit-store path resolver.
 
 load_metadata_function, classify_error_function: Injectable
           target-metadata loader and unit-error classifier.
+
+load_progress_function: Injectable progress reader called with `store`,
+          returning `name` and `progress` columns. Defaults to
+          [targets::tar_progress()]. Targets with progress `errored`
+          count as failing in the current run even when their error
+          metadata are unchanged. A failed read counts as no errored
+          targets.
 
 diagnose_endpoints_function: Injectable prepared-endpoint diagnostic.
 

@@ -1,0 +1,120 @@
+<!DOCTYPE html><html><head><title>R: Classify the Data Coverage of Temporal Slices</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>classify_temporal_slice_coverage</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Classify the Data Coverage of Temporal Slices</h2>
+
+<h3>Description</h3>
+
+<p>Assigns each time slice one of four data-coverage categories from the
+route that gives it a model and the size of its data.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>classify_temporal_slice_coverage(
+  data_slice_coverage = NULL,
+  excellent_min_locations = NULL,
+  excellent_min_informative_taxa = NULL
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_slice_coverage">data_slice_coverage</code></td>
+<td>
+<p>Data frame with one row per slice, as built by
+[summarise_temporal_slice_coverage()], with at least 'model_source',
+'cv_feasibility_status', 'n_locations', and 'n_taxa_informative'.</p>
+</td></tr>
+<tr><td><code id="excellent_min_locations">excellent_min_locations</code></td>
+<td>
+<p>Positive number. Minimum locations (sites) of an excellent slice.</p>
+</td></tr>
+<tr><td><code id="excellent_min_informative_taxa">excellent_min_informative_taxa</code></td>
+<td>
+<p>Positive number. Minimum taxa passing the main informative-taxon rule
+in an excellent slice.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The categories are:
+</p>
+
+<dl>
+<dt>'&quot;not_possible&quot;'</dt><dd><p>No model ('model_source' is '&quot;none&quot;').</p>
+</dd>
+<dt>'&quot;low&quot;'</dt><dd><p>A model without the slice's own cross-validation: a
+low-coverage model, or a main-route model whose regularization was
+pooled from other slices.</p>
+</dd>
+<dt>'&quot;excellent&quot;'</dt><dd><p>A main-route model with its own
+cross-validation ('grouped_kfold_feasible' or
+'leave_one_location_out_required') and at least
+'excellent_min_locations' locations and
+'excellent_min_informative_taxa' informative taxa.</p>
+</dd>
+<dt>'&quot;good&quot;'</dt><dd><p>Any other main-route model with its own
+cross-validation.</p>
+</dd>
+</dl>
+
+
+
+<h3>Value</h3>
+
+<p>'data_slice_coverage' with an added character column
+'coverage_category', one of '&quot;excellent&quot;', '&quot;good&quot;', '&quot;low&quot;', or
+'&quot;not_possible&quot;'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[summarise_temporal_slice_coverage()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>classify_temporal_slice_coverage(
+  data_slice_coverage = tibble::tibble(
+    model_source = c("main", "main", "low_coverage", "none"),
+    cv_feasibility_status = c(
+      "grouped_kfold_feasible",
+      "grouped_kfold_feasible",
+      "full_model_infeasible",
+      "full_model_infeasible"
+    ),
+    n_locations = c(500L, 40L, 20L, 16L),
+    n_taxa_informative = c(30L, 10L, 3L, 2L)
+  ),
+  excellent_min_locations = 200,
+  excellent_min_informative_taxa = 20
+)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>
