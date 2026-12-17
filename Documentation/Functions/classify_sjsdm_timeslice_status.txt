@@ -66,10 +66,10 @@ terminal_target_prefix_low_coverage: Optional prefix of the last
 Details:
 
      The errors of each slice are the errored targets whose names end
-     in `_<slice_id>`; they are classified with
-     [classify_sjsdm_unit_pipeline_error()], whose temporal cascade
-     rules accept downstream failures only when the same slice has an
-     expected root.
+     in `_<slice_id>`, or in `_<slice_id>_<hash>` for a dynamic branch;
+     they are classified with [classify_sjsdm_unit_pipeline_error()],
+     whose temporal cascade rules accept downstream failures only when
+     the same slice has an expected root.
 
      With `data_slice_coverage`, the low-coverage targets (names
      containing `low_coverage`) of a low-coverage slice are judged

@@ -1,0 +1,88 @@
+<!DOCTYPE html><html><head><title>R: Build sjSDM Tuning Branch Work Items for One Time Slice</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_sjsdm_tuning_branch_work_items_for_slice</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Build sjSDM Tuning Branch Work Items for One Time Slice</h2>
+
+<h3>Description</h3>
+
+<p>Converts the tuning work items of one time slice into a branchable table,
+also when the slice's data stopped upstream. A slice whose data stop
+before cross-validation (for example too few samples) reaches this step
+with 'NULL', because the temporal pipeline stores errored targets as
+'NULL'. Mapping over 'NULL' would stop the whole 'targets' build, so
+'NULL' gives the same non-fitting sentinel row as an empty work-item
+table.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_sjsdm_tuning_branch_work_items_for_slice(data_work_items = NULL)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_work_items">data_work_items</code></td>
+<td>
+<p>Work-item table returned by [build_sjsdm_tuning_work_items()], or 'NULL'
+when the slice's data stopped upstream.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The temporal pipeline uses this function instead of
+[build_sjsdm_tuning_branch_work_items()]. The spatial pipelines keep the
+original function, so their stores stay current. A data frame with an
+incomplete schema is rejected by
+[build_sjsdm_tuning_branch_work_items()].
+</p>
+
+
+<h3>Value</h3>
+
+<p>Work-item tibble with additive 'tuning_applicable'. A table is returned
+exactly as [build_sjsdm_tuning_branch_work_items()] returns it. 'NULL'
+returns one typed sentinel row with 'tuning_applicable' set to 'FALSE',
+identical to the sentinel for an empty table.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_sjsdm_tuning_branch_work_items()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_sjsdm_tuning_branch_work_items_for_slice(
+  data_work_items = NULL
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

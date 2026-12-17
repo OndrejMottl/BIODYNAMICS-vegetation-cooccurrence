@@ -567,3 +567,178 @@ testthat::test_that(
     testthat::expect_equal(res[["status"]], "unexpected_error")
   }
 )
+
+testthat::test_that(
+  "classify_sjsdm_unit_pipeline_error() accepts the tuning-chain cascade",
+  {
+    # Errors recorded on 2026-12-17 when Asia 0 ka (1 sample) was built after
+    #   its tuning branch got a sentinel row: the cascade now reaches the
+    #   tuning, selection, cross-validation and fit targets.
+    data_target_errors <-
+      tibble::tibble(
+        name = base::c(
+          "data_sample_ids_checked_timeslice_0",
+          "list_sjsdm_tuning_execution_timeslice_0",
+          "list_sjsdm_tuning_prediction_cache_timeslice_0",
+          "data_sjsdm_candidate_fold_metrics_timeslice_0",
+          "data_sjsdm_tuning_stage_timings_timeslice_0",
+          "data_sjsdm_tuning_fit_attempts_timeslice_0",
+          "data_sjsdm_candidate_repeat_summary_timeslice_0",
+          "data_sjsdm_tuning_execution_provenance_timeslice_0",
+          "data_sjsdm_unit_regularization_selection_timeslice_0",
+          "list_sjsdm_cv_tuning_artifact_timeslice_0",
+          "data_sjsdm_regularization_selection_for_fit_timeslice_0",
+          "mod_jsdm_timeslice_0",
+          "list_sjsdm_selected_fold_artifacts_timeslice_0",
+          "list_sjsdm_regularization_selection_artifact_timeslice_0",
+          "data_sjsdm_out_of_fold_predictions_timeslice_0",
+          "data_sjsdm_out_of_fold_diagnostics_timeslice_0",
+          "data_sjsdm_fold_local_metrics_timeslice_0",
+          "list_sjsdm_pooled_cv_evaluation_timeslice_0",
+          "data_sjsdm_cv_model_provenance_timeslice_0",
+          "list_sjsdm_cv_prediction_artifact_timeslice_0",
+          "list_sjsdm_fold_metric_summaries_timeslice_0",
+          "list_sjsdm_metric_repeat_distributions_timeslice_0",
+          "list_sjsdm_cv_evaluation_artifact_timeslice_0"
+        ),
+        error = base::c(
+          stringr::str_c(
+            "Too few samples in this time slice to proceed with data",
+            " preparation and model fitting. Found 1 sample(s) but a",
+            "t least 10 are required."
+          ),
+          "A tuning work-item result is incomplete.",
+          "Can't pluck from NULL at level 1.",
+          "Can't pluck from NULL at level 1.",
+          "list_prediction_cache must be a list.",
+          "list_prediction_cache must be a list.",
+          "data_tuning must be a data frame.",
+          "data_tuning is missing execution-provenance columns.",
+          "argument is of length zero",
+          "Every data payload field must be a data frame.",
+          "data_feasibility must contain one feasibility row.",
+          "argument is of length zero",
+          "missing value where TRUE/FALSE needed",
+          "Every data payload field must be a data frame.",
+          "Can't pluck from NULL at level 1.",
+          "Can't pluck from NULL at level 1.",
+          "data_predictions must be a data frame.",
+          "data_predictions must be a data frame.",
+          "data_feasibility must contain one complete provenance row.",
+          "Every data payload field must be a data frame.",
+          "data_fold_metrics must be a data frame.",
+          "list_fold_metric_summaries must be a list.",
+          "Every data payload field must be a data frame."
+        )
+      )
+
+    res <-
+      classify_sjsdm_unit_pipeline_error(
+        data_target_errors = data_target_errors
+      )
+
+    testthat::expect_equal(res[["status"]], "expected_infeasible")
+    testthat::expect_equal(res[["reason_code"]], "insufficient_samples")
+    testthat::expect_equal(
+      res[["root_target"]],
+      "data_sample_ids_checked_timeslice_0"
+    )
+  }
+)
+
+testthat::test_that(
+  "classify_sjsdm_unit_pipeline_error() needs the root for the tuning chain",
+  {
+    # The tuning-chain cascade of another slice does not inherit the
+    #   insufficient-sample root of slice 0.
+    data_target_errors <-
+      tibble::tibble(
+        name = base::c(
+          "data_sample_ids_checked_timeslice_0",
+          "list_sjsdm_tuning_execution_timeslice_500",
+          "mod_jsdm_timeslice_500"
+        ),
+        error = base::c(
+          stringr::str_c(
+            "Too few samples in this time slice to proceed with data",
+            " preparation and model fitting. Found 1 sample(s) but a",
+            "t least 10 are required."
+          ),
+          "A tuning work-item result is incomplete.",
+          "argument is of length zero"
+        )
+      )
+
+    res <-
+      classify_sjsdm_unit_pipeline_error(
+        data_target_errors = data_target_errors
+      )
+
+    testthat::expect_equal(res[["status"]], "unexpected_error")
+  }
+)
+
+testthat::test_that(
+  "classify_sjsdm_unit_pipeline_error() accepts the sentinel branch cascade",
+  {
+    # The sentinel branch of a slice whose data stopped upstream carries a
+    #   branch hash after the slice id and fails on its empty inputs.
+    data_target_errors <-
+      tibble::tibble(
+        name = base::c(
+          "data_sample_ids_checked_timeslice_0",
+          "list_sjsdm_tuning_work_item_result_timeslice_0_1307ed9d91e22795"
+        ),
+        error = base::c(
+          stringr::str_c(
+            "Too few samples in this time slice to proceed with data",
+            " preparation and model fitting. Found 1 sample(s) but a",
+            "t least 10 are required."
+          ),
+          "Granular tuning work-item inputs are incomplete."
+        )
+      )
+
+    res <-
+      classify_sjsdm_unit_pipeline_error(
+        data_target_errors = data_target_errors
+      )
+
+    testthat::expect_equal(res[["status"]], "expected_infeasible")
+    testthat::expect_equal(res[["reason_code"]], "insufficient_samples")
+    testthat::expect_equal(
+      res[["root_target"]],
+      "data_sample_ids_checked_timeslice_0"
+    )
+  }
+)
+
+testthat::test_that(
+  "classify_sjsdm_unit_pipeline_error() needs the root for a sentinel branch",
+  {
+    # The branch hash must not hide the slice id: a sentinel branch of
+    #   slice 500 does not inherit the root of slice 0.
+    data_target_errors <-
+      tibble::tibble(
+        name = base::c(
+          "data_sample_ids_checked_timeslice_0",
+          "list_sjsdm_tuning_work_item_result_timeslice_500_1307ed9d91e22795"
+        ),
+        error = base::c(
+          stringr::str_c(
+            "Too few samples in this time slice to proceed with data",
+            " preparation and model fitting. Found 1 sample(s) but a",
+            "t least 10 are required."
+          ),
+          "Granular tuning work-item inputs are incomplete."
+        )
+      )
+
+    res <-
+      classify_sjsdm_unit_pipeline_error(
+        data_target_errors = data_target_errors
+      )
+
+    testthat::expect_equal(res[["status"]], "unexpected_error")
+  }
+)

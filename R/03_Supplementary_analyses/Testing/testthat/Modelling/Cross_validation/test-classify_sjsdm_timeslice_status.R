@@ -470,3 +470,44 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "classify_sjsdm_timeslice_status() assigns a branch error to its slice",
+  {
+    # A branch name carries a hash after the slice id; its error belongs to
+    #   that slice, not to the shared targets.
+    data_target_meta <-
+      tibble::tibble(
+        name = base::c(
+          "data_sample_ids_checked_timeslice_0",
+          "list_sjsdm_tuning_work_item_result_timeslice_0_1307ed9d91e22795",
+          "list_jsdm_variance_partition_timeslice_500"
+        ),
+        error = base::c(
+          stringr::str_c(
+            "Too few samples in this time slice to proceed with data",
+            " preparation and model fitting. Found 1 sample(s) but a",
+            "t least 10 are required."
+          ),
+          "Granular tuning work-item inputs are incomplete.",
+          NA_character_
+        )
+      )
+
+    res <-
+      classify_sjsdm_timeslice_status(
+        data_target_errors = data_target_meta,
+        vec_slice_ids = base::c("timeslice_0", "timeslice_500"),
+        terminal_target_prefix = "list_jsdm_variance_partition_"
+      )
+
+    testthat::expect_equal(
+      res[["slice_id"]],
+      base::c("timeslice_0", "timeslice_500")
+    )
+    testthat::expect_equal(
+      res[["status"]],
+      base::c("expected_infeasible", "ok")
+    )
+  }
+)

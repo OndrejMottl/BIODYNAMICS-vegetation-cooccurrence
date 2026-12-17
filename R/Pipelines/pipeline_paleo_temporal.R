@@ -102,6 +102,7 @@ c(
   "pipe_segment_model_prepare_response.R",
   "pipe_segment_model_cross_validation.R",
   "pipe_segment_model_cross_validation_execution.R",
+  "pipe_segment_model_cross_validation_branch_for_slice.R",
   "pipe_segment_model_spatial_samples.R",
   "pipe_segment_model_assemble.R",
   "pipe_segment_model_fit.R",
@@ -126,6 +127,16 @@ c(
 data_to_map_age <-
   load_temporal_slice_ages()
 
+# A slice whose data stop upstream must not stop the build at the tuning
+#   branches, so the temporal pipeline replaces the shared tuning branch
+#   target with its per-slice version (same target name). The spatial
+#   pipelines keep the shared definition.
+pipe_segment_model_cross_validation_execution_for_slice <-
+  filter_targets_excluding_names(
+    list_targets = pipe_segment_model_cross_validation_execution,
+    vec_target_names = "data_sjsdm_tuning_branch_work_items"
+  )
+
 # Assemble the per-slice segment list.
 # Each group of targets is namespaced by tarchetypes::tar_map,
 #   e.g. data_sample_ids_timeslice_0, mod_jsdm_timeslice_0, etc.
@@ -135,7 +146,8 @@ targets_per_age_slice <-
     pipe_segment_model_input,
     pipe_segment_model_prepare_response,
     pipe_segment_model_cross_validation,
-    pipe_segment_model_cross_validation_execution,
+    pipe_segment_model_cross_validation_execution_for_slice,
+    pipe_segment_model_cross_validation_branch_for_slice,
     pipe_segment_model_spatial_samples,
     pipe_segment_model_assemble,
     pipe_segment_model_fit,

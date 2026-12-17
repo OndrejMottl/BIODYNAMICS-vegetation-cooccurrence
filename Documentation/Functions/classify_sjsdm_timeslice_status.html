@@ -102,7 +102,8 @@ example '&quot;list_low_coverage_jsdm_variance_partition_&quot;'. Used like
 <h3>Details</h3>
 
 <p>The errors of each slice are the errored targets whose names end in
-'_&lt;slice_id&gt;'; they are classified with
+'_&lt;slice_id&gt;', or in '_&lt;slice_id&gt;_&lt;hash&gt;' for a dynamic branch; they are
+classified with
 [classify_sjsdm_unit_pipeline_error()], whose temporal cascade rules accept
 downstream failures only when the same slice has an expected root.
 </p>
