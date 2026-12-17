@@ -330,10 +330,10 @@ purrr::pwalk(
         .f = ~ tibble::tibble(
           age_name = .y,
           linear_trend_slope = purrr::chuck(
-            .x, "convergence", "linear_trend_slope"
+            .x, "list_convergence_diagnostics", "linear_trend_slope"
           ),
           median_diff = purrr::chuck(
-            .x, "convergence", "median_diff"
+            .x, "list_convergence_diagnostics", "median_diff"
           )
         )
       ) |>
