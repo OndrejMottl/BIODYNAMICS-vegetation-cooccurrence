@@ -1,0 +1,40 @@
+Select Targets Excluding Named Targets
+
+Description:
+
+     Removes the named target definitions from a pipe-segment list, so
+     that a pipeline can supply its own definition of a target under
+     the same name without changing the shared segment used by other
+     pipelines.
+
+Usage:
+
+     select_targets_excluding_names(list_targets = NULL, vec_target_names = NULL)
+
+Arguments:
+
+list_targets: A flat list of `targets` target definitions (objects of
+          class `tar_target`), as defined by a pipe segment.
+
+vec_target_names: Character vector of target names to remove. Every
+          name must be defined in `list_targets`.
+
+Details:
+
+     Aborts when a name is not defined in `list_targets`, so a renamed
+     target cannot silently leave two definitions in a pipeline.
+
+Value:
+
+     The list of target definitions without the named targets, in the
+     original order.
+
+Examples:
+
+     ## Not run:
+
+     select_targets_excluding_names(
+       list_targets = pipe_segment_model_cross_validation_execution,
+       vec_target_names = "data_sjsdm_tuning_branch_work_items"
+     )
+     ## End(Not run)

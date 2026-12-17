@@ -29,13 +29,13 @@ flowchart TD
 | issue_reproduction | 6 |
 | main_analysis | 37 |
 | one_time | 4 |
-| pipeline_definition | 50 |
+| pipeline_definition | 51 |
 | project_setup | 3 |
 | reference | 14 |
 | scientific_reference | 2 |
 | sensitivity | 1 |
 | supplementary_or_processing | 57 |
-| test | 522 |
+| test | 524 |
 
 ## Function capabilities
 
@@ -49,7 +49,7 @@ flowchart TD
 | Data/Traits | 58 |
 | Data_access/Files | 1 |
 | Data_access/Vegvault | 7 |
-| Modelling/Cross_validation | 155 |
+| Modelling/Cross_validation | 156 |
 | Modelling/Decomposition | 19 |
 | Modelling/Evaluation | 19 |
 | Modelling/Fit_inputs | 11 |
@@ -57,7 +57,7 @@ flowchart TD
 | Modelling/Spatial_effects | 12 |
 | Modelling/Variance_partitioning | 10 |
 | Pipeline/Configuration | 17 |
-| Pipeline/Definitions | 5 |
+| Pipeline/Definitions | 6 |
 | Pipeline/Orchestration | 11 |
 | Pipeline/Stores | 14 |
 | Prediction/Climate | 1 |
@@ -108,6 +108,7 @@ flowchart TD
 | `R/Pipelines/_pipes/pipe_segment_model_assemble.R` | Modelling/Fit_inputs | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation.R` | Modelling/Cross_validation | 10 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation.R` | Pipeline/Configuration | 1 |
+| `R/Pipelines/_pipes/pipe_segment_model_cross_validation_branch_for_slice.R` | Modelling/Cross_validation | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation_execution.R` | Modelling/Cross_validation | 28 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation_execution.R` | Pipeline/Configuration | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation_execution.R` | Pipeline/Stores | 1 |
@@ -191,7 +192,7 @@ flowchart TD
 | Contract type | Scope | Contracts |
 |---|---|---:|
 | literal_target | persisted_internal | 424 |
-| literal_target | public_or_frozen_cv_review | 72 |
+| literal_target | public_or_frozen_cv_review | 73 |
 
 ## Architecture exceptions
 

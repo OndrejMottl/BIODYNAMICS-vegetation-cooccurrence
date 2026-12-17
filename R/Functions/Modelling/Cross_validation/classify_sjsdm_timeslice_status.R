@@ -229,12 +229,13 @@ classify_sjsdm_timeslice_status <- function(
           ] |>
           dplyr::first(default = NA_character_)
 
+        # A branch name carries a hash after the slice id.
         data_slice_errors <-
           data_errors |>
           dplyr::filter(
             stringr::str_detect(
               .data[["name"]],
-              stringr::str_c("_", slice_id, "$")
+              stringr::str_c("_", slice_id, "(?:_[0-9a-f]{8,})?$")
             )
           )
 
@@ -405,7 +406,10 @@ classify_sjsdm_timeslice_status <- function(
   data_shared_errors <-
     data_errors |>
     dplyr::filter(
-      !stringr::str_detect(.data[["name"]], "_timeslice_[0-9]+$")
+      !stringr::str_detect(
+        .data[["name"]],
+        "_timeslice_[0-9]+(?:_[0-9a-f]{8,})?$"
+      )
     )
 
   # Without any main-route model the main-route percentage table has no

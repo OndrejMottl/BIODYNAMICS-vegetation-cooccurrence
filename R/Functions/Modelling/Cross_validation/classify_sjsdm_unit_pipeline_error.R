@@ -194,13 +194,67 @@ classify_sjsdm_unit_pipeline_error <- function(
       ),
       "^argument is of length zero$",
       "^data_sjsdm_tuning_branch_work_items_timeslice_[0-9]+$",
-      "^Tuning work-item schema is incomplete[.]$"
+      "^Tuning work-item schema is incomplete[.]$",
+      # Further cascades observed on 17 Dec 2026, once the tuning branch of a
+      #   slice whose data stopped upstream got a sentinel row: the slice then
+      #   reaches the tuning, selection, cross-validation and fit targets.
+      "^list_sjsdm_tuning_execution_timeslice_[0-9]+$",
+      "^A tuning work-item result is incomplete[.]$",
+      paste0(
+        "^(?:list_sjsdm_tuning_prediction_cache|",
+        "data_sjsdm_candidate_fold_metrics|",
+        "data_sjsdm_out_of_fold_predictions|",
+        "data_sjsdm_out_of_fold_diagnostics)_timeslice_[0-9]+$"
+      ),
+      "^Can't pluck from NULL at level 1[.]$",
+      paste0(
+        "^(?:data_sjsdm_tuning_stage_timings|",
+        "data_sjsdm_tuning_fit_attempts)_timeslice_[0-9]+$"
+      ),
+      "^list_prediction_cache must be a list[.]$",
+      "^data_sjsdm_candidate_repeat_summary_timeslice_[0-9]+$",
+      "^data_tuning must be a data frame[.]$",
+      "^data_sjsdm_tuning_execution_provenance_timeslice_[0-9]+$",
+      "^data_tuning is missing execution-provenance columns[.]$",
+      paste0(
+        "^(?:data_sjsdm_unit_regularization_selection|",
+        "mod_jsdm)_timeslice_[0-9]+$"
+      ),
+      "^argument is of length zero$",
+      paste0(
+        "^(?:list_sjsdm_cv_tuning_artifact|",
+        "list_sjsdm_regularization_selection_artifact|",
+        "list_sjsdm_cv_prediction_artifact|",
+        "list_sjsdm_cv_evaluation_artifact)_timeslice_[0-9]+$"
+      ),
+      "^Every data payload field must be a data frame[.]$",
+      "^data_sjsdm_regularization_selection_for_fit_timeslice_[0-9]+$",
+      "^data_feasibility must contain one feasibility row[.]$",
+      "^list_sjsdm_selected_fold_artifacts_timeslice_[0-9]+$",
+      "^missing value where TRUE/FALSE needed$",
+      paste0(
+        "^(?:data_sjsdm_fold_local_metrics|",
+        "list_sjsdm_pooled_cv_evaluation)_timeslice_[0-9]+$"
+      ),
+      "^data_predictions must be a data frame[.]$",
+      "^data_sjsdm_cv_model_provenance_timeslice_[0-9]+$",
+      "^data_feasibility must contain one complete provenance row[.]$",
+      "^list_sjsdm_fold_metric_summaries_timeslice_[0-9]+$",
+      "^data_fold_metrics must be a data frame[.]$",
+      "^list_sjsdm_metric_repeat_distributions_timeslice_[0-9]+$",
+      "^list_fold_metric_summaries must be a list[.]$",
+      # The sentinel branch itself: a branch name ends in a hash after the
+      #   slice id.
+      "^list_sjsdm_tuning_work_item_result_timeslice_[0-9]+_[0-9a-f]{8,}$",
+      "^Granular tuning work-item inputs are incomplete[.]$"
     )
+  # A branch name carries a hash after the slice id; the hash is dropped so
+  #   a branch is matched to the root of its own slice.
   vec_time_slice <-
-    stringr::str_extract(
+    stringr::str_match(
       data_errors[["name"]],
-      "timeslice_[0-9]+$"
-    )
+      "(timeslice_[0-9]+)(?:_[0-9a-f]{8,})?$"
+    )[, 2L]
   vec_expected_time_slice <-
     vec_time_slice[flag_expected_root] |>
     stats::na.omit() |>
