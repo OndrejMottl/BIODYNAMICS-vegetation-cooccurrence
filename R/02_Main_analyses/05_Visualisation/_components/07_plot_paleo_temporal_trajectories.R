@@ -116,6 +116,12 @@ validate_manuscript_plot_data(
 
 vec_continent_levels <-
   base::c("america", "europe", "asia")
+vec_continent_labels <-
+  base::c(
+    america = "North America",
+    europe = "Europe",
+    asia = "Northern Asia"
+  )
 vec_component_levels <-
   base::c("Spatial", "Abiotic", "Associations")
 vec_component_labels <-
@@ -348,6 +354,16 @@ vec_temporal_colours <-
     base::c("Spatial", "Climate", "Biotic co-occurrence")
   ]
 
+# The tiles of panel C reach half a slice beyond the oldest and youngest
+#   ages; every panel takes these limits, so the age axes line up.
+vec_age_slices <-
+  data_temporal_density_plot[["age"]] |>
+  base::unique() |>
+  base::sort()
+vec_age_limits <-
+  base::range(vec_age_slices) +
+  base::c(-0.5, 0.5) * base::min(base::diff(vec_age_slices))
+
 plot_components <-
   data_temporal_components |>
   ggplot2::ggplot(
@@ -360,9 +376,11 @@ plot_components <-
   ) +
   ggplot2::facet_wrap(
     ggplot2::vars(.data$continent_id),
-    nrow = 1L
+    nrow = 1L,
+    labeller = ggplot2::as_labeller(vec_continent_labels)
   ) +
   ggplot2::scale_x_reverse() +
+  ggplot2::expand_limits(x = vec_age_limits) +
   ggplot2::scale_y_continuous(
     limits = base::c(0, 100),
     labels = scales::label_number(suffix = "%")
@@ -427,9 +445,11 @@ plot_modularity <-
   ) +
   ggplot2::facet_wrap(
     ggplot2::vars(.data$continent_id),
-    nrow = 1L
+    nrow = 1L,
+    labeller = ggplot2::as_labeller(vec_continent_labels)
   ) +
   ggplot2::scale_x_reverse() +
+  ggplot2::expand_limits(x = vec_age_limits) +
   ggplot2::scale_y_continuous(
     limits = base::c(0, 1)
   ) +
@@ -483,9 +503,14 @@ plot_density <-
   ) +
   ggplot2::facet_wrap(
     ggplot2::vars(.data$continent_id),
-    nrow = 1L
+    nrow = 1L,
+    labeller = ggplot2::as_labeller(vec_continent_labels)
   ) +
   ggplot2::scale_x_reverse() +
+  ggplot2::expand_limits(x = vec_age_limits) +
+  ggplot2::scale_y_discrete(
+    limits = base::c("Samples", "Model status")
+  ) +
   ggplot2::scale_fill_viridis_c(
     option = "B",
     trans = "sqrt",
@@ -519,6 +544,19 @@ plot_density <-
     name = "Model status",
     drop = FALSE
   ) +
+  # A thin colour bar under its title keeps both legends within the figure
+  #   width.
+  ggplot2::guides(
+    shape = ggplot2::guide_legend(order = 1L),
+    fill = ggplot2::guide_colourbar(
+      order = 2L,
+      theme = ggplot2::theme(
+        legend.title.position = "top",
+        legend.key.width = grid::unit(30, "mm"),
+        legend.key.height = grid::unit(2, "mm")
+      )
+    )
+  ) +
   ggplot2::labs(
     x = "Age (cal yr BP)",
     y = NULL
@@ -542,7 +580,12 @@ plot_density <-
       dplyr::filter(
         .data$availability_status != "available"
       ),
-    mapping = ggplot2::aes(shape = .data$availability_status),
+    # Status symbols sit in their own row above the tiles, where they stay
+    #   legible whatever the tile colour.
+    mapping = ggplot2::aes(
+      y = "Model status",
+      shape = .data$availability_status
+    ),
     colour = "grey20",
     size = 1.2,
     stroke = 0.4
@@ -555,7 +598,7 @@ fig_temporal <-
     plot_density,
     labels = base::c("A", "B", "C"),
     ncol = 1L,
-    rel_heights = base::c(1.25, 1, 0.55),
+    rel_heights = base::c(1.25, 1, 0.8),
     align = "v"
   ) +
   ggview::canvas(
