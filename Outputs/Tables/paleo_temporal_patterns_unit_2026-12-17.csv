@@ -293,9 +293,9 @@ asia,temporal,asia_timeslice_6500,genus,6500,network_metric,nestedness,20.583280
 asia,temporal,asia_timeslice_6500,genus,6500,predictor_inclusive_variance_component,Abiotic,62.38745132582856,available,low_coverage,low,none,borrowed_tier,candidate_008,2026-12-17T08:35:55Z,2026-12-17T08:42:52Z,2.0.0
 asia,temporal,asia_timeslice_6500,genus,6500,predictor_inclusive_variance_component,Associations,14.121424256915654,available,low_coverage,low,none,borrowed_tier,candidate_008,2026-12-17T08:35:55Z,2026-12-17T08:42:52Z,2.0.0
 asia,temporal,asia_timeslice_6500,genus,6500,predictor_inclusive_variance_component,Spatial,66.17628698273755,available,low_coverage,low,none,borrowed_tier,candidate_008,2026-12-17T08:35:55Z,2026-12-17T08:42:52Z,2.0.0
-asia,temporal,asia_timeslice_6000,genus,6000,network_metric,connectance,0.4142857142857143,available,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
-asia,temporal,asia_timeslice_6000,genus,6000,network_metric,modularity Q,0.2782401902497027,available,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
-asia,temporal,asia_timeslice_6000,genus,6000,network_metric,nestedness,25.462670003747427,available,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
+asia,temporal,asia_timeslice_6000,genus,6000,network_metric,connectance,0.4142857142857143,data_only,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
+asia,temporal,asia_timeslice_6000,genus,6000,network_metric,modularity Q,0.2782401902497027,data_only,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
+asia,temporal,asia_timeslice_6000,genus,6000,network_metric,nestedness,25.462670003747427,data_only,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
 asia,temporal,asia_timeslice_5500,genus,5500,network_metric,connectance,0.4602272727272727,available,low_coverage,low,none,borrowed_tier,candidate_008,2026-12-17T08:35:56Z,2026-12-17T08:44:27Z,2.0.0
 asia,temporal,asia_timeslice_5500,genus,5500,network_metric,modularity Q,0.2126200274348423,available,low_coverage,low,none,borrowed_tier,candidate_008,2026-12-17T08:35:56Z,2026-12-17T08:44:27Z,2.0.0
 asia,temporal,asia_timeslice_5500,genus,5500,network_metric,nestedness,20.98888041934456,available,low_coverage,low,none,borrowed_tier,candidate_008,2026-12-17T08:35:56Z,2026-12-17T08:44:27Z,2.0.0
@@ -350,12 +350,12 @@ asia,temporal,asia_timeslice_1500,genus,1500,network_metric,nestedness,35.071836
 asia,temporal,asia_timeslice_1500,genus,1500,predictor_inclusive_variance_component,Abiotic,61.621528961185156,available,low_coverage,low,none,borrowed_tier,candidate_008,2026-12-17T08:36:03Z,2026-12-17T10:20:47Z,2.0.0
 asia,temporal,asia_timeslice_1500,genus,1500,predictor_inclusive_variance_component,Associations,16.679325440993274,available,low_coverage,low,none,borrowed_tier,candidate_008,2026-12-17T08:36:03Z,2026-12-17T10:20:47Z,2.0.0
 asia,temporal,asia_timeslice_1500,genus,1500,predictor_inclusive_variance_component,Spatial,60.28910743052344,available,low_coverage,low,none,borrowed_tier,candidate_008,2026-12-17T08:36:03Z,2026-12-17T10:20:47Z,2.0.0
-asia,temporal,asia_timeslice_1000,genus,1000,network_metric,connectance,0.48412698412698413,available,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
-asia,temporal,asia_timeslice_1000,genus,1000,network_metric,modularity Q,0.2281644719161516,available,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
-asia,temporal,asia_timeslice_1000,genus,1000,network_metric,nestedness,29.3556430596447,available,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
-asia,temporal,asia_timeslice_500,genus,500,network_metric,connectance,0.4387755102040816,available,none,not_possible,none,none,NA,2026-12-12T23:24:37Z,2026-12-12T23:24:38Z,2.0.0
-asia,temporal,asia_timeslice_500,genus,500,network_metric,modularity Q,0.2574364521362898,available,none,not_possible,none,none,NA,2026-12-12T23:24:37Z,2026-12-12T23:24:38Z,2.0.0
-asia,temporal,asia_timeslice_500,genus,500,network_metric,nestedness,33.160593226316976,available,none,not_possible,none,none,NA,2026-12-12T23:24:37Z,2026-12-12T23:24:38Z,2.0.0
+asia,temporal,asia_timeslice_1000,genus,1000,network_metric,connectance,0.48412698412698413,data_only,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
+asia,temporal,asia_timeslice_1000,genus,1000,network_metric,modularity Q,0.2281644719161516,data_only,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
+asia,temporal,asia_timeslice_1000,genus,1000,network_metric,nestedness,29.3556430596447,data_only,none,not_possible,none,none,NA,2026-12-12T23:24:36Z,2026-12-12T23:24:37Z,2.0.0
+asia,temporal,asia_timeslice_500,genus,500,network_metric,connectance,0.4387755102040816,data_only,none,not_possible,none,none,NA,2026-12-12T23:24:37Z,2026-12-12T23:24:38Z,2.0.0
+asia,temporal,asia_timeslice_500,genus,500,network_metric,modularity Q,0.2574364521362898,data_only,none,not_possible,none,none,NA,2026-12-12T23:24:37Z,2026-12-12T23:24:38Z,2.0.0
+asia,temporal,asia_timeslice_500,genus,500,network_metric,nestedness,33.160593226316976,data_only,none,not_possible,none,none,NA,2026-12-12T23:24:37Z,2026-12-12T23:24:38Z,2.0.0
 europe,temporal,europe_timeslice_17500,genus,17500,network_metric,connectance,0.2271062271062271,available,low_coverage,low,none,tier_pooled,candidate_004,2026-12-17T08:03:40Z,2026-12-17T08:08:07Z,2.0.0
 europe,temporal,europe_timeslice_17500,genus,17500,network_metric,modularity Q,0.39802289281997927,available,low_coverage,low,none,tier_pooled,candidate_004,2026-12-17T08:03:40Z,2026-12-17T08:08:07Z,2.0.0
 europe,temporal,europe_timeslice_17500,genus,17500,network_metric,nestedness,26.80252567213632,available,low_coverage,low,none,tier_pooled,candidate_004,2026-12-17T08:03:40Z,2026-12-17T08:08:07Z,2.0.0

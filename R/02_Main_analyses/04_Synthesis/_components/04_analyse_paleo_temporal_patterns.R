@@ -277,6 +277,15 @@ data_temporal_unit <-
     by = dplyr::join_by(continent_id, age),
     relationship = "many-to-one"
   ) |>
+  dplyr::mutate(
+    # Network metrics come from the community data of each slice, not from
+    #   a model; in a slice without a model they are published as data-only.
+    availability_status = dplyr::if_else(
+      .data[["model_source"]] %in% "none",
+      "data_only",
+      .data[["availability_status"]]
+    )
+  ) |>
   dplyr::select(
     "continent_id",
     "scale",
