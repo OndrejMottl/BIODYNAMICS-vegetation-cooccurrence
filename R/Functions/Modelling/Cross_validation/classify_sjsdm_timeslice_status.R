@@ -49,7 +49,8 @@
 #' `data_slice_coverage` and is `NA` when no coverage is given.
 #' @details
 #' The errors of each slice are the errored targets whose names end in
-#' `_<slice_id>`; they are classified with
+#' `_<slice_id>`, or in `_<slice_id>_<hash>` for a dynamic branch; they are
+#' classified with
 #' [classify_sjsdm_unit_pipeline_error()], whose temporal cascade rules accept
 #' downstream failures only when the same slice has an expected root.
 #'
@@ -234,8 +235,8 @@ classify_sjsdm_timeslice_status <- function(
           data_errors |>
           dplyr::filter(
             stringr::str_detect(
-              .data[["name"]],
-              stringr::str_c("_", slice_id, "(?:_[0-9a-f]{8,})?$")
+              string = .data[["name"]],
+              pattern = stringr::str_c("_", slice_id, "(?:_[0-9a-f]{8,})?$")
             )
           )
 
@@ -407,8 +408,8 @@ classify_sjsdm_timeslice_status <- function(
     data_errors |>
     dplyr::filter(
       !stringr::str_detect(
-        .data[["name"]],
-        "_timeslice_[0-9]+(?:_[0-9a-f]{8,})?$"
+        string = .data[["name"]],
+        pattern = "_timeslice_[0-9]+(?:_[0-9a-f]{8,})?$"
       )
     )
 

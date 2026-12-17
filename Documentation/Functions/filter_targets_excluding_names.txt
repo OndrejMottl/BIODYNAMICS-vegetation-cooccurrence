@@ -1,4 +1,4 @@
-Select Targets Excluding Named Targets
+Filter Targets Excluding Named Targets
 
 Description:
 
@@ -9,7 +9,7 @@ Description:
 
 Usage:
 
-     select_targets_excluding_names(list_targets = NULL, vec_target_names = NULL)
+     filter_targets_excluding_names(list_targets = NULL, vec_target_names = NULL)
 
 Arguments:
 
@@ -33,7 +33,7 @@ Examples:
 
      ## Not run:
 
-     select_targets_excluding_names(
+     filter_targets_excluding_names(
        list_targets = pipe_segment_model_cross_validation_execution,
        vec_target_names = "data_sjsdm_tuning_branch_work_items"
      )

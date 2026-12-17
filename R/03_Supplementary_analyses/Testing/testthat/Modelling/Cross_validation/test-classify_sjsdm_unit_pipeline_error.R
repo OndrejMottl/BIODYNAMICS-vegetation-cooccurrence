@@ -571,7 +571,7 @@ testthat::test_that(
 testthat::test_that(
   "classify_sjsdm_unit_pipeline_error() accepts the tuning-chain cascade",
   {
-    # Errors recorded on 17 Dec 2026 when Asia 0 ka (1 sample) was built after
+    # Errors recorded on 2026-12-17 when Asia 0 ka (1 sample) was built after
     #   its tuning branch got a sentinel row: the cascade now reaches the
     #   tuning, selection, cross-validation and fit targets.
     data_target_errors <-

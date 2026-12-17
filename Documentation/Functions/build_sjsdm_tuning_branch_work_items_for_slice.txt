@@ -24,7 +24,9 @@ Details:
 
      The temporal pipeline uses this function instead of
      [build_sjsdm_tuning_branch_work_items()]. The spatial pipelines
-     keep the original function, so their stores stay current.
+     keep the original function, so their stores stay current. A data
+     frame with an incomplete schema is rejected by
+     [build_sjsdm_tuning_branch_work_items()].
 
 Value:
 

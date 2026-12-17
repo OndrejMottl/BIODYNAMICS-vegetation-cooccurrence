@@ -13,7 +13,8 @@
 #' message pattern. Downstream dependency, missing-object, and empty-pattern
 #' errors are allowed only as cascades. Known temporal validation cascades are
 #' accepted only when the same time slice has a registered expected root. Any
-#' other root remains unexpected.
+#' other root remains unexpected. The time slice of a dynamic branch is read
+#' from its name without the branch hash (`_timeslice_<age>_<hash>`).
 #' A missing-qs reader fallback is a cascade only beside a registered data
 #' root. Alone it remains unexplained and must never authorize an exclusion.
 #' Counted and legacy insufficient-row MEM errors are registered only at the
@@ -164,7 +165,7 @@ classify_sjsdm_unit_pipeline_error <- function(
       "^`data_partition_diagnostics` must be a data frame[.]$",
       "^list_sjsdm_prepared_tuning_folds_timeslice_[0-9]+$",
       "^argument is of length zero$",
-      # Further cascades observed on 16 Nov 2026 when a one-sample slice
+      # Further cascades observed on 2026-11-16 when a one-sample slice
       #   (Asia 0 ka) was built with the current pipeline (issue #181).
       "^data_abiotic_scaled_list_timeslice_[0-9]+$",
       "^data_abiotic_wide must be a data frame$",
@@ -195,7 +196,7 @@ classify_sjsdm_unit_pipeline_error <- function(
       "^argument is of length zero$",
       "^data_sjsdm_tuning_branch_work_items_timeslice_[0-9]+$",
       "^Tuning work-item schema is incomplete[.]$",
-      # Further cascades observed on 17 Dec 2026, once the tuning branch of a
+      # Further cascades observed on 2026-12-17, once the tuning branch of a
       #   slice whose data stopped upstream got a sentinel row: the slice then
       #   reaches the tuning, selection, cross-validation and fit targets.
       "^list_sjsdm_tuning_execution_timeslice_[0-9]+$",
@@ -252,8 +253,8 @@ classify_sjsdm_unit_pipeline_error <- function(
   #   a branch is matched to the root of its own slice.
   vec_time_slice <-
     stringr::str_match(
-      data_errors[["name"]],
-      "(timeslice_[0-9]+)(?:_[0-9a-f]{8,})?$"
+      string = data_errors[["name"]],
+      pattern = "(timeslice_[0-9]+)(?:_[0-9a-f]{8,})?$"
     )[, 2L]
   vec_expected_time_slice <-
     vec_time_slice[flag_expected_root] |>

@@ -1,5 +1,5 @@
 testthat::test_that(
-  "select_targets_excluding_names() removes one named target",
+  "filter_targets_excluding_names() removes one named target",
   {
     list_targets <-
       base::list(
@@ -9,14 +9,14 @@ testthat::test_that(
       )
 
     res <-
-      select_targets_excluding_names(
+      filter_targets_excluding_names(
         list_targets = list_targets,
         vec_target_names = "data_second"
       )
 
     vec_res_names <-
+      res |>
       purrr::map_chr(
-        .x = res,
         .f = ~ purrr::chuck(.x, "settings", "name")
       )
 
@@ -31,7 +31,7 @@ testthat::test_that(
 )
 
 testthat::test_that(
-  "select_targets_excluding_names() removes several targets",
+  "filter_targets_excluding_names() removes several targets",
   {
     list_targets <-
       base::list(
@@ -41,7 +41,7 @@ testthat::test_that(
       )
 
     res <-
-      select_targets_excluding_names(
+      filter_targets_excluding_names(
         list_targets = list_targets,
         vec_target_names = base::c("data_third", "data_first")
       )
@@ -52,7 +52,7 @@ testthat::test_that(
 )
 
 testthat::test_that(
-  "select_targets_excluding_names() aborts on an unknown name",
+  "filter_targets_excluding_names() aborts on an unknown name",
   {
     list_targets <-
       base::list(
@@ -60,7 +60,7 @@ testthat::test_that(
       )
 
     testthat::expect_error(
-      select_targets_excluding_names(
+      filter_targets_excluding_names(
         list_targets = list_targets,
         vec_target_names = "data_missing"
       ),
@@ -70,7 +70,7 @@ testthat::test_that(
 )
 
 testthat::test_that(
-  "select_targets_excluding_names() validates its arguments",
+  "filter_targets_excluding_names() validates its arguments",
   {
     list_targets <-
       base::list(
@@ -78,7 +78,7 @@ testthat::test_that(
       )
 
     testthat::expect_error(
-      select_targets_excluding_names(
+      filter_targets_excluding_names(
         list_targets = base::list(1L, "a"),
         vec_target_names = "data_first"
       ),
@@ -86,7 +86,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      select_targets_excluding_names(
+      filter_targets_excluding_names(
         list_targets = list_targets,
         vec_target_names = 1L
       ),
@@ -94,7 +94,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      select_targets_excluding_names(
+      filter_targets_excluding_names(
         list_targets = list_targets,
         vec_target_names = base::character()
       ),
@@ -102,7 +102,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      select_targets_excluding_names(
+      filter_targets_excluding_names(
         list_targets = list_targets,
         vec_target_names = NA_character_
       ),

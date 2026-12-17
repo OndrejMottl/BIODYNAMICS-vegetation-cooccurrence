@@ -1,4 +1,4 @@
-#' @title Select Targets Excluding Named Targets
+#' @title Filter Targets Excluding Named Targets
 #' @description
 #' Removes the named target definitions from a pipe-segment list, so that a
 #' pipeline can supply its own definition of a target under the same name
@@ -17,22 +17,25 @@
 #' cannot silently leave two definitions in a pipeline.
 #' @examples
 #' \dontrun{
-#' select_targets_excluding_names(
+#' filter_targets_excluding_names(
 #'   list_targets = pipe_segment_model_cross_validation_execution,
 #'   vec_target_names = "data_sjsdm_tuning_branch_work_items"
 #' )
 #' }
 #' @export
-select_targets_excluding_names <- function(
+filter_targets_excluding_names <- function(
     list_targets = NULL,
     vec_target_names = NULL) {
   assertthat::assert_that(
     base::is.list(list_targets),
     base::all(
-      purrr::map_lgl(
-        .x = list_targets,
-        .f = ~ base::inherits(.x, "tar_target")
-      )
+      list_targets |>
+        purrr::map_lgl(
+          .f = ~ base::inherits(
+            x = .x,
+            what = "tar_target"
+          )
+        )
     ),
     msg = "`list_targets` must be a flat list of target definitions."
   )
@@ -45,19 +48,22 @@ select_targets_excluding_names <- function(
   )
 
   vec_defined_names <-
+    list_targets |>
     purrr::map_chr(
-      .x = list_targets,
       .f = ~ purrr::chuck(.x, "settings", "name")
     )
 
   vec_missing_names <-
-    base::setdiff(vec_target_names, vec_defined_names)
+    base::setdiff(
+      x = vec_target_names,
+      y = vec_defined_names
+    )
 
   if (
     base::length(vec_missing_names) > 0L
   ) {
     cli::cli_abort(
-      c(
+      base::c(
         "Targets to exclude are not defined in the segment.",
         "x" = "Not defined: {.val {vec_missing_names}}."
       )

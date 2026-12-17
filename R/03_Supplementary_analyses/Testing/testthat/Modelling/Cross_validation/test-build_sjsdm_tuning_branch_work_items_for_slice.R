@@ -84,7 +84,7 @@ testthat::test_that(
       build_sjsdm_tuning_branch_work_items_for_slice(
         data_work_items = "item_1"
       ),
-      regexp = "schema is incomplete"
+      regexp = "data_work_items. must be NULL or a data frame"
     )
 
     testthat::expect_error(

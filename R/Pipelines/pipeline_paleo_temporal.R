@@ -132,7 +132,7 @@ data_to_map_age <-
 #   target with its per-slice version (same target name). The spatial
 #   pipelines keep the shared definition.
 pipe_segment_model_cross_validation_execution_for_slice <-
-  select_targets_excluding_names(
+  filter_targets_excluding_names(
     list_targets = pipe_segment_model_cross_validation_execution,
     vec_target_names = "data_sjsdm_tuning_branch_work_items"
   )

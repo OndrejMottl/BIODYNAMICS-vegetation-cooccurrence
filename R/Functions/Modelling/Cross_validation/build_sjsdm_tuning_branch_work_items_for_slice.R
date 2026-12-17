@@ -18,7 +18,9 @@
 #' @details
 #' The temporal pipeline uses this function instead of
 #' [build_sjsdm_tuning_branch_work_items()]. The spatial pipelines keep the
-#' original function, so their stores stay current.
+#' original function, so their stores stay current. A data frame with an
+#' incomplete schema is rejected by
+#' [build_sjsdm_tuning_branch_work_items()].
 #' @seealso [build_sjsdm_tuning_branch_work_items()]
 #' @examples
 #' \dontrun{
@@ -29,6 +31,12 @@
 #' @export
 build_sjsdm_tuning_branch_work_items_for_slice <- function(
     data_work_items = NULL) {
+  assertthat::assert_that(
+    base::is.null(data_work_items) ||
+      base::is.data.frame(data_work_items),
+    msg = "`data_work_items` must be NULL or a data frame."
+  )
+
   # A slice whose data stopped upstream arrives as NULL; it gets the
   #   sentinel of an empty table so the downstream map() has one branch.
   if (
