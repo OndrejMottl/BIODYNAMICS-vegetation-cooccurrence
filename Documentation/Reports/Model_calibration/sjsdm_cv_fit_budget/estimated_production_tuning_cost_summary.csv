@@ -5,4 +5,4 @@ modern_spatial,regional,87,3150,52.16574999999994,301.4812043941034,0,regulariza
 paleo_spatial,continental,9,560,9.684402777777787,63.81494355268182,0,regularization_tuning_only
 paleo_spatial,local,786,11606,31.050133333333296,198.78108887871636,0,regularization_tuning_only
 paleo_spatial,regional,87,3290,27.123930555555553,186.18178644181475,0,regularization_tuning_only
-paleo_temporal,continental,3,140,0.4930138888888903,2.626825531521284,0,regularization_tuning_only
+paleo_temporal,continental,3,140,0.5386111111111136,2.9274163259995367,0,regularization_tuning_only
