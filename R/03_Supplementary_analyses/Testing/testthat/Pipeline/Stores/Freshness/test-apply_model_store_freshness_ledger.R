@@ -118,3 +118,47 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "apply_model_store_freshness_ledger() covers a missing store",
+  {
+    data_findings_missing <-
+      tibble::tibble(
+        store_path = "/abs/Data/targets/b/pipeline",
+        store_path_relative = "Data/targets/b/pipeline",
+        target_name = NA_character_,
+        finding_type = "store_missing",
+        flag_blocking = TRUE,
+        detail = NA_character_
+      )
+
+    res <-
+      apply_model_store_freshness_ledger(
+        data_findings = data_findings_missing,
+        data_ledger = build_test_ledger(
+          vec_patterns = ".*",
+          vec_stores = "Data/targets/b/pipeline"
+        ),
+        vec_inspected_store_paths = "Data/targets/b/pipeline"
+      )
+
+    testthat::expect_equal(res[["resolution_status"]], "ledger_covered")
+
+    res_named <-
+      apply_model_store_freshness_ledger(
+        data_findings = data_findings_missing,
+        data_ledger = build_test_ledger(
+          vec_patterns = "mod_.*",
+          vec_stores = "Data/targets/b/pipeline"
+        ),
+        vec_inspected_store_paths = "Data/targets/b/pipeline"
+      )
+
+    testthat::expect_equal(
+      res_named[["resolution_status"]][
+        res_named[["finding_type"]] == "store_missing"
+      ],
+      "blocking"
+    )
+  }
+)

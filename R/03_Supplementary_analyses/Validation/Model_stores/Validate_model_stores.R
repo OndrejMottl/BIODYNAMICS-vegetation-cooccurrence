@@ -187,6 +187,10 @@ data_findings <-
                       ),
                       callr_function = NULL
                     )
+                  # Defining the pipeline sets its error option, which
+                  #   decides how targets downstream of errors are read.
+                  error_mode <-
+                    targets::tar_option_get("error")
                   list_network <-
                     targets::tar_network(
                       script = pipeline_script,
@@ -201,7 +205,8 @@ data_findings <-
                 x = cache_key,
                 value = base::list(
                   data_manifest = data_manifest,
-                  data_edges = list_network[["edges"]]
+                  data_edges = list_network[["edges"]],
+                  error_mode = error_mode
                 ),
                 envir = environment_cache
               )
@@ -214,7 +219,8 @@ data_findings <-
               store_path = store_path,
               profile_id = profile_id,
               data_manifest = list_cached[["data_manifest"]],
-              data_edges = list_cached[["data_edges"]]
+              data_edges = list_cached[["data_edges"]],
+              error_mode = list_cached[["error_mode"]]
             )
           },
           error = function(error_condition) {

@@ -43,9 +43,11 @@ The check builds nothing. Each store costs one `targets::tar_outdated()` call, w
 Every run writes `Data/Temp/Model_store_validation/model_store_freshness_<timestamp>.csv` with one row per finding and prints a summary. Finding types:
 
 - `outdated`, `missing_metadata`, `config_changed`, `errored_unexpected`, `diagnosis_failed`: blocking unless a ledger row covers them.
+- `built_on_failed_upstream`: blocking. A model (`mod_*`), or a target built from one, sits downstream of a target that now fails. Under `error = "continue"` such a model can be built from the last successful value of the failing target, so it rests on a value that no longer holds; `detail` names the failing target. Pipelines with `error = "null"` (the temporal pipeline) build downstream targets on the `NULL` value by design and are not checked for this.
 - `stale_ledger_row`: a ledger row that matches no outdated target; always blocking. Remove the row.
 - `errored_expected`, `always_cued_not_evaluated`: informational. Expected errors are documented infeasible units; always-cued targets rerun on every build by design.
-- `store_missing`: informational for spatial unit stores, because most grid units have no store; blocking for temporal, tier-tuning and sensitivity stores and for any store named with `--store`. A `--store` value that is not an indexed store aborts the run.
+- `infeasible_unit_not_evaluated`: informational. The store is a wholly infeasible unit: all its errors are expected, it holds no built model (`mod_*`) other than models reported as `built_on_failed_upstream` (which stay blocking), and at least one registered failing check (an error the classifier accepts as expected on its own) has only current inputs. Its run stops at that check, so the unbuilt or outdated targets elsewhere in the unit cannot enter any result. If every failing check has a stale input, the usual blocking findings are reported instead, because the infeasibility verdict itself may be out of date.
+- `store_missing`: informational for spatial unit stores, because most grid units have no store; blocking for temporal, tier-tuning and sensitivity stores and for any store named with `--store`. A `--store` value that is not an indexed store aborts the run. A missing store has no target name; a ledger row for that store whose pattern matches the empty string (for example `.*`) covers it.
 
 The script exits with an error when anything blocks. `resolution_status` in the CSV is `blocking`, `ledger_covered`, or `informational`.
 
