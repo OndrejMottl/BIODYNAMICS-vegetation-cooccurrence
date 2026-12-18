@@ -97,7 +97,8 @@ vec_component_files <-
     "01_analyse_paleo_spatial_patterns.R",
     "02_analyse_modern_spatial_patterns.R",
     "03_compare_paleo_modern.R",
-    "04_analyse_paleo_temporal_patterns.R"
+    "04_analyse_paleo_temporal_patterns.R",
+    "05_build_association_matrix_records.R"
   )
 data_components <-
   tibble::tibble(

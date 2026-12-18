@@ -1,0 +1,92 @@
+---
+format: html
+title: compute_sjsdm_residual_correlation()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_sjsdm_residual_correlation</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute the Residual Correlation Matrix of an sjSDM Model</h2>
+
+<h3>Description</h3>
+
+<p>Computes the taxon x taxon residual (biotic) correlation matrix of a
+fitted 'sjSDM' model from its stored 'sigma' element and names its
+rows and columns with the model taxa.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_sjsdm_residual_correlation(mod_sjsdm)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="mod_sjsdm">mod_sjsdm</code></td>
+<td>
+<p>A fitted model of class 'sjSDM' with a numeric matrix 'sigma' (taxa x
+latent dimensions) and a character vector 'species' with one unique
+name per row of 'sigma'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The residual covariance of an sjSDM model is
+'sigma
+form, 'stats::cov2cor()'. This is the matrix [sjSDM::getCor()] returns,
+up to the single-precision rounding of the Python back end (about
+1e-7), but it needs no Python session, because 'getCor()' rebuilds the
+torch model first. The result is made exactly symmetric with an exact
+unit diagonal, so that rounding does not break downstream checks.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A symmetric numeric matrix with one row and one column per taxon, in
+the order of 'species', with a unit diagonal and values in -1 to 1.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[sjSDM::getCor()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+mod_sjsdm &lt;-
+  targets::tar_read_raw(
+    name = "mod_jsdm_selected_genus",
+    store = path_store
+  )
+compute_sjsdm_residual_correlation(mod_sjsdm = mod_sjsdm)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

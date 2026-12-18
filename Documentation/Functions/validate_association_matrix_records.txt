@@ -1,0 +1,54 @@
+Validate Association Matrix Records
+
+Description:
+
+     Enforces the contract of the association-matrix artifact before it
+     is saved: a known status for every record, unique record keys, and
+     for every fitted record a valid residual correlation matrix that
+     is aligned with its community matrix and sample IDs.
+
+Usage:
+
+     validate_association_matrix_records(data_records)
+
+Arguments:
+
+data_records: Data frame with one row per record, as assembled from
+          [build_association_record_index()] and
+          [load_model_association_record()], with at least the columns
+          `record_id`, `record_status`, `vec_taxon_names`,
+          `mat_residual_correlation`, `mat_community`,
+          `data_sample_ids`, `data_site_coords`, `n_sites`, `n_samples`
+          and `n_taxa`.
+
+Details:
+
+     The allowed statuses are `"fitted"`, `"infeasible_by_design"`,
+     `"model_null"`, `"model_target_error"`, `"model_target_missing"`,
+     `"store_missing"`, `"not_possible"` and
+     `"outdated_awaiting_rebuild"`. A fitted record must have:
+
+        * a square numeric correlation matrix without `NA`, exactly
+          symmetric, with a unit diagonal and values in -1 to 1;
+
+        * row and column names equal to `vec_taxon_names`, and the same
+          taxa in the same order as the columns of `mat_community`;
+
+        * a binary (0/1) community matrix whose rows match the sample
+          IDs in order (row names `<dataset_name>__<age>` when
+          present);
+
+        * `n_samples`, `n_taxa` and `n_sites` equal to the number of
+          samples, taxa and unique sites, and one coordinate row per
+          site.
+
+     Records with any other status must hold no matrices.
+
+Value:
+
+     `data_records`, invisibly, when the contract holds. Aborts
+     otherwise, naming the offending records.
+
+See Also:
+
+     [load_model_association_record()]

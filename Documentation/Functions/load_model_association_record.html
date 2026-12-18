@@ -1,0 +1,159 @@
+<!DOCTYPE html><html><head><title>R: Load the Association Record of One Fitted Model</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>load_model_association_record</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Load the Association Record of One Fitted Model</h2>
+
+<h3>Description</h3>
+
+<p>Reads one model and its data from a targets store and returns one
+record with the residual correlation matrix, the binary community
+matrix it was fitted to, the samples and sites, the selected
+regularisation and the provenance of the model target. A model that is
+not available gets an explicit status instead of an error.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>load_model_association_record(
+  store_path,
+  data_meta,
+  model_target_name,
+  input_target_name,
+  sample_ids_target_name,
+  regularization_target_name = NA_character_,
+  coords_target_name = "data_coords",
+  related_target_suffix = NA_character_,
+  read_target_fn = targets::tar_read_raw
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="store_path">store_path</code></td>
+<td>
+<p>A single character string, the path to the targets store.</p>
+</td></tr>
+<tr><td><code id="data_meta">data_meta</code></td>
+<td>
+<p>The store metadata, as returned by
+'targets::tar_meta(fields = c(&quot;name&quot;, &quot;error&quot;, &quot;data&quot;, &quot;time&quot;),
+complete_only = FALSE)', with at least the columns 'name' and 'error';
+or 'NULL' when the store has no readable metadata.</p>
+</td></tr>
+<tr><td><code id="model_target_name">model_target_name</code></td>
+<td>
+<p>A single character string, the name of the fitted model target.</p>
+</td></tr>
+<tr><td><code id="input_target_name">input_target_name</code></td>
+<td>
+<p>A single character string, the name of the model-input target (a list
+with 'data_community_to_fit').</p>
+</td></tr>
+<tr><td><code id="sample_ids_target_name">sample_ids_target_name</code></td>
+<td>
+<p>A single character string, the name of the sample-ID target (a data
+frame with 'dataset_name' and 'age', one row per sample).</p>
+</td></tr>
+<tr><td><code id="regularization_target_name">regularization_target_name</code></td>
+<td>
+<p>A single character string, the name of the regularisation-selection
+target, or 'NA' when the store has none.</p>
+</td></tr>
+<tr><td><code id="coords_target_name">coords_target_name</code></td>
+<td>
+<p>A single character string, the name of the site-coordinate target (a
+data frame with 'coord_long' and 'coord_lat' and the site names as row
+names). Defaults to '&quot;data_coords&quot;'.</p>
+</td></tr>
+<tr><td><code id="related_target_suffix">related_target_suffix</code></td>
+<td>
+<p>A single character string, the target-name suffix of the record (for
+example '&quot;genus&quot;' or '&quot;timeslice_500&quot;'), or 'NA'. Errored targets with
+this suffix are listed in 'other_error_targets'.</p>
+</td></tr>
+<tr><td><code id="read_target_fn">read_target_fn</code></td>
+<td>
+<p>Function used to load one target. Defaults to [targets::tar_read_raw()].</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The status comes from the metadata record of the model target itself:
+</p>
+
+<dl>
+<dt>'&quot;store_missing&quot;'</dt><dd><p>'data_meta' is 'NULL'.</p>
+</dd>
+<dt>'&quot;model_target_missing&quot;'</dt><dd><p>The store has no record of the model
+target.</p>
+</dd>
+<dt>'&quot;model_target_error&quot;'</dt><dd><p>The model target records an error; the
+message is in 'status_detail'.</p>
+</dd>
+<dt>'&quot;infeasible_by_design&quot;'</dt><dd><p>The model is 'NULL' and the
+regularisation selection says '&quot;full_model_infeasible&quot;'.</p>
+</dd>
+<dt>'&quot;model_null&quot;'</dt><dd><p>The model is 'NULL' for any other reason.</p>
+</dd>
+<dt>'&quot;fitted&quot;'</dt><dd><p>The model is available; the record holds its data.</p>
+</dd>
+</dl>
+
+<p>Errors of other targets do not change the status, because a store can
+keep error records of targets that the pipeline no longer defines; the
+errored targets that share the record's suffix are listed in
+'other_error_targets' instead. The residual correlation is computed by
+[compute_sjsdm_residual_correlation()]. When the regularisation target
+is 'NA' or not available, the regularisation columns are 'NA' and
+'regularization_source' is '&quot;not_recorded&quot;'. 'n_latent' is the number
+of latent dimensions (columns of 'sigma'). 'model_target_hash' is the
+&lsquo;data' field and 'model_built_at' the 'time' field of the model&rsquo;s
+metadata. A fitted model whose input or sample-ID target is not
+available is an error, because its record could not be checked.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A one-row tibble with the columns 'record_status', 'status_detail',
+'vec_taxon_names', 'mat_residual_correlation', 'mat_community',
+'data_sample_ids', 'data_site_coords' (list columns, 'NULL' unless the
+model is fitted), 'n_sites', 'n_samples', 'n_taxa', 'n_latent',
+'model_seed', the regularisation columns 'candidate_id', 'lambda_cov',
+'alpha_cov', 'lambda_coef', 'alpha_coef', 'lambda_spatial',
+'alpha_spatial', 'regularization_source', 'source_tier' and
+'selection_status', and 'model_target_hash', 'model_built_at' and
+'other_error_targets'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_record_index()],
+[validate_association_matrix_records()]
+</p>
+
+</main>
+
+</div>
+</body></html>

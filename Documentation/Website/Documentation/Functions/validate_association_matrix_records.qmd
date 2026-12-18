@@ -1,0 +1,100 @@
+---
+format: html
+title: validate_association_matrix_records()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>validate_association_matrix_records</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Validate Association Matrix Records</h2>
+
+<h3>Description</h3>
+
+<p>Enforces the contract of the association-matrix artifact before it is
+saved: a known status for every record, unique record keys, and for
+every fitted record a valid residual correlation matrix that is aligned
+with its community matrix and sample IDs.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>validate_association_matrix_records(data_records)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_records">data_records</code></td>
+<td>
+<p>Data frame with one row per record, as assembled from
+[build_association_record_index()] and
+[load_model_association_record()], with at least the columns
+'record_id', 'record_status', 'vec_taxon_names',
+'mat_residual_correlation', 'mat_community', 'data_sample_ids',
+'data_site_coords', 'n_sites', 'n_samples' and 'n_taxa'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The allowed statuses are '&quot;fitted&quot;', '&quot;infeasible_by_design&quot;',
+'&quot;model_null&quot;', '&quot;model_target_error&quot;', '&quot;model_target_missing&quot;',
+'&quot;store_missing&quot;', '&quot;not_possible&quot;' and '&quot;outdated_awaiting_rebuild&quot;'.
+A fitted record must have:
+</p>
+
+<ul>
+<li><p> a square numeric correlation matrix without 'NA', exactly
+symmetric, with a unit diagonal and values in -1 to 1;
+</p>
+</li>
+<li><p> row and column names equal to 'vec_taxon_names', and the same
+taxa in the same order as the columns of 'mat_community';
+</p>
+</li>
+<li><p> a binary (0/1) community matrix whose rows match the sample IDs
+in order (row names '&lt;dataset_name&gt;__&lt;age&gt;' when present);
+</p>
+</li>
+<li><p> 'n_samples', 'n_taxa' and 'n_sites' equal to the number of
+samples, taxa and unique sites, and one coordinate row per site.
+</p>
+</li></ul>
+
+<p>Records with any other status must hold no matrices.
+</p>
+
+
+<h3>Value</h3>
+
+<p>'data_records', invisibly, when the contract holds. Aborts otherwise,
+naming the offending records.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[load_model_association_record()]
+</p>
+
+</main>
+
+</div>
+</body></html>
