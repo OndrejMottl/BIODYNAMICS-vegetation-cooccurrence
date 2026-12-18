@@ -17,8 +17,10 @@
 #' no blocking finding.
 #' @details
 #' A ledger row covers a blocking finding when the store paths are equal and
-#' its `target_pattern` matches the whole target name. Non-blocking findings
-#' are never covered and stay `informational`.
+#' its `target_pattern` matches the whole target name. A `store_missing`
+#' finding has no target name; a row whose pattern matches the empty string,
+#' such as `.*`, covers it. Non-blocking findings are never covered and stay
+#' `informational`.
 #' @seealso [validate_model_store_freshness()]
 #' @examples
 #' apply_model_store_freshness_ledger(
@@ -97,7 +99,7 @@ apply_model_store_freshness_ledger <- function(
     ) |>
     dplyr::filter(
       stringr::str_detect(
-        string = .data[["target_name"]],
+        string = dplyr::coalesce(.data[["target_name"]], ""),
         pattern = stringr::str_c("^(?:", .data[["target_pattern"]], ")$")
       )
     )

@@ -179,6 +179,9 @@ data_findings <-
               withr::with_envvar(
                 new = base::c(R_CONFIG_ACTIVE = profile_id),
                 code = {
+                  # Options persist between pipeline definitions; reset them
+                  #   so a pipeline without an error option gets the default.
+                  targets::tar_option_reset()
                   data_manifest <-
                     targets::tar_manifest(
                       script = pipeline_script,
@@ -186,6 +189,12 @@ data_findings <-
                         base::c("name", "command", "cue_mode")
                       ),
                       callr_function = NULL
+                    )
+                  # Defining the pipeline sets its error option, which
+                  #   decides how targets downstream of errors are read.
+                  error_mode <-
+                    targets::tar_option_get(
+                      name = "error"
                     )
                   list_network <-
                     targets::tar_network(
@@ -201,7 +210,8 @@ data_findings <-
                 x = cache_key,
                 value = base::list(
                   data_manifest = data_manifest,
-                  data_edges = list_network[["edges"]]
+                  data_edges = list_network[["edges"]],
+                  error_mode = error_mode
                 ),
                 envir = environment_cache
               )
@@ -214,7 +224,8 @@ data_findings <-
               store_path = store_path,
               profile_id = profile_id,
               data_manifest = list_cached[["data_manifest"]],
-              data_edges = list_cached[["data_edges"]]
+              data_edges = list_cached[["data_edges"]],
+              error_mode = list_cached[["error_mode"]]
             )
           },
           error = function(error_condition) {

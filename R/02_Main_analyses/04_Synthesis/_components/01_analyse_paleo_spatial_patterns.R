@@ -20,6 +20,8 @@
 #   Available results are combined and an entirely empty result is fatal;
 #   completeness across expected units must be checked before publication.
 #   Writes a latest QS object plus dated unit and summary CSV tables.
+#   BIODYNAMICS_PALEO_RESOLUTION_IDS restricts the resolutions; without
+#   functional_type, the functional-type ordination is skipped.
 
 #----------------------------------------------------------#
 # 0. Setup -----
@@ -57,12 +59,18 @@ tag_date <-
 # 1. Load all results -----
 #----------------------------------------------------------#
 
+# The resolutions to combine; all three unless
+#   BIODYNAMICS_PALEO_RESOLUTION_IDS names a subset (staged rebuilds, while
+#   the functional-type results are not yet current).
 vec_taxonomic_resolutions <-
+  resolve_paleo_spatial_resolution_ids()
+vec_taxonomic_labels <-
   c(
-    "genus",
-    "family",
-    "functional_type"
-  )
+    genus = "Genus",
+    family = "Family",
+    functional_type = "Functional type"
+  )[vec_taxonomic_resolutions] |>
+  base::unname()
 
 data_anova_results <-
   build_spatial_model_store_index(
@@ -84,7 +92,7 @@ data_anova_results <-
     taxonomic_scale = base::factor(
       resolution_id,
       levels = vec_taxonomic_resolutions,
-      labels = c("Genus", "Family", "Functional type")
+      labels = vec_taxonomic_labels
     )
   )
 
@@ -217,154 +225,162 @@ readr::write_csv(
 # 5. Synthesize functional-type ordination -----
 #----------------------------------------------------------#
 
-store_functional_type <-
-  build_spatial_model_store_index(
-    data_source = "paleo"
-  ) |>
-  dplyr::filter(
-    .data$scale == "continental",
-    .data$scale_id == "europe",
-    .data$store_exists
-  ) |>
-  dplyr::pull(.data$store_path)
-
 if (
-  base::length(store_functional_type) != 1L
+  "functional_type" %in% vec_taxonomic_resolutions
 ) {
-  cli::cli_abort(
-    "Functional-type ordination requires one Europe continental store."
+  store_functional_type <-
+    build_spatial_model_store_index(
+      data_source = "paleo"
+    ) |>
+    dplyr::filter(
+      .data$scale == "continental",
+      .data$scale_id == "europe",
+      .data$store_exists
+    ) |>
+    dplyr::pull(.data$store_path)
+
+  if (
+    base::length(store_functional_type) != 1L
+  ) {
+    cli::cli_abort(
+      "Functional-type ordination requires one Europe continental store."
+    )
+  }
+
+  data_functional_type_dissimilarity <-
+    targets::tar_read_raw(
+      name = "data_functional_type_dissimilarity_continental",
+      store = store_functional_type
+    )
+  data_functional_type_classification <-
+    targets::tar_read_raw(
+      name = "data_functional_type_classification_continental",
+      store = store_functional_type
+    ) |>
+    dplyr::mutate(
+      functional_type = base::as.integer(.data$functional_type)
+    )
+
+  data_functional_type_counts <-
+    data_functional_type_classification |>
+    dplyr::count(
+      .data$functional_type,
+      name = "n_taxa"
+    ) |>
+    dplyr::filter(.data$n_taxa > 1L)
+
+  vec_functional_type_taxa <-
+    data_functional_type_classification |>
+    dplyr::semi_join(
+      data_functional_type_counts,
+      by = dplyr::join_by(functional_type)
+    ) |>
+    dplyr::pull(.data$taxon_name)
+
+  data_functional_type_dissimilarity_filtered <-
+    data_functional_type_dissimilarity |>
+    base::as.matrix() |>
+    magrittr::extract(
+      vec_functional_type_taxa,
+      vec_functional_type_taxa
+    ) |>
+    stats::as.dist()
+
+  base::set.seed(900723)
+  mod_functional_type_nmds <-
+    vegan::metaMDS(
+      comm = data_functional_type_dissimilarity_filtered,
+      k = 2L,
+      try = 30L,
+      trymax = 120L,
+      autotransform = FALSE,
+      trace = FALSE,
+      pc = TRUE
+    )
+
+  mat_functional_type_scores <-
+    vegan::scores(
+      x = mod_functional_type_nmds,
+      display = "sites"
+    )
+
+  data_functional_type_ordination <-
+    mat_functional_type_scores |>
+    tibble::as_tibble(
+      .name_repair = ~ base::c("nmds_1", "nmds_2")
+    ) |>
+    dplyr::mutate(
+      taxon_name = base::rownames(mat_functional_type_scores),
+      nmds_stress = mod_functional_type_nmds[["stress"]],
+      continent_id = "europe",
+      scale = "continental",
+      scale_id = "europe",
+      resolution_id = "functional_type",
+      availability_status = "available",
+      n_models = 1L,
+      .before = 1L
+    ) |>
+    dplyr::inner_join(
+      data_functional_type_classification,
+      by = dplyr::join_by(taxon_name),
+      multiple = "error"
+    ) |>
+    dplyr::semi_join(
+      data_functional_type_counts,
+      by = dplyr::join_by(functional_type)
+    )
+
+  data_functional_type_ordination_summary <-
+    data_functional_type_ordination |>
+    dplyr::group_by(
+      .data$continent_id,
+      .data$scale,
+      .data$scale_id,
+      .data$resolution_id,
+      .data$availability_status,
+      .data$functional_type
+    ) |>
+    dplyr::summarise(
+      nmds_1 = stats::median(.data$nmds_1),
+      nmds_2 = stats::median(.data$nmds_2),
+      n_taxa = dplyr::n(),
+      n_models = dplyr::first(.data$n_models),
+      nmds_stress = dplyr::first(.data$nmds_stress),
+      .groups = "drop"
+    )
+
+  file_functional_type_ordination <-
+    base::file.path(
+      path_output_tables,
+      stringr::str_glue(
+        "functional_type_ordination_unit_{tag_date}.csv"
+      )
+    )
+  file_functional_type_ordination_summary <-
+    base::file.path(
+      path_output_tables,
+      stringr::str_glue(
+        "functional_type_ordination_summary_{tag_date}.csv"
+      )
+    )
+
+  readr::write_csv(
+    data_functional_type_ordination,
+    file_functional_type_ordination
+  )
+  readr::write_csv(
+    data_functional_type_ordination_summary,
+    file_functional_type_ordination_summary
+  )
+  base::message(
+    "Saved functional-type ordination: ",
+    file_functional_type_ordination
+  )
+} else {
+  base::message(
+    "Functional-type ordination skipped: functional_type not requested."
   )
 }
 
-data_functional_type_dissimilarity <-
-  targets::tar_read_raw(
-    name = "data_functional_type_dissimilarity_continental",
-    store = store_functional_type
-  )
-data_functional_type_classification <-
-  targets::tar_read_raw(
-    name = "data_functional_type_classification_continental",
-    store = store_functional_type
-  ) |>
-  dplyr::mutate(
-    functional_type = base::as.integer(.data$functional_type)
-  )
-
-data_functional_type_counts <-
-  data_functional_type_classification |>
-  dplyr::count(
-    .data$functional_type,
-    name = "n_taxa"
-  ) |>
-  dplyr::filter(.data$n_taxa > 1L)
-
-vec_functional_type_taxa <-
-  data_functional_type_classification |>
-  dplyr::semi_join(
-    data_functional_type_counts,
-    by = dplyr::join_by(functional_type)
-  ) |>
-  dplyr::pull(.data$taxon_name)
-
-data_functional_type_dissimilarity_filtered <-
-  data_functional_type_dissimilarity |>
-  base::as.matrix() |>
-  magrittr::extract(
-    vec_functional_type_taxa,
-    vec_functional_type_taxa
-  ) |>
-  stats::as.dist()
-
-base::set.seed(900723)
-mod_functional_type_nmds <-
-  vegan::metaMDS(
-    comm = data_functional_type_dissimilarity_filtered,
-    k = 2L,
-    try = 30L,
-    trymax = 120L,
-    autotransform = FALSE,
-    trace = FALSE,
-    pc = TRUE
-  )
-
-mat_functional_type_scores <-
-  vegan::scores(
-    x = mod_functional_type_nmds,
-    display = "sites"
-  )
-
-data_functional_type_ordination <-
-  mat_functional_type_scores |>
-  tibble::as_tibble(
-    .name_repair = ~ base::c("nmds_1", "nmds_2")
-  ) |>
-  dplyr::mutate(
-    taxon_name = base::rownames(mat_functional_type_scores),
-    nmds_stress = mod_functional_type_nmds[["stress"]],
-    continent_id = "europe",
-    scale = "continental",
-    scale_id = "europe",
-    resolution_id = "functional_type",
-    availability_status = "available",
-    n_models = 1L,
-    .before = 1L
-  ) |>
-  dplyr::inner_join(
-    data_functional_type_classification,
-    by = dplyr::join_by(taxon_name),
-    multiple = "error"
-  ) |>
-  dplyr::semi_join(
-    data_functional_type_counts,
-    by = dplyr::join_by(functional_type)
-  )
-
-data_functional_type_ordination_summary <-
-  data_functional_type_ordination |>
-  dplyr::group_by(
-    .data$continent_id,
-    .data$scale,
-    .data$scale_id,
-    .data$resolution_id,
-    .data$availability_status,
-    .data$functional_type
-  ) |>
-  dplyr::summarise(
-    nmds_1 = stats::median(.data$nmds_1),
-    nmds_2 = stats::median(.data$nmds_2),
-    n_taxa = dplyr::n(),
-    n_models = dplyr::first(.data$n_models),
-    nmds_stress = dplyr::first(.data$nmds_stress),
-    .groups = "drop"
-  )
-
-file_functional_type_ordination <-
-  base::file.path(
-    path_output_tables,
-    stringr::str_glue(
-      "functional_type_ordination_unit_{tag_date}.csv"
-    )
-  )
-file_functional_type_ordination_summary <-
-  base::file.path(
-    path_output_tables,
-    stringr::str_glue(
-      "functional_type_ordination_summary_{tag_date}.csv"
-    )
-  )
-
-readr::write_csv(
-  data_functional_type_ordination,
-  file_functional_type_ordination
-)
-readr::write_csv(
-  data_functional_type_ordination_summary,
-  file_functional_type_ordination_summary
-)
-
 base::message("Saved paleo pattern unit table: ", file_paleo_unit)
 base::message("Saved paleo pattern summary: ", file_paleo_summary)
-base::message(
-  "Saved functional-type ordination: ",
-  file_functional_type_ordination
-)
