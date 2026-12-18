@@ -46,7 +46,8 @@
 #'     targets, which `{targets}` reruns on every build by design.
 #'   \item `infeasible_unit_not_evaluated` (not blocking): a
 #'     `missing_metadata`, `config_changed` or `outdated` target of a wholly
-#'     infeasible unit (see Details); `detail` holds the reason code.
+#'     infeasible unit from which no model can be built (see Details);
+#'     `detail` holds the reason code.
 #' }
 #' @details
 #' The method mirrors [validate_sjsdm_cv_preparation_freshness()]. Always-cued
@@ -73,14 +74,17 @@
 #' least one registered root error (an error that
 #' [classify_sjsdm_unit_pipeline_error()] accepts as expected on its own) has
 #' no upstream target that is missing, outdated, or a changed configuration.
-#' Cascade errors do not count as roots, and an older root error with a stale
-#' input does not outweigh a root error on current inputs. Its
-#' run stops at the failing data check, so targets on other branches are
-#' never built and cannot enter any result; they are reported as
-#' `infeasible_unit_not_evaluated`, while models built on a failing target
-#' stay reported and blocking. When every root error has a stale input,
-#' all findings stay blocking, because the infeasibility verdict itself may be
-#' out of date.
+#' Cascade errors do not count as roots, and an older root error with an
+#' outdated input does not outweigh a root error on current inputs. In such a
+#' unit, a missing, outdated or changed target whose downstream models
+#' (`mod_*`) are all downstream of a root error on current inputs, or have
+#' failed themselves, cannot enter any result and is reported as
+#' `infeasible_unit_not_evaluated`. Other findings stay blocking: a model on a
+#' branch that the failing check does not stop was simply never built, and
+#' models built on a failing target stay reported. When every root error has
+#' an outdated input, all findings stay blocking, because the infeasibility
+#' verdict itself may be out of date. A change to the code of the failing
+#' check itself is not detected by this rule.
 #' @seealso [load_model_store_index()], [apply_model_store_freshness_ledger()]
 #' @examples
 #' \dontrun{
@@ -228,11 +232,20 @@ diagnose_model_store_freshness <- function(
     }
   vec_models_on_failed <-
     vec_built_error_descendants |>
-    purrr::keep(.p = ~ stringr::str_starts(.x, "mod_"))
+    purrr::keep(
+      .p = ~ stringr::str_starts(
+        string = .x,
+        pattern = "mod_"
+      )
+    )
   vec_built_on_failed <-
     vec_models_on_failed |>
     purrr::map(
-      .f = ~ igraph::subcomponent(graph_targets, v = .x, mode = "out") |>
+      .f = ~ igraph::subcomponent(
+        graph = graph_targets,
+        v = .x,
+        mode = "out"
+      ) |>
         base::names()
     ) |>
     purrr::list_c(ptype = base::character()) |>
@@ -241,7 +254,11 @@ diagnose_model_store_freshness <- function(
   vec_failed_upstream <-
     vec_built_on_failed |>
     purrr::map_chr(
-      .f = ~ igraph::subcomponent(graph_targets, v = .x, mode = "in") |>
+      .f = ~ igraph::subcomponent(
+        graph = graph_targets,
+        v = .x,
+        mode = "in"
+      ) |>
         base::names() |>
         base::intersect(data_errors[["name"]]) |>
         base::sort(method = "radix") |>
@@ -414,8 +431,8 @@ diagnose_model_store_freshness <- function(
     base::setdiff(vec_missing)
 
   # A wholly infeasible unit stops at its failing data check. When that check
-  #   ran on current inputs and no model was ever fitted, the unbuilt and
-  #   outdated targets elsewhere in the unit cannot enter any result.
+  #   ran on current inputs and no model was ever fitted, a target from which
+  #   every model is built only through that check cannot enter any result.
   # A registered root is an error that is classified as expected on its own;
   #   cascade errors are not.
   vec_is_root <-
@@ -434,22 +451,91 @@ diagnose_model_store_freshness <- function(
     vec_missing |>
     base::union(vec_configuration_changes) |>
     base::union(vec_outdated)
-  flag_current_root <-
+  vec_current_roots <-
     vec_root_errors |>
-    purrr::map_lgl(
-      .f = ~ igraph::subcomponent(graph_targets, v = .x, mode = "in") |>
+    purrr::keep(
+      .p = ~ igraph::subcomponent(
+        graph = graph_targets,
+        v = .x,
+        mode = "in"
+      ) |>
         base::names() |>
         base::setdiff(.x) |>
         base::intersect(vec_stale) |>
         base::length() == 0L
-    ) |>
-    base::any()
+    )
   vec_models_built <-
     vec_cached |>
     base::setdiff(data_errors[["name"]]) |>
     base::intersect(data_manifest_used[["name"]]) |>
-    purrr::keep(.p = ~ stringr::str_starts(.x, "mod_")) |>
+    purrr::keep(
+      .p = ~ stringr::str_starts(
+        string = .x,
+        pattern = "mod_"
+      )
+    ) |>
     base::setdiff(vec_built_on_failed)
+  flag_infeasible_unit <-
+    !base::is.null(data_findings_errors) &&
+    !base::any(data_findings_errors[["flag_blocking"]]) &&
+    base::length(vec_models_built) == 0L &&
+    base::length(vec_current_roots) > 0L
+
+  # Only a target whose downstream models all sit behind a current root, or
+  #   have failed themselves, is relaxed; a model on a branch that the
+  #   failing check does not stop stays blocking.
+  vec_behind_current_root <-
+    vec_current_roots |>
+    purrr::map(
+      .f = ~ igraph::subcomponent(
+        graph = graph_targets,
+        v = .x,
+        mode = "out"
+      ) |>
+        base::names()
+    ) |>
+    purrr::list_c(ptype = base::character()) |>
+    base::unique()
+  vec_relaxed <-
+    if (
+      flag_infeasible_unit
+    ) {
+      vec_stale |>
+        base::setdiff(data_errors[["name"]]) |>
+        purrr::keep(
+          .p = ~ igraph::subcomponent(
+            graph = graph_targets,
+            v = .x,
+            mode = "out"
+          ) |>
+            base::names() |>
+            purrr::keep(
+              .p = function(target_name) {
+                stringr::str_starts(
+                  string = target_name,
+                  pattern = "mod_"
+                )
+              }
+            ) |>
+            base::setdiff(data_errors[["name"]]) |>
+            base::setdiff(vec_behind_current_root) |>
+            base::length() == 0L
+        )
+    } else {
+      base::character()
+    }
+
+  # In a wholly infeasible unit, errored targets are reported as errors only.
+  vec_not_listed <-
+    if (
+      flag_infeasible_unit
+    ) {
+      vec_relaxed |>
+        base::union(data_errors[["name"]])
+    } else {
+      base::character()
+    }
+
   data_findings_built_on_failed <-
     tibble::tibble(
       store_path = store_path,
@@ -458,46 +544,20 @@ diagnose_model_store_freshness <- function(
       flag_blocking = TRUE,
       detail = vec_failed_upstream
     )
-  flag_infeasible_unit <-
-    !base::is.null(data_findings_errors) &&
-    !base::any(data_findings_errors[["flag_blocking"]]) &&
-    base::length(vec_models_built) == 0L &&
-    flag_current_root
-
-  if (
-    flag_infeasible_unit
-  ) {
-    res_infeasible <-
-      tibble::tibble(
-        store_path = store_path,
-        target_name = vec_stale |>
-          base::union(vec_missing_descendants) |>
-          base::setdiff(data_errors[["name"]]),
-        finding_type = "infeasible_unit_not_evaluated",
-        flag_blocking = FALSE,
-        detail = data_findings_errors[["detail"]][[1L]]
-      ) |>
-      dplyr::bind_rows(
-        tibble::tibble(
-          store_path = store_path,
-          target_name = vec_other_always,
-          finding_type = "always_cued_not_evaluated",
-          flag_blocking = FALSE,
-          detail = NA_character_
-        ),
-        data_findings_built_on_failed,
-        data_findings_errors
-      ) |>
-      dplyr::select(
-        "store_path",
-        "target_name",
-        "finding_type",
-        "flag_blocking",
-        "detail"
-      ) |>
-      dplyr::arrange(.data[["finding_type"]], .data[["target_name"]])
-    return(res_infeasible)
-  }
+  data_findings_relaxed <-
+    tibble::tibble(
+      store_path = store_path,
+      target_name = vec_relaxed,
+      finding_type = "infeasible_unit_not_evaluated",
+      flag_blocking = FALSE,
+      detail = if (
+        flag_infeasible_unit
+      ) {
+        data_findings_errors[["detail"]][[1L]]
+      } else {
+        NA_character_
+      }
+    )
 
   data_findings_targets <-
     tibble::tibble(
@@ -509,9 +569,12 @@ diagnose_model_store_freshness <- function(
       ),
       flag_blocking = base::c(TRUE, TRUE, TRUE, FALSE),
       target_name = base::list(
-        vec_missing,
-        vec_configuration_changes,
-        vec_outdated,
+        vec_missing |>
+          base::setdiff(vec_not_listed),
+        vec_configuration_changes |>
+          base::setdiff(vec_not_listed),
+        vec_outdated |>
+          base::setdiff(vec_not_listed),
         vec_other_always
       )
     ) |>
@@ -523,7 +586,10 @@ diagnose_model_store_freshness <- function(
       store_path = store_path,
       detail = NA_character_
     ) |>
-    dplyr::bind_rows(data_findings_built_on_failed)
+    dplyr::bind_rows(
+      data_findings_built_on_failed,
+      data_findings_relaxed
+    )
 
   res <-
     dplyr::bind_rows(

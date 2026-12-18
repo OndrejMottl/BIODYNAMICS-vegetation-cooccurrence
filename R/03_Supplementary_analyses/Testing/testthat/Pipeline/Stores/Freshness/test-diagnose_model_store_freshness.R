@@ -1,39 +1,3 @@
-build_test_manifest <- function() {
-  tibble::tibble(
-    name = base::c(
-      "config_input",
-      "data_raw",
-      "mod_fit",
-      "list_partition",
-      "data_progress"
-    ),
-    command = base::c(
-      "1L",
-      "stop('do not execute')",
-      "data_raw",
-      "mod_fit",
-      "Sys.time()"
-    ),
-    cue_mode = base::c("always", "thorough", "thorough", "thorough", "always")
-  )
-}
-
-build_test_edges <- function() {
-  tibble::tibble(
-    from = base::c("config_input", "data_raw", "mod_fit"),
-    to = base::c("data_raw", "mod_fit", "list_partition")
-  )
-}
-
-capture_selected_names <- function(names, vec_all) {
-  base::names(
-    tidyselect::eval_select(
-      expr = names,
-      data = stats::setNames(base::seq_along(vec_all), vec_all)
-    )
-  )
-}
-
 testthat::test_that(
   "diagnose_model_store_freshness() reports a missing store",
   {
@@ -81,6 +45,28 @@ testthat::test_that(
         data_edges = build_test_edges()
       ),
       "required columns"
+    )
+    testthat::expect_error(
+      diagnose_model_store_freshness(
+        pipeline_script = "pipeline.R",
+        store_path = base::tempdir(),
+        profile_id = "profile",
+        data_manifest = build_test_manifest(),
+        data_edges = build_test_edges(),
+        error_mode = 1L
+      ),
+      "must be one string"
+    )
+    testthat::expect_error(
+      diagnose_model_store_freshness(
+        pipeline_script = "pipeline.R",
+        store_path = base::tempdir(),
+        profile_id = "profile",
+        data_manifest = build_test_manifest(),
+        data_edges = build_test_edges(),
+        error_mode = base::c("null", "stop")
+      ),
+      "must be one string"
     )
   }
 )
@@ -536,7 +522,8 @@ testthat::test_that(
           "flag_available_core_count_validated",
           "mod_fit",
           "list_side",
-          "mod_side"
+          "mod_side",
+          "data_prep"
         ),
         command = base::c(
           "1L",
@@ -544,11 +531,12 @@ testthat::test_that(
           "data_coords",
           "flag_available_core_count_validated",
           "config_input",
-          "list_side"
+          "list_side",
+          "config_input"
         ),
         cue_mode = base::c(
           "always", "thorough", "thorough", "thorough", "thorough",
-          "thorough"
+          "thorough", "thorough"
         )
       )
     data_edges <-
@@ -558,14 +546,18 @@ testthat::test_that(
           "data_coords",
           "flag_available_core_count_validated",
           "config_input",
-          "list_side"
+          "list_side",
+          "config_input",
+          "data_prep"
         ),
         to = base::c(
           "data_coords",
           "flag_available_core_count_validated",
           "mod_fit",
           "list_side",
-          "mod_side"
+          "mod_side",
+          "data_prep",
+          "mod_fit"
         )
       )
     data_metadata <-
@@ -573,12 +565,14 @@ testthat::test_that(
         name = base::c(
           "config_input",
           "data_coords",
-          "flag_available_core_count_validated"
+          "flag_available_core_count_validated",
+          "data_prep"
         ),
         error = base::c(
           NA_character_,
           NA_character_,
-          "Not enough cores in this spatial window. Found 3 core(s)."
+          "Not enough cores in this spatial window. Found 3 core(s).",
+          NA_character_
         )
       )
 
@@ -589,17 +583,28 @@ testthat::test_that(
         profile_id = "profile",
         data_manifest = data_manifest,
         data_edges = data_edges,
-        outdated_function = function(...) base::character(),
+        outdated_function = function(...) "data_prep",
         read_target_function = function(name, ...) 1L,
         load_metadata_function = function(...) data_metadata
       )
 
-    testthat::expect_false(base::any(res[["flag_blocking"]]))
-    testthat::expect_setequal(
+    # The outdated input of the model behind the failing check cannot enter
+    #   a result; the model on a branch the check does not stop was never
+    #   built, so it stays blocking.
+    testthat::expect_equal(
       res[["target_name"]][
         res[["finding_type"]] == "infeasible_unit_not_evaluated"
       ],
+      "data_prep"
+    )
+    testthat::expect_setequal(
+      res[["target_name"]][res[["flag_blocking"]]],
       base::c("list_side", "mod_side")
+    )
+    testthat::expect_true(
+      base::all(
+        res[["finding_type"]][res[["flag_blocking"]]] == "missing_metadata"
+      )
     )
     testthat::expect_true(
       base::all(
@@ -744,14 +749,15 @@ testthat::test_that(
         }
       )
 
-    testthat::expect_false(base::any(res_two_roots[["flag_blocking"]]))
     testthat::expect_setequal(
       res_two_roots[["target_name"]][
         res_two_roots[["finding_type"]] == "infeasible_unit_not_evaluated"
       ],
-      base::c(
-        "config_spatial_crs_for_unit", "list_side", "mod_fit", "mod_side"
-      )
+      base::c("config_spatial_crs_for_unit", "mod_fit")
+    )
+    testthat::expect_setequal(
+      res_two_roots[["target_name"]][res_two_roots[["flag_blocking"]]],
+      base::c("list_side", "mod_side")
     )
   }
 )

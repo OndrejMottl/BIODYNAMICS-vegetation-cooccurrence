@@ -1,41 +1,3 @@
-build_test_findings <- function() {
-  tibble::tibble(
-    store_path = "/abs/Data/targets/a/pipeline",
-    store_path_relative = "Data/targets/a/pipeline",
-    target_name = base::c(
-      "list_jsdm_variance_partition_genus",
-      "mod_jsdm_genus",
-      "data_progress"
-    ),
-    finding_type = base::c(
-      "outdated",
-      "outdated",
-      "always_cued_not_evaluated"
-    ),
-    flag_blocking = base::c(TRUE, TRUE, FALSE),
-    detail = NA_character_
-  )
-}
-
-build_test_ledger <- function(vec_patterns, vec_stores = NULL) {
-  vec_store_paths <-
-    if (
-      base::is.null(vec_stores)
-    ) {
-      base::rep("Data/targets/a/pipeline", base::length(vec_patterns))
-    } else {
-      vec_stores
-    }
-  tibble::tibble(
-    store_path = vec_store_paths,
-    target_pattern = vec_patterns,
-    reason = "reason",
-    evidence = "evidence",
-    owner = "owner",
-    expiry_issue = "#999"
-  )
-}
-
 testthat::test_that(
   "apply_model_store_freshness_ledger() covers matching targets only",
   {
@@ -159,6 +121,35 @@ testthat::test_that(
         res_named[["finding_type"]] == "store_missing"
       ],
       "blocking"
+    )
+
+    # A pattern matching only the empty string covers the missing store but
+    #   no named target once the store is built.
+    data_ledger_empty <-
+      build_test_ledger(
+        vec_patterns = "(?:)",
+        vec_stores = "Data/targets/b/pipeline"
+      )
+    res_empty <-
+      apply_model_store_freshness_ledger(
+        data_findings = data_findings_missing,
+        data_ledger = data_ledger_empty,
+        vec_inspected_store_paths = "Data/targets/b/pipeline"
+      )
+    res_empty_named <-
+      apply_model_store_freshness_ledger(
+        data_findings = data_findings_missing |>
+          dplyr::mutate(
+            target_name = "mod_jsdm_genus",
+            finding_type = "outdated"
+          ),
+        data_ledger = data_ledger_empty,
+        vec_inspected_store_paths = "Data/targets/b/pipeline"
+      )
+
+    testthat::expect_equal(res_empty[["resolution_status"]], "ledger_covered")
+    testthat::expect_true(
+      "blocking" %in% res_empty_named[["resolution_status"]]
     )
   }
 )
