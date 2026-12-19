@@ -44,6 +44,25 @@
 #' record's targets (the resolution, or `timeslice_<age>`).
 #' @seealso [resolve_association_record_targets()],
 #' [load_model_association_record()]
+#' @examples
+#' \dontrun{
+#' data_resolution_plan <-
+#'   tibble::tribble(
+#'     ~data_source, ~resolution_id, ~record_status_planned,
+#'     "paleo", "genus", "read",
+#'     "modern", "genus", "outdated_awaiting_rebuild"
+#'   )
+#' build_association_record_index(
+#'   data_spatial_store_index = build_spatial_model_store_index(
+#'     data_source = "paleo"
+#'   ),
+#'   data_temporal_slice_index = data_temporal_slice_index,
+#'   data_spatial_grid = readr::read_csv(
+#'     here::here("Data/Input/spatial_grid.csv")
+#'   ),
+#'   data_resolution_plan = data_resolution_plan
+#' )
+#' }
 #' @export
 build_association_record_index <- function(
     data_spatial_store_index,

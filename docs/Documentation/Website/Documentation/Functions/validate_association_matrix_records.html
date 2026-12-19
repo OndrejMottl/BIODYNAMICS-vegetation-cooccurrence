@@ -966,6 +966,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../../../Documentation/Website/Documentation/Functions/diagnose_association_matrix_record.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">diagnose_association_matrix_record()</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../../../Documentation/Website/Documentation/Functions/diagnose_colocated_community_records.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">diagnose_colocated_community_records()</span></a>
   </div>
@@ -2987,7 +2993,7 @@ Validate Association Matrix Records
 Description
 </h3>
 <p>
-Enforces the contract of the association-matrix artifact before it is saved: a known status for every record, unique record keys, and for every fitted record a valid residual correlation matrix that is aligned with its community matrix and sample IDs.
+Checks the association-matrix artefact against its specification before it is saved: a known status for every record, unique record keys, and for every fitted record a valid residual correlation matrix that is aligned with its community matrix, sample IDs, site coordinates and regularisation.
 </p>
 <h3 class="anchored">
 Usage
@@ -3004,7 +3010,7 @@ Arguments
 </td>
 <td>
 <p>
-Data frame with one row per record, as assembled from [build_association_record_index()] and [load_model_association_record()], with at least the columns ‘record_id’, ‘record_status’, ‘vec_taxon_names’, ‘mat_residual_correlation’, ‘mat_community’, ‘data_sample_ids’, ‘data_site_coords’, ‘n_sites’, ‘n_samples’ and ‘n_taxa’.
+Data frame with one row per record, as assembled from [build_association_record_index()] and [load_model_association_record()], with at least the columns ‘record_id’, ‘record_status’, ‘vec_taxon_names’, ‘mat_residual_correlation’, ‘mat_community’, ‘data_sample_ids’, ‘data_site_coords’, ‘n_sites’, ‘n_samples’, ‘n_taxa’, ‘regularization_target_name’ and ‘lambda_cov’.
 </p>
 </td>
 </tr>
@@ -3013,45 +3019,33 @@ Data frame with one row per record, as assembled from [build_association_record_
 Details
 </h3>
 <p>
-The allowed statuses are ‘"fitted"’, ‘"infeasible_by_design"’, ‘"model_null"’, ‘"model_target_error"’, ‘"model_target_missing"’, ‘"store_missing"’, ‘"not_possible"’ and ‘"outdated_awaiting_rebuild"’. A fitted record must have:
-</p>
-<ul>
-<li>
-<p>
-a square numeric correlation matrix without ‘NA’, exactly symmetric, with a unit diagonal and values in -1 to 1;
-</p>
-</li>
-<li>
-<p>
-row and column names equal to ‘vec_taxon_names’, and the same taxa in the same order as the columns of ‘mat_community’;
-</p>
-</li>
-<li>
-<p>
-a binary (0/1) community matrix whose rows match the sample IDs in order (row names ’&lt;dataset_name&gt;__&lt;age&gt;’ when present);
-</p>
-</li>
-<li>
-<p>
-‘n_samples’, ‘n_taxa’ and ‘n_sites’ equal to the number of samples, taxa and unique sites, and one coordinate row per site.
-</p>
-</li>
-</ul>
-<p>
-Records with any other status must hold no matrices.
+The allowed statuses are ‘"fitted"’, ‘"infeasible_by_design"’, ‘"model_null"’, ‘"model_target_error"’, ‘"model_target_missing"’, ‘"store_missing"’, ‘"not_possible"’ and ‘"outdated_awaiting_rebuild"’. Each record is checked by [diagnose_association_matrix_record()], whose details list what a fitted record must hold; records with any other status must hold no matrices.
 </p>
 <h3 class="anchored">
 Value
 </h3>
 <p>
-‘data_records’, invisibly, when the contract holds. Aborts otherwise, naming the offending records.
+‘data_records’, invisibly, when every check holds. Aborts otherwise, naming the offending records.
 </p>
 <h3 class="anchored">
 See Also
 </h3>
 <p>
-[load_model_association_record()]
+[diagnose_association_matrix_record()], [load_model_association_record()]
 </p>
+<h3 class="anchored">
+Examples
+</h3>
+<pre><code class="language-R">## Not run:
+data_records &lt;-
+  RUtilpol::get_latest_file(
+    file_name = "data_association_matrix_records",
+    dir = here::here("Outputs/Data")
+  )
+validate_association_matrix_records(data_records = data_records)
+
+## End(Not run)
+</code></pre>
 </main>
 </div>
 

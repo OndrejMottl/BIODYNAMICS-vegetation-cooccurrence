@@ -18,7 +18,8 @@ mod_sjsdm: A fitted model of class `sjSDM` with a numeric matrix
 
 Details:
 
-     The residual covariance of an sjSDM model is `sigma form,
+     The residual covariance of an sjSDM model is `sigma %*% t(sigma) +
+     I`, and the matrix returned is its correlation form,
      `stats::cov2cor()`. This is the matrix [sjSDM::getCor()] returns,
      up to the single-precision rounding of the Python back end (about
      1e-7), but it needs no Python session, because `getCor()` rebuilds

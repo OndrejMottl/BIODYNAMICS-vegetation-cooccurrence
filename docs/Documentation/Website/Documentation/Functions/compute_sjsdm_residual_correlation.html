@@ -966,6 +966,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
+  <a href="../../../../Documentation/Website/Documentation/Functions/diagnose_association_matrix_record.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">diagnose_association_matrix_record()</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
   <a href="../../../../Documentation/Website/Documentation/Functions/diagnose_colocated_community_records.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">diagnose_colocated_community_records()</span></a>
   </div>
@@ -3013,7 +3019,7 @@ A fitted model of class ‘sjSDM’ with a numeric matrix ‘sigma’ (taxa x la
 Details
 </h3>
 <p>
-The residual covariance of an sjSDM model is ‘sigma form, ’stats::cov2cor()’. This is the matrix [sjSDM::getCor()] returns, up to the single-precision rounding of the Python back end (about 1e-7), but it needs no Python session, because ‘getCor()’ rebuilds the torch model first. The result is made exactly symmetric with an exact unit diagonal, so that rounding does not break downstream checks.
+The residual covariance of an sjSDM model is ’sigma %*% t(sigma) + I’, and the matrix returned is its correlation form, ‘stats::cov2cor()’. This is the matrix [sjSDM::getCor()] returns, up to the single-precision rounding of the Python back end (about 1e-7), but it needs no Python session, because ‘getCor()’ rebuilds the torch model first. The result is made exactly symmetric with an exact unit diagonal, so that rounding does not break downstream checks.
 </p>
 <h3 class="anchored">
 Value

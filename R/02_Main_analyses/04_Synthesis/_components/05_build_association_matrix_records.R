@@ -21,8 +21,8 @@
 #   and after the run, and any change is fatal. Outdated stores (modern
 #   stores until their rebuild, fossil functional types until the trait
 #   release) are recorded as outdated_awaiting_rebuild and not read.
-#   Writes a latest QS artifact to Outputs/Data and a dated status summary
-#   CSV to Outputs/Tables.
+#   Writes a latest QS artefact to Outputs/Data, with store paths relative
+#   to the project root, and a dated status summary CSV to Outputs/Tables.
 
 
 #----------------------------------------------------------#
@@ -267,7 +267,16 @@ data_association_matrix_records <-
     by = dplyr::join_by(store_path),
     relationship = "many-to-one"
   ) |>
-  dplyr::select(-"record_status_planned")
+  dplyr::select(-"record_status_planned") |>
+  # Store paths relative to the project root resolve on every machine.
+  dplyr::mutate(
+    store_path = base::as.character(
+      fs::path_rel(
+        path = .data[["store_path"]],
+        start = here::here()
+      )
+    )
+  )
 
 
 #----------------------------------------------------------#
@@ -310,7 +319,7 @@ if (
 
 
 #----------------------------------------------------------#
-# 5. Save the artifact and its status summary -----
+# 5. Save the artefact and its status summary -----
 #----------------------------------------------------------#
 
 RUtilpol::save_latest_file(

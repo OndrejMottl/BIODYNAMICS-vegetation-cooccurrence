@@ -21,7 +21,14 @@ testthat::test_that(
             purrr::pluck(list_fixture, "list_targets", name)
           }
         ) |>
-          dplyr::mutate(record_id = .x, .before = 1L)
+          dplyr::mutate(
+            record_id = .x,
+            regularization_target_name = stringr::str_c(
+              "data_sjsdm_regularization_selection_for_fit_",
+              .x
+            ),
+            .before = 1L
+          )
       ) |>
       purrr::list_rbind()
 
@@ -52,16 +59,22 @@ testthat::test_that(
           purrr::pluck(list_fixture, "list_targets", name)
         }
       ) |>
-      dplyr::mutate(record_id = "genus", .before = 1L)
+      dplyr::mutate(
+        record_id = "genus",
+        regularization_target_name = NA_character_,
+        .before = 1L
+      )
 
     mat_correlation <-
       dplyr::pull(data_record, mat_residual_correlation) |>
       purrr::chuck(1L)
 
     mat_asymmetric <-
-      mat_correlation
-
-    mat_asymmetric[1L, 2L] <- 0.3
+      base::replace(
+        x = mat_correlation,
+        list = base::cbind(1L, 2L),
+        values = 0.3
+      )
 
     testthat::expect_error(
       validate_association_matrix_records(
@@ -74,9 +87,11 @@ testthat::test_that(
     )
 
     mat_off_diagonal <-
-      mat_correlation
-
-    base::diag(mat_off_diagonal) <- 0.9
+      base::replace(
+        x = mat_correlation,
+        list = base::cbind(1:3, 1:3),
+        values = 0.9
+      )
 
     testthat::expect_error(
       validate_association_matrix_records(
@@ -131,6 +146,17 @@ testthat::test_that(
       ),
       regexp = "binary matrix"
     )
+
+    testthat::expect_error(
+      validate_association_matrix_records(
+        data_records = dplyr::mutate(
+          data_record,
+          regularization_target_name =
+            "data_sjsdm_regularization_selection_for_fit_genus"
+        )
+      ),
+      regexp = "regularisation is missing"
+    )
   }
 )
 
@@ -148,7 +174,9 @@ testthat::test_that(
         data_site_coords = base::list(NULL, NULL),
         n_sites = NA_integer_,
         n_samples = NA_integer_,
-        n_taxa = NA_integer_
+        n_taxa = NA_integer_,
+        regularization_target_name = NA_character_,
+        lambda_cov = NA_real_
       )
 
     testthat::expect_invisible(

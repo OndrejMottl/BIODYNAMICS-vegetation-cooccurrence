@@ -136,6 +136,7 @@
       "/Documentation/Website/Documentation/Functions/compute_variance_component_colours.html",
       "/Documentation/Website/Documentation/Functions/correct_trait_records.html",
       "/Documentation/Website/Documentation/Functions/deduplicate_modern_community_data.html",
+      "/Documentation/Website/Documentation/Functions/diagnose_association_matrix_record.html",
       "/Documentation/Website/Documentation/Functions/diagnose_colocated_community_records.html",
       "/Documentation/Website/Documentation/Functions/diagnose_cross_validation_partitions.html",
       "/Documentation/Website/Documentation/Functions/diagnose_duplicate_communities.html",

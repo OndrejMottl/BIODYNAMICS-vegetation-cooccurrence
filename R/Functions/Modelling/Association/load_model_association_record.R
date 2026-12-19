@@ -61,14 +61,36 @@
 #' errored targets that share the record's suffix are listed in
 #' `other_error_targets` instead. The residual correlation is computed by
 #' [compute_sjsdm_residual_correlation()]. When the regularisation target
-#' is `NA` or not available, the regularisation columns are `NA` and
-#' `regularization_source` is `"not_recorded"`. `n_latent` is the number
+#' cannot be read, the regularisation columns are `NA` and
+#' `regularization_source` says why: `"not_recorded"` when the store has
+#' no selection target (`regularization_target_name` is `NA`),
+#' `"selection_unavailable"` when the named target is missing or errored,
+#' and `NA` when the model itself cannot be read. `n_latent` is the number
 #' of latent dimensions (columns of `sigma`). `model_target_hash` is the
 #' `data` field and `model_built_at` the `time` field of the model's
 #' metadata. A fitted model whose input or sample-ID target is not
 #' available is an error, because its record could not be checked.
 #' @seealso [build_association_record_index()],
 #' [validate_association_matrix_records()]
+#' @examples
+#' \dontrun{
+#' path_store <-
+#'   here::here("Data/targets/paleo_temporal_europe/pipeline_paleo_temporal")
+#' load_model_association_record(
+#'   store_path = path_store,
+#'   data_meta = targets::tar_meta(
+#'     fields = c("name", "error", "data", "time"),
+#'     complete_only = FALSE,
+#'     store = path_store
+#'   ),
+#'   model_target_name = "mod_jsdm_selected_timeslice_500",
+#'   input_target_name = "data_model_input_timeslice_500",
+#'   sample_ids_target_name = "data_sample_ids_timeslice_500",
+#'   regularization_target_name =
+#'     "data_sjsdm_regularization_selection_for_fit_timeslice_500",
+#'   related_target_suffix = "timeslice_500"
+#' )
+#' }
 #' @export
 load_model_association_record <- function(
     store_path,
@@ -94,15 +116,15 @@ load_model_association_record <- function(
 
   assertthat::assert_that(
     base::all(
-      purrr::map_lgl(
-        .x = base::list(
-          model_target_name,
-          input_target_name,
-          sample_ids_target_name,
-          coords_target_name
-        ),
-        .f = ~ assertthat::is.string(.x) && !base::is.na(.x)
-      )
+      base::list(
+        model_target_name,
+        input_target_name,
+        sample_ids_target_name,
+        coords_target_name
+      ) |>
+        purrr::map_lgl(
+          .f = ~ assertthat::is.string(.x) && !base::is.na(.x)
+        )
     ),
     msg = stringr::str_c(
       "`model_target_name`, `input_target_name`, ",
@@ -257,7 +279,21 @@ load_model_association_record <- function(
       }
     )
 
-  # Records from stores without a selection target say so explicitly.
+  # A readable model without selection says why: the store defines no
+  #   selection target, or the named target is missing or errored.
+  regularization_source_missing <-
+    if (
+      record_status_meta != "readable"
+    ) {
+      NA_character_
+    } else if (
+      base::is.na(regularization_target_name)
+    ) {
+      "not_recorded"
+    } else {
+      "selection_unavailable"
+    }
+
   list_regularization_recorded <-
     if (
       base::is.data.frame(data_regularization)
@@ -266,7 +302,7 @@ load_model_association_record <- function(
     } else {
       purrr::list_modify(
         list_regularization,
-        regularization_source = "not_recorded"
+        regularization_source = regularization_source_missing
       )
     }
 

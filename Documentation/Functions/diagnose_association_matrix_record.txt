@@ -1,0 +1,105 @@
+Diagnose One Association Matrix Record
+
+Description:
+
+     Lists the problems of one association record: matrices held by a
+     record that is not fitted, or, for a fitted record, a residual
+     correlation matrix that is not valid or not aligned with its
+     community matrix, samples, sites, coordinates and regularisation.
+
+Usage:
+
+     diagnose_association_matrix_record(
+       record_id,
+       record_status,
+       vec_taxon_names,
+       mat_residual_correlation,
+       mat_community,
+       data_sample_ids,
+       data_site_coords,
+       n_sites,
+       n_samples,
+       n_taxa,
+       regularization_target_name,
+       lambda_cov
+     )
+
+Arguments:
+
+record_id: A single character string, the key of the record.
+
+record_status: A single character string, the status of the record.
+
+vec_taxon_names: Character vector of taxon names, or `NULL`.
+
+mat_residual_correlation: The taxon x taxon residual correlation
+          matrix, or `NULL`.
+
+mat_community: The binary samples x taxa community matrix, or `NULL`.
+
+data_sample_ids: Data frame with `dataset_name` and `age`, one row per
+          sample, or `NULL`.
+
+data_site_coords: Data frame with `dataset_name`, `coord_long` and
+          `coord_lat`, one row per site, or `NULL`.
+
+n_sites, n_samples, n_taxa: Single numbers, the recorded counts of
+          sites, samples and taxa.
+
+regularization_target_name: A single character string, the name of the
+          regularisation-selection target, or `NA` when the store has
+          none.
+
+lambda_cov: A single number, the selected `lambda_cov`, or `NA`.
+
+Details:
+
+     A record that is not fitted must hold no matrices. A fitted record
+     must have:
+
+        * a square numeric correlation matrix without `NA`, exactly
+          symmetric, with a unit diagonal and values in -1 to 1;
+
+        * row and column names equal to `vec_taxon_names`, and the same
+          taxa in the same order as the columns of `mat_community`;
+
+        * a binary (0/1) community matrix whose rows match the sample
+          IDs in order (row names `<dataset_name>__<age>` when
+          present);
+
+        * `n_samples`, `n_taxa` and `n_sites` equal to the number of
+          samples, taxa and unique sites;
+
+        * one coordinate row per site, without missing coordinates;
+
+        * a `lambda_cov` whenever a regularisation-selection target is
+          named.
+
+     The structural checks come first; the alignment checks run only
+     when the matrices and sample IDs have the expected structure.
+
+Value:
+
+     A tibble with the columns `record_id` and `problem`, one row per
+     problem found; zero rows when the record is valid.
+
+See Also:
+
+     [validate_association_matrix_records()]
+
+Examples:
+
+     diagnose_association_matrix_record(
+       record_id = "paleo_temporal__europe__genus__timeslice_500",
+       record_status = "not_possible",
+       vec_taxon_names = NULL,
+       mat_residual_correlation = NULL,
+       mat_community = NULL,
+       data_sample_ids = NULL,
+       data_site_coords = NULL,
+       n_sites = NA_integer_,
+       n_samples = NA_integer_,
+       n_taxa = NA_integer_,
+       regularization_target_name = NA_character_,
+       lambda_cov = NA_real_
+     )

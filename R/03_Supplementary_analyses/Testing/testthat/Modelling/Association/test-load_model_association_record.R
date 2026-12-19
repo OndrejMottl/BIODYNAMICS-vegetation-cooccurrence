@@ -238,32 +238,106 @@ testthat::test_that(
 )
 
 testthat::test_that(
-  "load_model_association_record() ignores obsolete error records",
+  "load_model_association_record() lists, not uses, other error records",
   {
     list_fixture <-
       build_association_store_fixture()
 
+    # A retired model target of the same suffix that still records an
+    #   error, as in stores kept across pipeline versions.
+    data_meta_with_retired <-
+      purrr::chuck(list_fixture, "data_meta") |>
+      dplyr::bind_rows(
+        tibble::tibble(
+          name = "model_jsdm_selected_genus",
+          error = "retired model failed"
+        )
+      )
+
     res <-
       load_model_association_record(
         store_path = "store_fixture",
-        data_meta = purrr::chuck(list_fixture, "data_meta"),
+        data_meta = data_meta_with_retired,
         model_target_name = "mod_jsdm_selected_genus",
         input_target_name = "data_model_input_genus",
         sample_ids_target_name = "data_sample_ids_genus",
+        related_target_suffix = "genus",
         read_target_fn = function(name, store) {
           purrr::chuck(list_fixture, "list_targets", name)
         }
       )
 
     testthat::expect_equal(dplyr::pull(res, record_status), "fitted")
-    testthat::expect_true(
-      base::is.na(dplyr::pull(res, other_error_targets))
+    testthat::expect_equal(
+      dplyr::pull(res, other_error_targets),
+      "list_jsdm_evaluation_fitted_genus, model_jsdm_selected_genus"
+    )
+    testthat::expect_false(
+      stringr::str_detect(
+        dplyr::pull(res, other_error_targets),
+        "data_community_taxa_classification_"
+      )
     )
     testthat::expect_equal(
       dplyr::pull(res, regularization_source),
       "not_recorded"
     )
     testthat::expect_true(base::is.na(dplyr::pull(res, lambda_cov)))
+  }
+)
+
+testthat::test_that(
+  "load_model_association_record() labels an unavailable selection",
+  {
+    list_fixture <-
+      build_association_store_fixture()
+
+    data_meta_selection_errored <-
+      purrr::chuck(list_fixture, "data_meta") |>
+      dplyr::mutate(
+        error = dplyr::if_else(
+          condition = name ==
+            "data_sjsdm_regularization_selection_for_fit_genus",
+          true = "selection failed",
+          false = error
+        )
+      )
+
+    res <-
+      load_model_association_record(
+        store_path = "store_fixture",
+        data_meta = data_meta_selection_errored,
+        model_target_name = "mod_jsdm_selected_genus",
+        input_target_name = "data_model_input_genus",
+        sample_ids_target_name = "data_sample_ids_genus",
+        regularization_target_name =
+          "data_sjsdm_regularization_selection_for_fit_genus",
+        read_target_fn = function(name, store) {
+          purrr::chuck(list_fixture, "list_targets", name)
+        }
+      )
+
+    res_model_error <-
+      load_model_association_record(
+        store_path = "store_fixture",
+        data_meta = purrr::chuck(list_fixture, "data_meta"),
+        model_target_name = "mod_jsdm_selected_functional_type",
+        input_target_name = "data_model_input_functional_type",
+        sample_ids_target_name = "data_sample_ids_functional_type",
+        read_target_fn = function(name, store) {
+          base::stop("no target should be read")
+        }
+      )
+
+    testthat::expect_equal(dplyr::pull(res, record_status), "fitted")
+    testthat::expect_equal(
+      dplyr::pull(res, regularization_source),
+      "selection_unavailable"
+    )
+    testthat::expect_true(base::is.na(dplyr::pull(res, lambda_cov)))
+    testthat::expect_true(
+      base::is.na(dplyr::pull(res_model_error, regularization_source))
+    )
   }
 )
 

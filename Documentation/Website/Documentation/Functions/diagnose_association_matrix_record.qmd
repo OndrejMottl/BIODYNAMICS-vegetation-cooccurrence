@@ -1,0 +1,171 @@
+---
+format: html
+title: diagnose_association_matrix_record()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>diagnose_association_matrix_record</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Diagnose One Association Matrix Record</h2>
+
+<h3>Description</h3>
+
+<p>Lists the problems of one association record: matrices held by a record
+that is not fitted, or, for a fitted record, a residual correlation
+matrix that is not valid or not aligned with its community matrix,
+samples, sites, coordinates and regularisation.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>diagnose_association_matrix_record(
+  record_id,
+  record_status,
+  vec_taxon_names,
+  mat_residual_correlation,
+  mat_community,
+  data_sample_ids,
+  data_site_coords,
+  n_sites,
+  n_samples,
+  n_taxa,
+  regularization_target_name,
+  lambda_cov
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="record_id">record_id</code></td>
+<td>
+<p>A single character string, the key of the record.</p>
+</td></tr>
+<tr><td><code id="record_status">record_status</code></td>
+<td>
+<p>A single character string, the status of the record.</p>
+</td></tr>
+<tr><td><code id="vec_taxon_names">vec_taxon_names</code></td>
+<td>
+<p>Character vector of taxon names, or 'NULL'.</p>
+</td></tr>
+<tr><td><code id="mat_residual_correlation">mat_residual_correlation</code></td>
+<td>
+<p>The taxon x taxon residual correlation matrix, or 'NULL'.</p>
+</td></tr>
+<tr><td><code id="mat_community">mat_community</code></td>
+<td>
+<p>The binary samples x taxa community matrix, or 'NULL'.</p>
+</td></tr>
+<tr><td><code id="data_sample_ids">data_sample_ids</code></td>
+<td>
+<p>Data frame with 'dataset_name' and 'age', one row per sample, or 'NULL'.</p>
+</td></tr>
+<tr><td><code id="data_site_coords">data_site_coords</code></td>
+<td>
+<p>Data frame with 'dataset_name', 'coord_long' and 'coord_lat', one row
+per site, or 'NULL'.</p>
+</td></tr>
+<tr><td><code id="n_sites">n_sites</code>, <code id="n_samples">n_samples</code>, <code id="n_taxa">n_taxa</code></td>
+<td>
+<p>Single numbers, the recorded counts of sites, samples and taxa.</p>
+</td></tr>
+<tr><td><code id="regularization_target_name">regularization_target_name</code></td>
+<td>
+<p>A single character string, the name of the regularisation-selection
+target, or 'NA' when the store has none.</p>
+</td></tr>
+<tr><td><code id="lambda_cov">lambda_cov</code></td>
+<td>
+<p>A single number, the selected 'lambda_cov', or 'NA'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>A record that is not fitted must hold no matrices. A fitted record must
+have:
+</p>
+
+<ul>
+<li><p> a square numeric correlation matrix without 'NA', exactly
+symmetric, with a unit diagonal and values in -1 to 1;
+</p>
+</li>
+<li><p> row and column names equal to 'vec_taxon_names', and the same
+taxa in the same order as the columns of 'mat_community';
+</p>
+</li>
+<li><p> a binary (0/1) community matrix whose rows match the sample IDs
+in order (row names '&lt;dataset_name&gt;__&lt;age&gt;' when present);
+</p>
+</li>
+<li><p> 'n_samples', 'n_taxa' and 'n_sites' equal to the number of
+samples, taxa and unique sites;
+</p>
+</li>
+<li><p> one coordinate row per site, without missing coordinates;
+</p>
+</li>
+<li><p> a 'lambda_cov' whenever a regularisation-selection target is
+named.
+</p>
+</li></ul>
+
+<p>The structural checks come first; the alignment checks run only when
+the matrices and sample IDs have the expected structure.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with the columns 'record_id' and 'problem', one row per
+problem found; zero rows when the record is valid.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[validate_association_matrix_records()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>diagnose_association_matrix_record(
+  record_id = "paleo_temporal__europe__genus__timeslice_500",
+  record_status = "not_possible",
+  vec_taxon_names = NULL,
+  mat_residual_correlation = NULL,
+  mat_community = NULL,
+  data_sample_ids = NULL,
+  data_site_coords = NULL,
+  n_sites = NA_integer_,
+  n_samples = NA_integer_,
+  n_taxa = NA_integer_,
+  regularization_target_name = NA_character_,
+  lambda_cov = NA_real_
+)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -12,7 +12,7 @@
 #' the order of `species`, with a unit diagonal and values in -1 to 1.
 #' @details
 #' The residual covariance of an sjSDM model is
-#' `sigma %*% t(sigma) + I`, and the matrix returned is its correlation
+#' `sigma \%*\% t(sigma) + I`, and the matrix returned is its correlation
 #' form, `stats::cov2cor()`. This is the matrix [sjSDM::getCor()] returns,
 #' up to the single-precision rounding of the Python back end (about
 #' 1e-7), but it needs no Python session, because `getCor()` rebuilds the
@@ -91,11 +91,19 @@ compute_sjsdm_residual_correlation <- function(mod_sjsdm) {
   mat_correlation_symmetric <-
     (mat_correlation_raw + base::t(mat_correlation_raw)) / 2
 
-  base::diag(mat_correlation_symmetric) <- 1
+  vec_diagonal_index <-
+    base::seq_len(base::nrow(mat_correlation_symmetric))
+
+  mat_correlation_unit_diagonal <-
+    base::replace(
+      x = mat_correlation_symmetric,
+      list = base::cbind(vec_diagonal_index, vec_diagonal_index),
+      values = 1
+    )
 
   res <-
     base::matrix(
-      data = mat_correlation_symmetric,
+      data = mat_correlation_unit_diagonal,
       nrow = base::length(vec_species),
       ncol = base::length(vec_species),
       dimnames = base::list(vec_species, vec_species)
