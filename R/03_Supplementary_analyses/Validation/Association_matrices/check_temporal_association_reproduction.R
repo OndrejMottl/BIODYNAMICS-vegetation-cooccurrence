@@ -251,7 +251,7 @@ n_rarefied_taxa_june <-
   dplyr::pull("n_shared_taxa") |>
   base::min()
 
-future::plan(future::multisession, workers = n_workers)
+future::plan(strategy = future::multisession, workers = n_workers)
 
 data_june_similarity <-
   purrr::chuck(list_settings, "vec_methods") |>
@@ -408,7 +408,7 @@ data_june_decay <-
     )
   )
 
-future::plan(future::sequential)
+future::plan(strategy = future::sequential)
 
 data_june_decay_summary <-
   data_june_decay |>

@@ -71,5 +71,7 @@ validate_association_correlation_matrix <- function(
     msg = stringr::str_glue("`{arg_name}` must not contain NA.")
   )
 
-  return(invisible(mat_correlation))
+  res <- mat_correlation
+
+  return(invisible(res))
 }

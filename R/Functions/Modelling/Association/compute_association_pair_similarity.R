@@ -15,8 +15,9 @@
 #' @param n_permutations
 #' Positive integer, passed to [compute_association_similarity_null()].
 #' @param seed
-#' Integer. The seed of a pair is `seed + pair_index`, so that its result
-#' does not depend on which other pairs are computed.
+#' Integer. The seed of a pair is `seed + pair_index`. The index is
+#' numbered within each group, so the result of a pair does not depend on
+#' the records of other groups or on which other pairs are computed.
 #' @param verbose
 #' Logical. If `TRUE` (default), progress messages are printed to
 #' the console via `cli`.

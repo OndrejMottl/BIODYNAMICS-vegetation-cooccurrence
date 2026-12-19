@@ -18,7 +18,10 @@ testthat::test_that(
       dplyr::pull(res, continent_id),
       base::c("america", "europe", "europe", "europe")
     )
-    testthat::expect_equal(dplyr::pull(res, pair_index), 1:4)
+    testthat::expect_equal(
+      dplyr::pull(res, pair_index),
+      base::c(1L, 1L, 2L, 3L)
+    )
     testthat::expect_equal(
       dplyr::pull(res, pair_id),
       base::c(
@@ -36,6 +39,40 @@ testthat::test_that(
     testthat::expect_equal(
       dplyr::pull(res, separation),
       base::c(500, 1000, 2500, 1500)
+    )
+  }
+)
+
+testthat::test_that(
+  "build_association_pair_table() numbers pairs within each group",
+  {
+    data_records <-
+      build_association_records_fixture()
+
+    res_all <-
+      build_association_pair_table(
+        data_records = data_records,
+        vec_group_columns = "continent_id",
+        separation_column = "age"
+      )
+
+    res_without_america_slice <-
+      build_association_pair_table(
+        data_records = dplyr::filter(data_records, record_id != "am_1000"),
+        vec_group_columns = "continent_id",
+        separation_column = "age"
+      )
+
+    testthat::expect_equal(
+      dplyr::filter(res_without_america_slice, continent_id == "europe") |>
+        dplyr::pull(pair_index),
+      dplyr::filter(res_all, continent_id == "europe") |>
+        dplyr::pull(pair_index)
+    )
+    testthat::expect_equal(
+      dplyr::filter(res_all, continent_id == "europe") |>
+        dplyr::pull(pair_index),
+      base::c(1L, 2L, 3L)
     )
   }
 )

@@ -37,6 +37,7 @@ vec_synthesis_patterns <- base::c(
   "^paleo_temporal_patterns_unit_.*[.]csv$",
   "^paleo_temporal_density_.*[.]csv$",
   "^paleo_temporal_association_pairs_.*[.]csv$",
+  "^paleo_temporal_association_decay_summary_.*[.]csv$",
   "^paleo_temporal_association_decay_curve_.*[.]csv$",
   "^paleo_temporal_association_null_by_lag_.*[.]csv$"
 )

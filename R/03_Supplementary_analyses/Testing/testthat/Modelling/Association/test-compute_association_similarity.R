@@ -17,7 +17,7 @@ testthat::test_that(
           min_shared_taxa = 10L,
           n_rarefied_taxa = 6L,
           n_rarefied_subsets = 5L,
-          seed = 1234L
+          seed = 900723L
         )
       )
 
@@ -51,7 +51,7 @@ testthat::test_that(
           min_shared_taxa = 10L,
           n_rarefied_taxa = 6L,
           n_rarefied_subsets = 5L,
-          seed = 1234L
+          seed = 900723L
         )
       )
 
@@ -72,13 +72,13 @@ testthat::test_that(
     mat_model_1 <-
       build_association_matrix_fixture(
         vec_taxon_names = vec_taxa,
-        seed = 1L
+        seed = 900723L
       )
 
     mat_model_2 <-
       build_association_matrix_fixture(
         vec_taxon_names = vec_taxa,
-        seed = 2L
+        seed = 900724L
       )
 
     value_expected <-
@@ -160,7 +160,7 @@ testthat::test_that(
     mat_model_1 <-
       build_association_matrix_fixture(
         vec_taxon_names = vec_taxa,
-        seed = 1L
+        seed = 900723L
       )
 
     # A monotone transformation keeps the ranks, so Spearman gives 1
@@ -170,7 +170,7 @@ testthat::test_that(
     mat_model_2_extra <-
       build_association_matrix_fixture(
         vec_taxon_names = base::c(vec_taxa, "taxon_z"),
-        seed = 3L
+        seed = 900725L
       )
 
     mat_model_2 <-
@@ -196,13 +196,13 @@ testthat::test_that(
     mat_model_1 <-
       build_association_matrix_fixture(
         vec_taxon_names = stringr::str_c("taxon_", base::letters[1:12]),
-        seed = 1L
+        seed = 900723L
       )
 
     mat_model_2 <-
       build_association_matrix_fixture(
         vec_taxon_names = stringr::str_c("taxon_", base::letters[3:15]),
-        seed = 2L
+        seed = 900724L
       )
 
     vec_order <-
@@ -251,13 +251,13 @@ testthat::test_that(
     mat_model_1 <-
       build_association_matrix_fixture(
         vec_taxon_names = vec_taxa,
-        seed = 1L
+        seed = 900723L
       )
 
     mat_model_2 <-
       build_association_matrix_fixture(
         vec_taxon_names = vec_taxa,
-        seed = 2L
+        seed = 900724L
       )
 
     list_subsets <-
@@ -265,7 +265,7 @@ testthat::test_that(
         vec_taxon_names_shared = vec_taxa,
         n_rarefied_taxa = 6L,
         n_rarefied_subsets = 9L,
-        seed = 77L
+        seed = 900723L
       )
 
     value_expected <-
@@ -288,7 +288,7 @@ testthat::test_that(
         min_shared_taxa = 10L,
         n_rarefied_taxa = 6L,
         n_rarefied_subsets = 9L,
-        seed = 77L
+        seed = 900723L
       )
 
     testthat::expect_equal(res, value_expected, tolerance = 1e-8)
@@ -304,13 +304,13 @@ testthat::test_that(
     mat_model_1 <-
       build_association_matrix_fixture(
         vec_taxon_names = vec_taxa,
-        seed = 1L
+        seed = 900723L
       )
 
     mat_model_2 <-
       build_association_matrix_fixture(
         vec_taxon_names = vec_taxa,
-        seed = 2L
+        seed = 900724L
       )
 
     list_subsets <-
@@ -318,7 +318,7 @@ testthat::test_that(
         vec_taxon_names_shared = vec_taxa,
         n_rarefied_taxa = 6L,
         n_rarefied_subsets = 9L,
-        seed = 77L
+        seed = 900723L
       )
 
     res_drawn <-
@@ -328,7 +328,7 @@ testthat::test_that(
         method = "rarefied",
         n_rarefied_taxa = 6L,
         n_rarefied_subsets = 9L,
-        seed = 77L
+        seed = 900723L
       )
 
     res_given <-
@@ -337,7 +337,7 @@ testthat::test_that(
         mat_correlation_2 = mat_model_2,
         method = "rarefied",
         n_rarefied_taxa = 6L,
-        seed = 1L,
+        seed = 900723L,
         list_rarefied_subsets = list_subsets
       )
 

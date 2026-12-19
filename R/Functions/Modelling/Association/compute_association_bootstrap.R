@@ -100,7 +100,8 @@ compute_association_bootstrap <- function(
     base::unique() |>
     base::sort(method = "radix")
 
-  n_records <- base::length(vec_record_ids)
+  n_records <-
+    base::length(vec_record_ids)
 
   if (
     isTRUE(verbose)

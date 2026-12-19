@@ -21,8 +21,9 @@
 #' @return
 #' A tibble with one row per pair, in the order of the groups and then of
 #' the separation column, with the columns:
-#' * `pair_index` (integer, stable for a given set of records) and
-#'   `pair_id` (`"<record_id_1>__<record_id_2>"`);
+#' * `pair_index` (integer, numbered from 1 within each group, so it
+#'   depends only on the records of that group) and `pair_id`
+#'   (`"<record_id_1>__<record_id_2>"`);
 #' * the group columns;
 #' * `record_id_1`, `record_id_2` and the separation column with the
 #'   suffixes `_1` and `_2`, the first record having the smaller value;
@@ -164,6 +165,9 @@ build_association_pair_table <- function(
     data_pairs_joined |>
     dplyr::mutate(
       pair_index = dplyr::row_number(),
+      .by = dplyr::all_of(vec_group_columns)
+    ) |>
+    dplyr::mutate(
       pair_id = stringr::str_c(
         .data[["record_id_1"]],
         "__",

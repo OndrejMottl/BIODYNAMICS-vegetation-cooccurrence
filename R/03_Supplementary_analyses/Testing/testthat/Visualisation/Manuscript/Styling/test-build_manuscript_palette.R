@@ -53,6 +53,33 @@ testthat::test_that(
 )
 
 testthat::test_that(
+  "build_manuscript_palette() gives similarity modes their own colours",
+  {
+    vec_mode <-
+      build_manuscript_palette(domain = "similarity_mode")
+
+    vec_used_elsewhere <-
+      base::c(
+        "variance_component",
+        "data_source",
+        "taxonomic_resolution",
+        "continent",
+        "availability",
+        "covariance_penalty"
+      ) |>
+      purrr::map(.f = ~ build_manuscript_palette(domain = .x)) |>
+      purrr::list_c()
+
+    testthat::expect_named(
+      vec_mode,
+      base::c("shared", "union_zero", "rarefied")
+    )
+    testthat::expect_length(base::unique(vec_mode), 3L)
+    testthat::expect_false(base::any(vec_mode %in% vec_used_elsewhere))
+  }
+)
+
+testthat::test_that(
   "build_manuscript_palette() rejects unsupported domains",
   {
     testthat::expect_error(

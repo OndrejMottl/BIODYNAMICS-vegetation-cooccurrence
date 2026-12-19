@@ -40,7 +40,7 @@ testthat::test_that(
         floor = 0.4,
         half_life = 6000,
         noise_sd = 0.02,
-        seed = 3L
+        seed = 900723L
       )
 
     res <-

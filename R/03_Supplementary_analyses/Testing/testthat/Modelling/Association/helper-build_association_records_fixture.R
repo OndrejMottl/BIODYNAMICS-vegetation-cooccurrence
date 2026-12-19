@@ -29,7 +29,7 @@ build_association_records_fixture <- function() {
         .y = base::seq_along(.data[["record_id"]]),
         .f = ~ build_association_matrix_fixture(
           vec_taxon_names = .x,
-          seed = .y
+          seed = 900722L + .y
         )
       ),
       n_taxa = purrr::map_int(.data[["vec_taxon_names"]], base::length)

@@ -9,7 +9,7 @@ testthat::test_that(
         data_pairs = data_pairs,
         fit_function = ~ tibble::tibble(n_rows = base::nrow(.x)),
         n_bootstrap = 25L,
-        seed = 1234L,
+        seed = 900723L,
         verbose = FALSE
       )
 
@@ -37,7 +37,7 @@ testthat::test_that(
           n_self_pairs = base::sum(.x[["record_id_1"]] == .x[["record_id_2"]])
         ),
         n_bootstrap = 200L,
-        seed = 1234L,
+        seed = 900723L,
         verbose = FALSE
       )
 
@@ -70,7 +70,7 @@ testthat::test_that(
         data_pairs = data_pairs,
         fit_function = fit_association_decay,
         n_bootstrap = 5L,
-        seed = 7L,
+        seed = 900723L,
         verbose = FALSE,
         min_separation = 2000
       )
@@ -86,7 +86,7 @@ testthat::test_that(
           min_separation = 2000
         ),
         n_bootstrap = 5L,
-        seed = 7L,
+        seed = 900723L,
         verbose = FALSE
       )
 

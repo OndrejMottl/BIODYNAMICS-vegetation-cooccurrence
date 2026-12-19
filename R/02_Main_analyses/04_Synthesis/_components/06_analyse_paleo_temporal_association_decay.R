@@ -11,7 +11,7 @@
 #----------------------------------------------------------#
 # Compares the residual association matrices of every pair of fossil
 #   temporal slices of a continent, in three similarity modes (union_zero,
-#   the default, with shared and rarefied as sensitivity modes), tests each
+#   shared and rarefied; the main figures of stage 05 use shared), tests each
 #   pair against a label-permutation null, and fits the decay of the
 #   similarity with lag (exponential plus floor, with intervals from a
 #   bootstrap over slices) and a covariate regression.
@@ -19,9 +19,9 @@
 #   slices without a covariance penalty (lambda_cov = 0). Slices where the
 #   selected regularisation penalised the residual covariance have
 #   near-identity residual matrices, so pairs that include them carry
-#   almost no association signal; which set the results rest on is decided
-#   at the methods meeting. Pairs are labelled by their penalty class and
-#   by whether they include a low-coverage slice.
+#   almost no association signal; both sets are reported side by side.
+#   Pairs are labelled by their penalty class and by whether they include
+#   a low-coverage slice.
 # Workflow contract:
 #   Run after 05_build_association_matrix_records.R. Reads only the latest
 #   association records in Outputs/Data; opens no store. Writes dated CSV
@@ -53,7 +53,9 @@ base::dir.create(
 tag_date <-
   base::format(base::Sys.Date(), "%Y-%m-%d")
 
-# Settings of the association-decay analysis, decided on 19 Dec 2026:
+# Settings of the association-decay analysis (the June reproduction script
+#   in R/03_Supplementary_analyses/Validation/Association_matrices keeps
+#   its own copy on purpose, because it reproduces a fixed past analysis):
 #   - a pair is compared only when the two slices share at least
 #     min_shared_taxa taxa;
 #   - the permutation null uses n_permutations label permutations, with the
@@ -63,8 +65,12 @@ tag_date <-
 #   - decay intervals come from n_bootstrap draws over slices, and the
 #     decay is fitted on lags of at least min_separation years, because
 #     adjacent slices share sites and interpolated samples;
-#   - the covariate model uses all compared pairs
-#     (covariate_min_separation);
+#   - the main covariate model uses all compared pairs
+#     (covariate_min_separation), as the June analysis did; a lag-restricted
+#     version on lags of at least min_separation is reported beside it;
+#   - a decay counts as identifiable when at least
+#     min_share_bootstrap_converged of its bootstrap fits converge and its
+#     lags span at least min_half_lives_spanned half-lives;
 #   - exceedance is summarised in lag bins (vec_lag_breaks) and in the long
 #     lag window vec_long_separation_range.
 list_settings <-
@@ -77,6 +83,8 @@ list_settings <-
     seed = 1234L,
     min_separation = 2000,
     covariate_min_separation = 0,
+    min_share_bootstrap_converged = 0.9,
+    min_half_lives_spanned = 2,
     vec_long_separation_range = base::c(13500, 20000),
     vec_lag_breaks = base::seq(from = 0, to = 20000, by = 1000),
     curve_step = 100
@@ -171,7 +179,7 @@ cli::cli_inform(
 # 3. Compute the similarities and their nulls -----
 #----------------------------------------------------------#
 
-future::plan(future::multisession, workers = n_workers)
+future::plan(strategy = future::multisession, workers = n_workers)
 
 data_temporal_similarity <-
   purrr::chuck(list_settings, "vec_methods") |>
@@ -250,6 +258,14 @@ data_temporal_decay <-
         vec_long_separation_range = purrr::chuck(
           list_settings,
           "vec_long_separation_range"
+        ),
+        min_share_bootstrap_converged = purrr::chuck(
+          list_settings,
+          "min_share_bootstrap_converged"
+        ),
+        min_half_lives_spanned = purrr::chuck(
+          list_settings,
+          "min_half_lives_spanned"
         )
       )
     ),
@@ -272,19 +288,26 @@ data_temporal_decay <-
   )
 
 # The covariate model of the work package, with the turnover share for
-#   union_zero; the sensitivity model adds the penalty class and the
-#   low-coverage flag of the pair (left out where they are constant).
-#   Intervals come from the same bootstrap over slices as the decay.
+#   union_zero, on all compared pairs ("main") and on the lags used by the
+#   decay fit ("lag_restricted"); the sensitivity model adds the penalty
+#   class and the low-coverage flag of the pair (left out where they are
+#   constant). Intervals come from the same bootstrap over slices as the
+#   decay.
 data_covariate_specification <-
   tidyr::expand_grid(
     data_temporal_groups,
-    covariate_model = base::c("main", "sensitivity")
+    covariate_model = base::c("main", "lag_restricted", "sensitivity")
   ) |>
   dplyr::filter(
-    .data[["covariate_model"]] == "main" |
+    .data[["covariate_model"]] != "sensitivity" |
       .data[["slice_set"]] == "all_fitted"
   ) |>
   dplyr::mutate(
+    covariate_min_separation = dplyr::if_else(
+      condition = .data[["covariate_model"]] == "lag_restricted",
+      true = purrr::chuck(list_settings, "min_separation"),
+      false = purrr::chuck(list_settings, "covariate_min_separation")
+    ),
     flag_turnover_share = .data[["method"]] == "union_zero",
     list_extra_terms = purrr::map(
       .x = .data[["covariate_model"]],
@@ -305,23 +328,22 @@ data_temporal_covariates <-
       .l = base::list(
         .data[["data_pairs"]],
         .data[["flag_turnover_share"]],
-        .data[["list_extra_terms"]]
+        .data[["list_extra_terms"]],
+        .data[["covariate_min_separation"]]
       ),
       .f = ~ fit_association_covariate_model(
         data_pairs = ..1,
         flag_turnover_share = ..2,
         vec_extra_terms = ..3,
-        min_separation = purrr::chuck(
-          list_settings,
-          "covariate_min_separation"
-        )
+        min_separation = ..4
       )
     ),
     data_covariate_bootstrap = purrr::pmap(
       .l = base::list(
         .data[["data_pairs"]],
         .data[["flag_turnover_share"]],
-        .data[["list_extra_terms"]]
+        .data[["list_extra_terms"]],
+        .data[["covariate_min_separation"]]
       ),
       .f = ~ compute_association_bootstrap(
         data_pairs = ..1,
@@ -330,10 +352,7 @@ data_temporal_covariates <-
         seed = purrr::chuck(list_settings, "seed"),
         flag_turnover_share = ..2,
         vec_extra_terms = ..3,
-        min_separation = purrr::chuck(
-          list_settings,
-          "covariate_min_separation"
-        )
+        min_separation = ..4
       ) |>
         dplyr::filter(.data[["term_status"]] == "estimated") |>
         dplyr::summarise(
@@ -363,7 +382,7 @@ data_temporal_covariates <-
     )
   )
 
-future::plan(future::sequential)
+future::plan(strategy = future::sequential)
 
 
 #----------------------------------------------------------#
@@ -381,7 +400,15 @@ data_temporal_decay_summary <-
   tidyr::unnest("data_decay_summary") |>
   dplyr::mutate(
     min_separation = purrr::chuck(list_settings, "min_separation"),
-    n_rarefied_taxa = n_rarefied_taxa
+    n_rarefied_taxa = n_rarefied_taxa,
+    min_share_bootstrap_converged = purrr::chuck(
+      list_settings,
+      "min_share_bootstrap_converged"
+    ),
+    min_half_lives_spanned = purrr::chuck(
+      list_settings,
+      "min_half_lives_spanned"
+    )
   ) |>
   dplyr::arrange(
     .data[["continent_id"]],
@@ -401,6 +428,7 @@ data_temporal_covariate_summary <-
     "slice_set",
     "method",
     "covariate_model",
+    "covariate_min_separation",
     "data_covariate_summary"
   ) |>
   tidyr::unnest("data_covariate_summary") |>

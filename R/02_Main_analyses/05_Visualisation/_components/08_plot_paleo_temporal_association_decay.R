@@ -47,9 +47,9 @@ base::dir.create(
 )
 
 graphical_options <-
-  load_active_config_value("graphical")
+  load_active_config_value(value = "graphical")
 config_manuscript <-
-  resolve_manuscript_graphical_options(graphical_options)
+  resolve_manuscript_graphical_options(graphical_options = graphical_options)
 tag_date <-
   base::format(base::Sys.Date(), "%Y-%m-%d")
 
@@ -96,7 +96,14 @@ validate_manuscript_plot_data(
     "continent_id",
     "slice_set",
     "method",
-    "min_separation"
+    "min_separation",
+    "n_rarefied_taxa",
+    "min_share_bootstrap_converged",
+    "min_half_lives_spanned",
+    "n_bootstrap",
+    "n_bootstrap_converged",
+    "n_half_lives_spanned",
+    "flag_identifiable"
   )
 )
 validate_manuscript_plot_data(
@@ -138,17 +145,69 @@ vec_continent_labels <-
     europe = "Europe",
     asia = "Northern Asia"
   )
+
+data_decay_summary <-
+  purrr::chuck(list_tables, "decay_summary")
+
+# Settings of the analysis, read from the tables they were used in.
+value_min_separation_kyr <-
+  base::unique(dplyr::pull(data_decay_summary, "min_separation")) / 1000
+value_n_rarefied_taxa <-
+  base::unique(dplyr::pull(data_decay_summary, "n_rarefied_taxa"))
+value_min_share_converged <-
+  base::unique(
+    dplyr::pull(data_decay_summary, "min_share_bootstrap_converged")
+  )
+value_min_half_lives <-
+  base::unique(dplyr::pull(data_decay_summary, "min_half_lives_spanned"))
+value_lag_bin_kyr <-
+  purrr::chuck(list_tables, "null_by_lag") |>
+  dplyr::mutate(
+    bin_width = .data[["separation_upper"]] - .data[["separation_lower"]]
+  ) |>
+  dplyr::pull("bin_width") |>
+  base::unique() / 1000
+
+assertthat::assert_that(
+  base::length(value_min_separation_kyr) == 1L,
+  base::length(value_n_rarefied_taxa) == 1L,
+  base::length(value_lag_bin_kyr) == 1L,
+  base::length(value_min_share_converged) == 1L,
+  base::length(value_min_half_lives) == 1L,
+  msg = stringr::str_c(
+    "The association-decay tables must share one minimum lag, one ",
+    "rarefied subset size, one lag-bin width and one identifiability rule."
+  )
+)
+
+text_identifiability_rule <-
+  stringr::str_c(
+    "A decay counts as identifiable when at least ",
+    base::round(100 * value_min_share_converged),
+    "% of its bootstrap fits converge and its lags span at least ",
+    value_min_half_lives,
+    " half-lives."
+  )
+
 vec_method_labels <-
   base::c(
     shared = "Shared taxa",
     union_zero = "All taxa, absent = 0",
-    rarefied = "15 random shared taxa"
+    rarefied = stringr::str_c(value_n_rarefied_taxa, " random shared taxa")
   )
 vec_method_colours <-
+  build_manuscript_palette(domain = "similarity_mode")
+vec_method_linetypes <-
   base::c(
-    shared = "#0072B2",
-    union_zero = "#D55E00",
-    rarefied = "#009E73"
+    shared = "solid",
+    union_zero = "dashed",
+    rarefied = "dotted"
+  )
+vec_method_shapes <-
+  base::c(
+    shared = 16,
+    union_zero = 17,
+    rarefied = 15
   )
 
 # Only comparable pairs enter the figures; Northern Asia has none (see the
@@ -162,7 +221,7 @@ data_pairs_plot <-
 data_curve_plot <-
   purrr::chuck(list_tables, "decay_curve") |>
   dplyr::left_join(
-    purrr::chuck(list_tables, "decay_summary") |>
+    data_decay_summary |>
       dplyr::select(
         "continent_id",
         "slice_set",
@@ -180,10 +239,50 @@ data_null_plot <-
 vec_slice_sets <-
   base::c("all_fitted", "unpenalised")
 
+# Fits whose decay cannot be identified (too few converged bootstrap fits,
+#   or lags spanning too few half-lives; see the stage 04 decay summary),
+#   named in the figure captions.
+data_decay_unidentifiable <-
+  data_decay_summary |>
+  dplyr::filter(!.data[["flag_identifiable"]]) |>
+  dplyr::mutate(
+    continent_label = base::unname(
+      vec_continent_labels[.data[["continent_id"]]]
+    ),
+    method_label = stringr::str_to_lower(
+      base::unname(vec_method_labels[.data[["method"]]])
+    ),
+    text_fit_status = stringr::str_c(
+      "(",
+      .data[["n_bootstrap_converged"]],
+      " of ",
+      .data[["n_bootstrap"]],
+      " fits converged; lags span ",
+      base::format(
+        base::round(.data[["n_half_lives_spanned"]], digits = 1),
+        nsmall = 1
+      ),
+      " half-lives)"
+    )
+  )
 
 #----------------------------------------------------------#
 # 3. Build the main figures -----
 #----------------------------------------------------------#
+
+text_caption_main <-
+  stringr::str_c(
+    "A: points, slice pairs; light grey band, mean to 97.5th percentile of ",
+    "the permutation null per ",
+    value_lag_bin_kyr,
+    "-kyr lag bin (dashed: its upper edge); black line and dark grey band, ",
+    "decay fitted on lags of ",
+    value_min_separation_kyr,
+    " kyr or more, with its 95% bootstrap interval. B: share of pairs ",
+    "above the 97.5th percentile of their own null; dashed line, the 2.5% ",
+    "expected by chance. ",
+    text_identifiability_rule
+  )
 
 list_figures_main <-
   vec_slice_sets |>
@@ -213,6 +312,30 @@ list_figures_main <-
           .data[["method"]] == method_main,
           .data[["slice_set"]] == .x
         )
+      data_unidentifiable_figure <-
+        data_decay_unidentifiable |>
+        dplyr::filter(
+          .data[["method"]] == method_main,
+          .data[["slice_set"]] == .x
+        )
+
+      text_unidentifiable <-
+        if (
+          base::nrow(data_unidentifiable_figure) > 0L
+        ) {
+          stringr::str_c(
+            " Not identifiable: ",
+            stringr::str_c(
+              dplyr::pull(data_unidentifiable_figure, "continent_label"),
+              " ",
+              dplyr::pull(data_unidentifiable_figure, "text_fit_status"),
+              collapse = "; "
+            ),
+            "."
+          )
+        } else {
+          ""
+        }
 
       base::list(
         pairs = data_pairs_figure,
@@ -237,9 +360,9 @@ list_figures_main <-
           facet_column = "continent_id",
           vec_facet_labels = vec_continent_labels,
           separation_divisor = 1000,
-          separation_label = "Lag between time slices (kyr)"
-        ) +
-        ggplot2::theme(text = ggplot2::element_text(size = 8))
+          separation_label = "Lag between time slices (kyr)",
+          base_size = 8
+        )
 
       plot_exceedance <-
         plot_association_exceedance(
@@ -247,9 +370,15 @@ list_figures_main <-
           facet_column = "continent_id",
           vec_facet_labels = vec_continent_labels,
           separation_divisor = 1000,
-          separation_label = "Lag between time slices (kyr)"
+          separation_label = "Lag between time slices (kyr)",
+          base_size = 8
         ) +
-        ggplot2::theme(text = ggplot2::element_text(size = 8))
+        ggplot2::labs(
+          caption = stringr::str_wrap(
+            string = stringr::str_c(text_caption_main, text_unidentifiable),
+            width = 150
+          )
+        )
 
       cowplot::plot_grid(
         plot_decay,
@@ -269,7 +398,7 @@ list_figures_main <-
 #----------------------------------------------------------#
 
 # Slices without a covariance penalty only: the decay curve of each mode
-#   with its bootstrap band, and the mean similarity per 1-kyr lag bin.
+#   with its bootstrap band, and the mean similarity per lag bin.
 data_curve_modes <-
   data_curve_plot |>
   dplyr::filter(.data[["slice_set"]] == "unpenalised") |>
@@ -283,7 +412,7 @@ data_bins_modes <-
   data_null_plot |>
   dplyr::filter(
     .data[["slice_set"]] == "unpenalised",
-    .data[["continent_id"]] %in% data_curve_modes[["continent_id"]]
+    .data[["continent_id"]] %in% dplyr::pull(data_curve_modes, "continent_id")
   ) |>
   dplyr::mutate(
     method = base::factor(
@@ -291,6 +420,29 @@ data_bins_modes <-
       levels = base::names(vec_method_labels)
     )
   )
+data_unidentifiable_modes <-
+  data_decay_unidentifiable |>
+  dplyr::filter(.data[["slice_set"]] == "unpenalised")
+
+text_unidentifiable_modes <-
+  if (
+    base::nrow(data_unidentifiable_modes) > 0L
+  ) {
+    stringr::str_c(
+      " Not identifiable: ",
+      stringr::str_c(
+        dplyr::pull(data_unidentifiable_modes, "continent_label"),
+        ", ",
+        dplyr::pull(data_unidentifiable_modes, "method_label"),
+        " ",
+        dplyr::pull(data_unidentifiable_modes, "text_fit_status"),
+        collapse = "; "
+      ),
+      "."
+    )
+  } else {
+    ""
+  }
 
 figure_id_modes <-
   "paleo_temporal_association_decay_mode_comparison_unpenalised"
@@ -315,7 +467,9 @@ plot_modes <-
     mapping = ggplot2::aes(
       x = .data[["separation"]] / 1000,
       colour = .data[["method"]],
-      fill = .data[["method"]]
+      fill = .data[["method"]],
+      linetype = .data[["method"]],
+      shape = .data[["method"]]
     )
   ) +
   ggplot2::facet_wrap(
@@ -333,24 +487,39 @@ plot_modes <-
     labels = vec_method_labels,
     name = "Similarity mode"
   ) +
+  ggplot2::scale_linetype_manual(
+    values = vec_method_linetypes,
+    labels = vec_method_labels,
+    name = "Similarity mode"
+  ) +
+  ggplot2::scale_shape_manual(
+    values = vec_method_shapes,
+    labels = vec_method_labels,
+    name = "Similarity mode"
+  ) +
   ggplot2::guides(
     colour = ggplot2::guide_legend(nrow = 1L),
-    fill = ggplot2::guide_legend(nrow = 1L)
+    fill = ggplot2::guide_legend(nrow = 1L),
+    linetype = ggplot2::guide_legend(nrow = 1L),
+    shape = ggplot2::guide_legend(nrow = 1L)
   ) +
   ggplot2::labs(
     x = "Lag between time slices (kyr)",
     y = "Similarity of residual associations",
-    caption = stringr::str_c(
-      "Slices without a covariance penalty. Points: mean similarity per ",
-      "1-kyr lag bin; lines and bands: decay fit (lags of 2 kyr or more) ",
-      "with its 95% bootstrap interval."
+    caption = stringr::str_wrap(
+      string = stringr::str_c(
+        "Slices without a covariance penalty. Points: mean similarity per ",
+        value_lag_bin_kyr,
+        "-kyr lag bin; lines and bands: decay fitted on lags of ",
+        value_min_separation_kyr,
+        " kyr or more, with its 95% bootstrap interval. ",
+        text_identifiability_rule,
+        text_unidentifiable_modes
+      ),
+      width = 150
     )
   ) +
-  ggplot2::theme_classic() +
-  ggplot2::theme(
-    text = ggplot2::element_text(size = 8),
-    legend.position = "top"
-  ) +
+  build_manuscript_theme(base_size = 8) +
   ggplot2::geom_ribbon(
     mapping = ggplot2::aes(
       ymin = .data[["lwr_95"]],
@@ -370,8 +539,7 @@ plot_modes <-
       y = .data[["similarity_mean"]]
     ),
     position = ggplot2::position_dodge(width = 0.4),
-    size = 1.1,
-    show.legend = FALSE
+    size = 1.1
   )
 
 

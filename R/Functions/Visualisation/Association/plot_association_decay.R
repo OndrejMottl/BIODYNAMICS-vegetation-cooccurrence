@@ -1,8 +1,9 @@
 #' @title Plot Association Similarity Against Separation
 #' @description
 #' Draws the similarity of every model pair against its separation, one
-#' facet per group, with the binned permutation null as a grey envelope
-#' and the fitted decay curve with its bootstrap band.
+#' facet per group, with the binned permutation null as a light grey
+#' envelope whose upper edge is dashed, and the fitted decay curve (black
+#' line) with its bootstrap band (darker grey).
 #' @param data_pairs
 #' A pair table with the columns `separation`, `similarity`,
 #' `covariance_penalty_class` and `facet_column`. Rows with a missing
@@ -25,10 +26,14 @@
 #' 1000 to show years as kyr).
 #' @param separation_label
 #' Character scalar. The axis title for the separation.
+#' @param base_size
+#' Positive number. The base font size in points, passed to
+#' [build_manuscript_theme()].
 #' @return
 #' A `ggplot` object (not saved). Points are coloured and shaped by
 #' covariance penalty class, with the colours of
-#' `build_manuscript_palette("covariance_penalty")`.
+#' `build_manuscript_palette(domain = "covariance_penalty")`, and the
+#' shared manuscript theme.
 #' @seealso [plot_association_exceedance()]
 #' @examples
 #' \dontrun{
@@ -49,7 +54,8 @@ plot_association_decay <- function(
   facet_column,
   vec_facet_labels = NULL,
   separation_divisor = 1,
-  separation_label = "Separation"
+  separation_label = "Separation",
+  base_size = 9
 ) {
   assertthat::assert_that(
     base::is.character(facet_column) && base::length(facet_column) == 1L,
@@ -117,7 +123,7 @@ plot_association_decay <- function(
   )
 
   vec_penalty_colours <-
-    build_manuscript_palette("covariance_penalty")
+    build_manuscript_palette(domain = "covariance_penalty")
 
   vec_penalty_labels <-
     base::c(
@@ -194,8 +200,7 @@ plot_association_decay <- function(
       x = separation_label,
       y = "Similarity of residual associations"
     ) +
-    ggplot2::theme_classic() +
-    ggplot2::theme(legend.position = "top") +
+    build_manuscript_theme(base_size = base_size) +
     ggplot2::geom_ribbon(
       data = data_null_plot,
       mapping = ggplot2::aes(
@@ -204,7 +209,7 @@ plot_association_decay <- function(
         ymax = .data[["null_upr_95"]]
       ),
       inherit.aes = FALSE,
-      fill = "grey80",
+      fill = "grey88",
       na.rm = TRUE
     ) +
     ggplot2::geom_ribbon(
@@ -228,6 +233,18 @@ plot_association_decay <- function(
       inherit.aes = FALSE,
       colour = "black",
       linewidth = 0.6,
+      na.rm = TRUE
+    ) +
+    ggplot2::geom_line(
+      data = data_null_plot,
+      mapping = ggplot2::aes(
+        x = .data[["separation_axis"]],
+        y = .data[["null_upr_95"]]
+      ),
+      inherit.aes = FALSE,
+      colour = "grey45",
+      linetype = "dashed",
+      linewidth = 0.4,
       na.rm = TRUE
     ) +
     ggplot2::geom_point(

@@ -9,7 +9,7 @@ testthat::test_that(
         vec_taxon_names_shared = vec_shared,
         n_rarefied_taxa = 5L,
         n_rarefied_subsets = 7L,
-        seed = 1234L
+        seed = 900723L
       )
 
     testthat::expect_type(res, "list")
@@ -40,7 +40,7 @@ testthat::test_that(
         vec_taxon_names_shared = vec_shared,
         n_rarefied_taxa = 5L,
         n_rarefied_subsets = 4L,
-        seed = 1234L
+        seed = 900723L
       )
 
     res_reversed <-
@@ -48,7 +48,7 @@ testthat::test_that(
         vec_taxon_names_shared = base::rev(vec_shared),
         n_rarefied_taxa = 5L,
         n_rarefied_subsets = 4L,
-        seed = 1234L
+        seed = 900723L
       )
 
     res_other_seed <-
@@ -56,7 +56,7 @@ testthat::test_that(
         vec_taxon_names_shared = vec_shared,
         n_rarefied_taxa = 5L,
         n_rarefied_subsets = 4L,
-        seed = 99L
+        seed = 900724L
       )
 
     testthat::expect_identical(res_first, res_reversed)
@@ -79,7 +79,7 @@ testthat::test_that(
         vec_taxon_names_shared = base::letters,
         n_rarefied_taxa = 5L,
         n_rarefied_subsets = 3L,
-        seed = 1L
+        seed = 900723L
       )
 
     vec_after <-
@@ -98,7 +98,7 @@ testthat::test_that(
         vec_taxon_names_shared = base::letters[1:4],
         n_rarefied_taxa = 5L,
         n_rarefied_subsets = 3L,
-        seed = 1L
+        seed = 900723L
       ),
       "n_rarefied_taxa"
     )
@@ -108,7 +108,7 @@ testthat::test_that(
         vec_taxon_names_shared = base::letters,
         n_rarefied_taxa = 2L,
         n_rarefied_subsets = 3L,
-        seed = 1L
+        seed = 900723L
       ),
       "n_rarefied_taxa"
     )
@@ -118,7 +118,7 @@ testthat::test_that(
         vec_taxon_names_shared = base::letters,
         n_rarefied_taxa = 5L,
         n_rarefied_subsets = 0L,
-        seed = 1L
+        seed = 900723L
       ),
       "n_rarefied_subsets"
     )
@@ -128,7 +128,7 @@ testthat::test_that(
         vec_taxon_names_shared = base::c("a", "a", "b", "c"),
         n_rarefied_taxa = 3L,
         n_rarefied_subsets = 3L,
-        seed = 1L
+        seed = 900723L
       ),
       "unique"
     )

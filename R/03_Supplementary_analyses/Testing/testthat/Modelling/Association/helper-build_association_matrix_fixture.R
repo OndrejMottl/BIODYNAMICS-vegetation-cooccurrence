@@ -5,7 +5,8 @@ build_association_matrix_fixture <- function(
   vec_taxon_names,
   seed = 900723L
 ) {
-  n_taxa <- base::length(vec_taxon_names)
+  n_taxa <-
+    base::length(vec_taxon_names)
 
   mat_sigma <-
     withr::with_seed(

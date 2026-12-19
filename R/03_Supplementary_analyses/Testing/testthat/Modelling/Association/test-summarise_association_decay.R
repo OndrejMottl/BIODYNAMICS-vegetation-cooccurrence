@@ -55,6 +55,11 @@ testthat::test_that(
         "half_life_upr_95",
         "n_bootstrap",
         "n_bootstrap_converged",
+        "share_bootstrap_converged",
+        "max_separation_fit",
+        "n_half_lives_spanned",
+        "flag_intervals_within_bounds",
+        "flag_identifiable",
         "null_upr_95_mean",
         "flag_floor_above_null",
         "n_pairs_long",
@@ -78,6 +83,83 @@ testthat::test_that(
     testthat::expect_true(dplyr::pull(res, flag_floor_above_null))
     testthat::expect_equal(dplyr::pull(res, n_pairs_long), 2L)
     testthat::expect_equal(dplyr::pull(res, fraction_exceeding_long), 0.5)
+    testthat::expect_equal(dplyr::pull(res, share_bootstrap_converged), 0.8)
+    testthat::expect_equal(dplyr::pull(res, max_separation_fit), 15000)
+    testthat::expect_equal(
+      dplyr::pull(res, n_half_lives_spanned),
+      15000 / 2100
+    )
+    testthat::expect_true(dplyr::pull(res, flag_intervals_within_bounds))
+    testthat::expect_false(dplyr::pull(res, flag_identifiable))
+
+    res_lenient <-
+      summarise_association_decay(
+        data_pairs = data_pairs,
+        data_decay_fit = data_decay_fit,
+        data_decay_bootstrap = data_decay_bootstrap,
+        min_separation = 2000,
+        vec_long_separation_range = base::c(13500, 20000),
+        min_share_bootstrap_converged = 0.75
+      )
+
+    testthat::expect_true(dplyr::pull(res_lenient, flag_identifiable))
+
+    res_short_span <-
+      summarise_association_decay(
+        data_pairs = data_pairs,
+        data_decay_fit = data_decay_fit,
+        data_decay_bootstrap = data_decay_bootstrap,
+        min_separation = 2000,
+        vec_long_separation_range = base::c(13500, 20000),
+        min_share_bootstrap_converged = 0.75,
+        min_half_lives_spanned = 8
+      )
+
+    testthat::expect_false(dplyr::pull(res_short_span, flag_identifiable))
+  }
+)
+
+testthat::test_that(
+  "summarise_association_decay() flags intervals outside -1 to 1",
+  {
+    data_pairs <-
+      tibble::tibble(
+        separation = base::c(2000, 3000, 4000, 5000),
+        similarity = base::c(0.9, 0.6, 0.4, 0.3),
+        null_upr_95 = 0.1,
+        flag_exceeds_null = TRUE
+      )
+
+    data_decay_fit <-
+      tibble::tibble(
+        n_pairs = 4L,
+        s0 = 0.95,
+        floor = 0.2,
+        half_life = 1500,
+        flag_converged = TRUE
+      )
+
+    data_decay_bootstrap <-
+      tibble::tibble(
+        draw_index = 1:4,
+        n_pairs = 4L,
+        s0 = base::c(0.9, 0.95, 1.05, 1.1),
+        floor = base::c(-1.5, 0.1, 0.2, 0.3),
+        half_life = base::c(1200, 1400, 1600, 1800),
+        flag_converged = TRUE
+      )
+
+    res <-
+      summarise_association_decay(
+        data_pairs = data_pairs,
+        data_decay_fit = data_decay_fit,
+        data_decay_bootstrap = data_decay_bootstrap,
+        min_separation = 2000,
+        vec_long_separation_range = base::c(13500, 20000)
+      )
+
+    testthat::expect_false(dplyr::pull(res, flag_intervals_within_bounds))
+    testthat::expect_true(dplyr::pull(res, flag_identifiable))
   }
 )
 
@@ -126,6 +208,8 @@ testthat::test_that(
     testthat::expect_true(
       base::is.na(dplyr::pull(res, fraction_exceeding_long))
     )
+    testthat::expect_equal(dplyr::pull(res, share_bootstrap_converged), 0)
+    testthat::expect_false(dplyr::pull(res, flag_identifiable))
   }
 )
 
@@ -169,6 +253,30 @@ testthat::test_that(
         vec_long_separation_range = 13500
       ),
       "vec_long_separation_range"
+    )
+
+    testthat::expect_error(
+      summarise_association_decay(
+        data_pairs = data_pairs,
+        data_decay_fit = data_decay_fit,
+        data_decay_bootstrap = data_decay_fit,
+        min_separation = 2000,
+        vec_long_separation_range = base::c(13500, 20000),
+        min_share_bootstrap_converged = 1.5
+      ),
+      "min_share_bootstrap_converged"
+    )
+
+    testthat::expect_error(
+      summarise_association_decay(
+        data_pairs = data_pairs,
+        data_decay_fit = data_decay_fit,
+        data_decay_bootstrap = data_decay_fit,
+        min_separation = 2000,
+        vec_long_separation_range = base::c(13500, 20000),
+        min_half_lives_spanned = 0
+      ),
+      "min_half_lives_spanned"
     )
   }
 )

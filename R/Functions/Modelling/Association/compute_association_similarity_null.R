@@ -101,7 +101,8 @@ compute_association_similarity_null <- function(
       NULL
     }
 
-  n_taxa_2 <- base::length(vec_taxon_names_2)
+  n_taxa_2 <-
+    base::length(vec_taxon_names_2)
 
   list_permuted_names <-
     withr::with_seed(
@@ -138,7 +139,8 @@ compute_association_similarity_null <- function(
   vec_similarity_null_defined <-
     vec_similarity_null[!base::is.na(vec_similarity_null)]
 
-  n_permutations_defined <- base::length(vec_similarity_null_defined)
+  n_permutations_defined <-
+    base::length(vec_similarity_null_defined)
 
   res <-
     tibble::tibble(

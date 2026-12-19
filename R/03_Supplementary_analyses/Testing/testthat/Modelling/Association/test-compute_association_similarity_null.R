@@ -4,13 +4,13 @@ testthat::test_that(
     mat_model_1 <-
       build_association_matrix_fixture(
         vec_taxon_names = stringr::str_c("taxon_", base::letters[1:12]),
-        seed = 1L
+        seed = 900723L
       )
 
     mat_model_2 <-
       build_association_matrix_fixture(
         vec_taxon_names = stringr::str_c("taxon_", base::letters[1:14]),
-        seed = 2L
+        seed = 900724L
       )
 
     res <-
@@ -43,13 +43,13 @@ testthat::test_that(
     mat_model_1 <-
       build_association_matrix_fixture(
         vec_taxon_names = vec_taxa,
-        seed = 11L
+        seed = 900725L
       )
 
     mat_model_2 <-
       build_association_matrix_fixture(
         vec_taxon_names = vec_taxa,
-        seed = 12L
+        seed = 900726L
       )
 
     vec_null_means <-
@@ -97,13 +97,13 @@ testthat::test_that(
     mat_model_1 <-
       build_association_matrix_fixture(
         vec_taxon_names = stringr::str_c("taxon_", base::letters[1:12]),
-        seed = 1L
+        seed = 900723L
       )
 
     mat_model_2 <-
       build_association_matrix_fixture(
         vec_taxon_names = stringr::str_c("taxon_", base::letters[1:12]),
-        seed = 2L
+        seed = 900724L
       )
 
     base::set.seed(900723)
@@ -119,7 +119,7 @@ testthat::test_that(
         mat_correlation_2 = mat_model_2,
         method = "union_zero",
         n_permutations = 29L,
-        seed = 5L
+        seed = 900723L
       )
 
     vec_after <-
@@ -131,7 +131,7 @@ testthat::test_that(
         mat_correlation_2 = mat_model_2,
         method = "union_zero",
         n_permutations = 29L,
-        seed = 5L
+        seed = 900723L
       )
 
     res_other_seed <-
@@ -140,7 +140,7 @@ testthat::test_that(
         mat_correlation_2 = mat_model_2,
         method = "union_zero",
         n_permutations = 29L,
-        seed = 6L
+        seed = 900724L
       )
 
     testthat::expect_identical(res_first, res_second)

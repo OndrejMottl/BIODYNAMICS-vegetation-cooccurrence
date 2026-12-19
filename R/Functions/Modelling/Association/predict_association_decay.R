@@ -66,9 +66,11 @@ predict_association_decay <- function(
     data_decay_bootstrap |>
     dplyr::filter(.data[["flag_converged"]] %in% TRUE)
 
-  n_separations <- base::length(vec_separation)
+  n_separations <-
+    base::length(vec_separation)
 
-  n_draws <- base::nrow(data_draws)
+  n_draws <-
+    base::nrow(data_draws)
 
   # The curves of all converged draws: one row per separation, one column
   #   per draw

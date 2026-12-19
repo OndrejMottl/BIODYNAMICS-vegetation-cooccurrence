@@ -37,7 +37,9 @@ long-separation pairs that exceed their own null.
   data_decay_fit,
   data_decay_bootstrap,
   min_separation,
-  vec_long_separation_range
+  vec_long_separation_range,
+  min_share_bootstrap_converged = 0.9,
+  min_half_lives_spanned = 2
 )
 </code></pre>
 
@@ -70,11 +72,30 @@ with the columns 'separation', 'similarity', 'null_upr_95' and
 <p>Numeric vector of length 2. Pairs with a separation in this closed
 range are the long-separation pairs.</p>
 </td></tr>
+<tr><td><code id="min_share_bootstrap_converged">min_share_bootstrap_converged</code></td>
+<td>
+<p>Number between 0 and 1. A fit counts as identifiable only when at
+least this share of the bootstrap draws converged.</p>
+</td></tr>
+<tr><td><code id="min_half_lives_spanned">min_half_lives_spanned</code></td>
+<td>
+<p>Positive number. A fit counts as identifiable only when the largest
+separation in the fit is at least this many fitted half-lives.</p>
+</td></tr>
 </table>
 
 
 <h3>Details</h3>
 
+<p>The parameters are not bounded in the fit, and the intervals come only
+from the draws that converged. Draws fail mostly where the decay is flat
+or the separations are short, so a low converged share means the
+intervals are too narrow. 'flag_identifiable' is 'TRUE' when the point
+fit converged, at least 'min_share_bootstrap_converged' of the draws
+converged, and the fit spans at least 'min_half_lives_spanned'
+half-lives; it does not use 'flag_intervals_within_bounds', which is
+reported separately.
+</p>
 <p>Interval and comparison columns are 'NA' when the point fit or every
 draw failed, and the long-separation columns are 'NA' (with
 'n_pairs_long = 0') when no pair falls in the range.
@@ -86,10 +107,14 @@ draw failed, and the long-separation columns are 'NA' (with
 <p>A one-row tibble with 'n_pairs' (pairs with a similarity),
 'n_pairs_fit'; 's0', 'floor' and 'half_life' with '_lwr_95' and
 '_upr_95' (2.5th and 97.5th percentiles over the converged draws);
-'n_bootstrap' and 'n_bootstrap_converged'; 'null_upr_95_mean' (mean
-null 97.5th percentile over the pairs in the fit);
-'flag_floor_above_null' ('floor_lwr_95 &gt; null_upr_95_mean');
-'n_pairs_long' and 'fraction_exceeding_long'.
+'n_bootstrap', 'n_bootstrap_converged' and 'share_bootstrap_converged';
+'max_separation_fit' and 'n_half_lives_spanned'
+('max_separation_fit / half_life'); 'flag_intervals_within_bounds'
+(the intervals of 's0' and 'floor' lie within -1 to 1, the range of a
+similarity); 'flag_identifiable'; 'null_upr_95_mean' (mean null 97.5th
+percentile over the pairs in the fit); 'flag_floor_above_null'
+('floor_lwr_95 &gt; null_upr_95_mean'); 'n_pairs_long' and
+'fraction_exceeding_long'.
 </p>
 
 
@@ -107,7 +132,9 @@ summarise_association_decay(
   data_decay_fit = data_fit_europe,
   data_decay_bootstrap = data_bootstrap_europe,
   min_separation = 2000,
-  vec_long_separation_range = base::c(13500, 20000)
+  vec_long_separation_range = base::c(13500, 20000),
+  min_share_bootstrap_converged = 0.9,
+  min_half_lives_spanned = 2
 )
 
 ## End(Not run)

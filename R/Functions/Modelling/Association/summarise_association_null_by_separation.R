@@ -76,7 +76,8 @@ summarise_association_null_by_separation <- function(
     )
   )
 
-  n_breaks <- base::length(vec_separation_breaks)
+  n_breaks <-
+    base::length(vec_separation_breaks)
 
   res <-
     data_pairs |>

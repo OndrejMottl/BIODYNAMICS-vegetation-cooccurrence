@@ -21,8 +21,9 @@ function processMathHTML() {
 <h3>Description</h3>
 
 <p>Draws the similarity of every model pair against its separation, one
-facet per group, with the binned permutation null as a grey envelope
-and the fitted decay curve with its bootstrap band.
+facet per group, with the binned permutation null as a light grey
+envelope whose upper edge is dashed, and the fitted decay curve (black
+line) with its bootstrap band (darker grey).
 </p>
 
 
@@ -35,7 +36,8 @@ and the fitted decay curve with its bootstrap band.
   facet_column,
   vec_facet_labels = NULL,
   separation_divisor = 1,
-  separation_label = "Separation"
+  separation_label = "Separation",
+  base_size = 9
 )
 </code></pre>
 
@@ -79,6 +81,11 @@ columns 'separation_mid', 'null_mean', 'null_upr_95' and
 <td>
 <p>Character scalar. The axis title for the separation.</p>
 </td></tr>
+<tr><td><code id="base_size">base_size</code></td>
+<td>
+<p>Positive number. The base font size in points, passed to
+[build_manuscript_theme()].</p>
+</td></tr>
 </table>
 
 
@@ -86,7 +93,8 @@ columns 'separation_mid', 'null_mean', 'null_upr_95' and
 
 <p>A 'ggplot' object (not saved). Points are coloured and shaped by
 covariance penalty class, with the colours of
-'build_manuscript_palette(&quot;covariance_penalty&quot;)'.
+'build_manuscript_palette(domain = &quot;covariance_penalty&quot;)', and the
+shared manuscript theme.
 </p>
 
 

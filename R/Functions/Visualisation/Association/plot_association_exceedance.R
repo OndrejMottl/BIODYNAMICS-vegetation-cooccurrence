@@ -19,8 +19,12 @@
 #' @param chance_fraction
 #' Number in 0 to 1. The fraction expected to exceed by chance, drawn as
 #' a dashed line (0.025 for the 97.5th percentile).
+#' @param base_size
+#' Positive number. The base font size in points, passed to
+#' [build_manuscript_theme()].
 #' @return
-#' A `ggplot` object (not saved), with one bar per bin.
+#' A `ggplot` object (not saved), with one bar per bin, in the shared
+#' manuscript theme.
 #' @seealso [plot_association_decay()]
 #' @examples
 #' \dontrun{
@@ -38,7 +42,8 @@ plot_association_exceedance <- function(
   vec_facet_labels = NULL,
   separation_divisor = 1,
   separation_label = "Separation",
-  chance_fraction = 0.025
+  chance_fraction = 0.025,
+  base_size = 9
 ) {
   assertthat::assert_that(
     base::is.character(facet_column) && base::length(facet_column) == 1L,
@@ -115,7 +120,7 @@ plot_association_exceedance <- function(
       x = separation_label,
       y = "Pairs above their own null"
     ) +
-    ggplot2::theme_classic() +
+    build_manuscript_theme(base_size = base_size) +
     ggplot2::geom_hline(
       yintercept = chance_fraction,
       linetype = "dashed",

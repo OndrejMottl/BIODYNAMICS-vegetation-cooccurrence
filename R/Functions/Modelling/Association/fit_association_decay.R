@@ -73,7 +73,8 @@ fit_association_decay <- function(
     ) |>
     dplyr::select("separation", "similarity")
 
-  n_pairs_fit <- base::nrow(data_fit)
+  n_pairs_fit <-
+    base::nrow(data_fit)
 
   res_failed <-
     tibble::tibble(

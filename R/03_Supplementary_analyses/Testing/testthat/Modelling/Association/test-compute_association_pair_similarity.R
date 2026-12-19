@@ -62,7 +62,7 @@ testthat::test_that(
         method = "shared",
         min_shared_taxa = 10L,
         n_permutations = 19L,
-        seed = 100L,
+        seed = 900723L,
         verbose = FALSE
       )
 
@@ -86,7 +86,7 @@ testthat::test_that(
         method = "shared",
         min_shared_taxa = 10L,
         n_permutations = 19L,
-        seed = 102L
+        seed = 900724L
       )
 
     data_res_pair <-

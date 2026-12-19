@@ -83,8 +83,9 @@ by 'record_id'.
 
 <p>A tibble with one row per pair, in the order of the groups and then of
 the separation column, with the columns:
-* 'pair_index' (integer, stable for a given set of records) and
-'pair_id' ('&quot;&lt;record_id_1&gt;__&lt;record_id_2&gt;&quot;');
+* 'pair_index' (integer, numbered from 1 within each group, so it
+depends only on the records of that group) and 'pair_id'
+('&quot;&lt;record_id_1&gt;__&lt;record_id_2&gt;&quot;');
 * the group columns;
 * 'record_id_1', 'record_id_2' and the separation column with the
 suffixes '_1' and '_2', the first record having the smaller value;

@@ -59,7 +59,8 @@ build_association_union_matrix <- function(
     )
   )
 
-  n_taxa_union <- base::length(vec_taxon_names_union)
+  n_taxa_union <-
+    base::length(vec_taxon_names_union)
 
   mat_union_empty <-
     base::matrix(

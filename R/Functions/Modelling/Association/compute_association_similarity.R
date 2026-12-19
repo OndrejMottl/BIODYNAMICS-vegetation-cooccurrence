@@ -100,7 +100,8 @@ compute_association_similarity <- function(
     base::intersect(vec_taxon_names_1, vec_taxon_names_2) |>
     base::sort(method = "radix")
 
-  n_shared_taxa <- base::length(vec_taxon_names_shared)
+  n_shared_taxa <-
+    base::length(vec_taxon_names_shared)
 
   if (
     n_shared_taxa < min_shared_taxa
@@ -204,7 +205,8 @@ compute_association_similarity <- function(
       )
     )
 
-    n_subsets <- base::length(list_subsets)
+    n_subsets <-
+      base::length(list_subsets)
 
     # All subsets at once: one column per subset, one row per taxon pair of
     #   the subset, as linear indices into the shared matrices.
@@ -231,7 +233,8 @@ compute_association_similarity <- function(
     mat_shared_2 <-
       mat_correlation_2[vec_taxon_names_shared, vec_taxon_names_shared]
 
-    n_pairs_subset <- base::nrow(mat_linear_index)
+    n_pairs_subset <-
+      base::nrow(mat_linear_index)
 
     # Ranks within each column in one call: the values lie in -1 to 1, so a
     #   step of 4 per column keeps the columns apart without reordering or

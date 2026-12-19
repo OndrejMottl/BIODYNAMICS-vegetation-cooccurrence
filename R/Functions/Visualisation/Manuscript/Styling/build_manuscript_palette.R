@@ -12,7 +12,8 @@ build_manuscript_palette <- function(
       "taxonomic_resolution",
       "continent",
       "availability",
-      "covariance_penalty"
+      "covariance_penalty",
+      "similarity_mode"
     )) {
   domain_selected <-
     base::match.arg(domain)
@@ -50,6 +51,13 @@ build_manuscript_palette <- function(
         "both_unpenalised" = "#332288",
         "mixed" = "#88CCEE",
         "both_penalised" = "#DDCC77"
+      ),
+      # Modes of comparing two association matrices: shared taxa, all taxa
+      #   with absent taxa as zero, and random subsets of shared taxa
+      similarity_mode = base::c(
+        "shared" = "#882255",
+        "union_zero" = "#44AA99",
+        "rarefied" = "#999933"
       )
     )
 
