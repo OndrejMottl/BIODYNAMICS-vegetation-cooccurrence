@@ -57,7 +57,9 @@ regularisation.
 '&quot;store_missing&quot;', '&quot;not_possible&quot;' and '&quot;outdated_awaiting_rebuild&quot;'.
 Each record is checked by [diagnose_association_matrix_record()], whose
 details list what a fitted record must hold; records with any other
-status must hold no matrices.
+status must hold no matrices. A fitted record whose named
+regularisation-selection target could not be read (regularisation source
+'&quot;selection_unavailable&quot;') therefore stops the build.
 </p>
 
 

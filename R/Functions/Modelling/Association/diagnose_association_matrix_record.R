@@ -87,6 +87,45 @@ diagnose_association_matrix_record <- function(
     msg = "`record_status` must be a single character string."
   )
 
+  assertthat::assert_that(
+    base::is.null(vec_taxon_names) || base::is.character(vec_taxon_names),
+    msg = "`vec_taxon_names` must be a character vector or NULL."
+  )
+
+  assertthat::assert_that(
+    base::is.null(data_sample_ids) || base::is.data.frame(data_sample_ids),
+    msg = "`data_sample_ids` must be a data frame or NULL."
+  )
+
+  assertthat::assert_that(
+    base::is.null(data_site_coords) || base::is.data.frame(data_site_coords),
+    msg = "`data_site_coords` must be a data frame or NULL."
+  )
+
+  assertthat::assert_that(
+    base::is.numeric(n_sites) && base::length(n_sites) == 1L,
+    base::is.numeric(n_samples) && base::length(n_samples) == 1L,
+    base::is.numeric(n_taxa) && base::length(n_taxa) == 1L,
+    msg = stringr::str_c(
+      "`n_sites`, `n_samples` and `n_taxa` must each be a single number",
+      " (NA allowed)."
+    )
+  )
+
+  assertthat::assert_that(
+    base::is.character(regularization_target_name) &&
+      base::length(regularization_target_name) == 1L,
+    msg = stringr::str_c(
+      "`regularization_target_name` must be a single character string",
+      " (NA allowed)."
+    )
+  )
+
+  assertthat::assert_that(
+    base::is.numeric(lambda_cov) && base::length(lambda_cov) == 1L,
+    msg = "`lambda_cov` must be a single number (NA allowed)."
+  )
+
   if (
     record_status != "fitted"
   ) {

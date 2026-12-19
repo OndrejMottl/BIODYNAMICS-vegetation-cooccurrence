@@ -22,7 +22,9 @@
 #' `"store_missing"`, `"not_possible"` and `"outdated_awaiting_rebuild"`.
 #' Each record is checked by [diagnose_association_matrix_record()], whose
 #' details list what a fitted record must hold; records with any other
-#' status must hold no matrices.
+#' status must hold no matrices. A fitted record whose named
+#' regularisation-selection target could not be read (regularisation source
+#' `"selection_unavailable"`) therefore stops the build.
 #' @seealso [diagnose_association_matrix_record()],
 #' [load_model_association_record()]
 #' @examples

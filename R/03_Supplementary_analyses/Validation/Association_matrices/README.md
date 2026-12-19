@@ -25,9 +25,9 @@ The script writes to `Documentation/Reports/Model_evaluation/association_matrice
 
 - `june_temporal_slice_pair_similarity.csv`: every pair of fitted slices per continent, with the lag, the shared and union taxon counts and the Spearman similarity on the shared taxa;
 - `june_temporal_reproduction_check.csv`: each reported value next to the recomputed one, with `flag_matches_rounding` (similarities within 0.0005, counts exactly);
-- `residual_correlation_getcor_check.csv`: one row per fitted record with the number of taxa and the largest absolute difference from `sjSDM::getCor()`. The script stops with an error when a difference exceeds 1e-5 or the dimensions differ.
+- `residual_correlation_getcor_check.csv`: one row per fitted record with the number of taxa and the largest absolute difference from `sjSDM::getCor()`. The script stops with an error when a difference exceeds 1e-5, is not a number, or the dimensions differ.
 
-The reported values are: Europe 500 vs 1000 years, 0.386 on 56 shared taxa; Europe 500 vs 1500 years, 0.413 on 54 shared taxa; 595 slice pairs from 35 slices in Europe and 741 pairs from 39 slices in North America. Slices whose selected model is `NULL` in the archive get the status `model_null` and are not compared. A row that does not match points to a difference between the committed extraction and the exploration; explain it before using the records.
+The reported values are: Europe 500 vs 1000 cal yr BP, 0.386 on 56 shared taxa; Europe 500 vs 1500 cal yr BP, 0.413 on 54 shared taxa; 595 slice pairs from 35 slices in Europe and 741 pairs from 39 slices in North America. Slices whose selected model is `NULL` in the archive get the status `model_null` and are not compared. A row that does not match points to a difference between the committed extraction and the exploration; explain it before using the records.
 
 ## Regeneration and retirement
 

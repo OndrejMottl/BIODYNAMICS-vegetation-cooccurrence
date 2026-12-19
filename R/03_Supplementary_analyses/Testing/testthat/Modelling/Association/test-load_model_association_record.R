@@ -20,7 +20,7 @@ testthat::test_that(
           if (
             !name %in% base::names(list_targets)
           ) {
-            base::stop("unexpected target read: ", name)
+            cli::cli_abort("Unexpected target read: {name}.")
           }
           list_targets[[name]]
         }
@@ -112,7 +112,7 @@ testthat::test_that(
           if (
             !name %in% base::names(list_targets)
           ) {
-            base::stop("unexpected target read: ", name)
+            cli::cli_abort("Unexpected target read: {name}.")
           }
           list_targets[[name]]
         }
@@ -177,7 +177,7 @@ testthat::test_that(
         regularization_target_name =
           "data_sjsdm_regularization_selection_for_fit_functional_type",
         read_target_fn = function(name, store) {
-          base::stop("no target should be read")
+          cli::cli_abort("No target should be read.")
         }
       )
 
@@ -206,7 +206,7 @@ testthat::test_that(
         input_target_name = "data_model_input_timeslice_500",
         sample_ids_target_name = "data_sample_ids_timeslice_500",
         read_target_fn = function(name, store) {
-          base::stop("no target should be read")
+          cli::cli_abort("No target should be read.")
         }
       )
 
@@ -218,7 +218,7 @@ testthat::test_that(
         input_target_name = "data_model_input_genus",
         sample_ids_target_name = "data_sample_ids_genus",
         read_target_fn = function(name, store) {
-          base::stop("no target should be read")
+          cli::cli_abort("No target should be read.")
         }
       )
 
@@ -325,7 +325,7 @@ testthat::test_that(
         input_target_name = "data_model_input_functional_type",
         sample_ids_target_name = "data_sample_ids_functional_type",
         read_target_fn = function(name, store) {
-          base::stop("no target should be read")
+          cli::cli_abort("No target should be read.")
         }
       )
 

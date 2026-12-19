@@ -3019,7 +3019,7 @@ Data frame with one row per record, as assembled from [build_association_record_
 Details
 </h3>
 <p>
-The allowed statuses are ‘"fitted"’, ‘"infeasible_by_design"’, ‘"model_null"’, ‘"model_target_error"’, ‘"model_target_missing"’, ‘"store_missing"’, ‘"not_possible"’ and ‘"outdated_awaiting_rebuild"’. Each record is checked by [diagnose_association_matrix_record()], whose details list what a fitted record must hold; records with any other status must hold no matrices.
+The allowed statuses are ‘"fitted"’, ‘"infeasible_by_design"’, ‘"model_null"’, ‘"model_target_error"’, ‘"model_target_missing"’, ‘"store_missing"’, ‘"not_possible"’ and ‘"outdated_awaiting_rebuild"’. Each record is checked by [diagnose_association_matrix_record()], whose details list what a fitted record must hold; records with any other status must hold no matrices. A fitted record whose named regularisation-selection target could not be read (regularisation source ‘"selection_unavailable"’) therefore stops the build.
 </p>
 <h3 class="anchored">
 Value

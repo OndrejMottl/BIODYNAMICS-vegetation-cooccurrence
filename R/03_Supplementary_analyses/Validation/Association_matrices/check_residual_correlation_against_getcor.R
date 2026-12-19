@@ -15,7 +15,8 @@
 #   Python. This script confirms, for every fitted record of the latest
 #   association-record artefact, that the stored matrix equals the matrix
 #   sjSDM::getCor() returns, up to a tolerance of 1e-5 (single-precision
-#   rounding of the Python back end is about 1e-7).
+#   rounding of the Python back end is about 1e-7). A record whose matrix
+#   dimensions differ, or whose difference is not a number, also fails.
 # Inputs: the latest data_association_matrix_records in Outputs/Data and
 #   the model stores it names (read-only). The metadata checksum of each
 #   store is compared before and after; any change is fatal.
@@ -100,22 +101,35 @@ data_getcor_check <-
     .f = ~ {
       mat_getcor <-
         targets::tar_read_raw(name = ..3, store = ..4) |>
-        sjSDM::getCor()
+        sjSDM::getCor() |>
+        base::unname()
 
       mat_stored <-
         base::unname(..5)
+
+      flag_same_dimensions <-
+        base::identical(
+          base::dim(mat_getcor),
+          base::dim(mat_stored)
+        )
+
+      # The difference exists only for matrices of equal dimensions;
+      #   otherwise it stays NA and the record is reported below.
+      max_abs_difference <- NA_real_
+
+      if (
+        base::isTRUE(flag_same_dimensions)
+      ) {
+        max_abs_difference <-
+          base::max(base::abs(mat_getcor - mat_stored))
+      }
 
       tibble::tibble(
         record_id = ..1,
         model_family = ..2,
         n_taxa = base::nrow(mat_stored),
-        flag_same_dimensions = base::identical(
-          base::dim(mat_getcor),
-          base::dim(mat_stored)
-        ),
-        max_abs_difference = base::max(
-          base::abs(base::unname(mat_getcor) - mat_stored)
-        )
+        flag_same_dimensions = flag_same_dimensions,
+        max_abs_difference = max_abs_difference
       )
     }
   ) |>
@@ -144,6 +158,7 @@ data_getcor_failed <-
   data_getcor_check |>
   dplyr::filter(
     !.data[["flag_same_dimensions"]] |
+      base::is.na(.data[["max_abs_difference"]]) |
       .data[["max_abs_difference"]] > .env[["tolerance_getcor"]]
   )
 

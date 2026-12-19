@@ -65,7 +65,11 @@
 #' `regularization_source` says why: `"not_recorded"` when the store has
 #' no selection target (`regularization_target_name` is `NA`),
 #' `"selection_unavailable"` when the named target is missing or errored,
-#' and `NA` when the model itself cannot be read. `n_latent` is the number
+#' and `NA` when the model itself cannot be read. A fitted record labelled
+#' `"selection_unavailable"` is returned, but
+#' [validate_association_matrix_records()] rejects it, because a fitted
+#' record without its regularisation cannot be compared with other
+#' records. `n_latent` is the number
 #' of latent dimensions (columns of `sigma`). `model_target_hash` is the
 #' `data` field and `model_built_at` the `time` field of the model's
 #' metadata. A fitted model whose input or sample-ID target is not

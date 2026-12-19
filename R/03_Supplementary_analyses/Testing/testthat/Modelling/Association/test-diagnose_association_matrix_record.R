@@ -285,5 +285,113 @@ testthat::test_that(
       ),
       regexp = "`record_status`"
     )
+
+    testthat::expect_error(
+      diagnose_association_matrix_record(
+        record_id = "a",
+        record_status = "fitted",
+        vec_taxon_names = 1,
+        mat_residual_correlation = NULL,
+        mat_community = NULL,
+        data_sample_ids = NULL,
+        data_site_coords = NULL,
+        n_sites = NA_integer_,
+        n_samples = NA_integer_,
+        n_taxa = NA_integer_,
+        regularization_target_name = NA_character_,
+        lambda_cov = NA_real_
+      ),
+      regexp = "`vec_taxon_names`"
+    )
+
+    testthat::expect_error(
+      diagnose_association_matrix_record(
+        record_id = "a",
+        record_status = "fitted",
+        vec_taxon_names = NULL,
+        mat_residual_correlation = NULL,
+        mat_community = NULL,
+        data_sample_ids = "samples",
+        data_site_coords = NULL,
+        n_sites = NA_integer_,
+        n_samples = NA_integer_,
+        n_taxa = NA_integer_,
+        regularization_target_name = NA_character_,
+        lambda_cov = NA_real_
+      ),
+      regexp = "`data_sample_ids`"
+    )
+
+    testthat::expect_error(
+      diagnose_association_matrix_record(
+        record_id = "a",
+        record_status = "fitted",
+        vec_taxon_names = NULL,
+        mat_residual_correlation = NULL,
+        mat_community = NULL,
+        data_sample_ids = NULL,
+        data_site_coords = base::list(),
+        n_sites = NA_integer_,
+        n_samples = NA_integer_,
+        n_taxa = NA_integer_,
+        regularization_target_name = NA_character_,
+        lambda_cov = NA_real_
+      ),
+      regexp = "`data_site_coords`"
+    )
+
+    testthat::expect_error(
+      diagnose_association_matrix_record(
+        record_id = "a",
+        record_status = "fitted",
+        vec_taxon_names = NULL,
+        mat_residual_correlation = NULL,
+        mat_community = NULL,
+        data_sample_ids = NULL,
+        data_site_coords = NULL,
+        n_sites = NA_integer_,
+        n_samples = NA_integer_,
+        n_taxa = "5",
+        regularization_target_name = NA_character_,
+        lambda_cov = NA_real_
+      ),
+      regexp = "`n_taxa`"
+    )
+
+    testthat::expect_error(
+      diagnose_association_matrix_record(
+        record_id = "a",
+        record_status = "fitted",
+        vec_taxon_names = NULL,
+        mat_residual_correlation = NULL,
+        mat_community = NULL,
+        data_sample_ids = NULL,
+        data_site_coords = NULL,
+        n_sites = NA_integer_,
+        n_samples = NA_integer_,
+        n_taxa = NA_integer_,
+        regularization_target_name = NA,
+        lambda_cov = NA_real_
+      ),
+      regexp = "`regularization_target_name`"
+    )
+
+    testthat::expect_error(
+      diagnose_association_matrix_record(
+        record_id = "a",
+        record_status = "fitted",
+        vec_taxon_names = NULL,
+        mat_residual_correlation = NULL,
+        mat_community = NULL,
+        data_sample_ids = NULL,
+        data_site_coords = NULL,
+        n_sites = NA_integer_,
+        n_samples = NA_integer_,
+        n_taxa = NA_integer_,
+        regularization_target_name = NA_character_,
+        lambda_cov = base::c(0, 0.1)
+      ),
+      regexp = "`lambda_cov`"
+    )
   }
 )

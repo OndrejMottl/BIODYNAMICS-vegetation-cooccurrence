@@ -13,12 +13,12 @@
 #   uncommitted exploration compared the residual correlation matrices of
 #   the June 2026 temporal fits between slices (Spearman correlation of the
 #   off-diagonal elements on the shared taxa) and reported, for example,
-#   Europe 500 vs 1000 years: 0.386 on 56 shared taxa, and 500 vs 1500
-#   years: 0.413 on 54 shared taxa, with 595 slice pairs in Europe (35
-#   slices) and 741 in North America (39 slices). This script rebuilds the
-#   records of the archived June stores with the committed functions and
-#   recomputes those values, so that a difference shows up and can be
-#   explained.
+#   Europe 500 vs 1000 cal yr BP: 0.386 on 56 shared taxa, and 500 vs
+#   1500 cal yr BP: 0.413 on 54 shared taxa, with 595 slice pairs in
+#   Europe (35 slices) and 741 in North America (39 slices). This script
+#   rebuilds the records of the archived June stores with the committed
+#   functions and recomputes those values, so that a difference shows up
+#   and can be explained.
 # Inputs: the archived June temporal stores (read-only), in
 #   Data/targets/_archive/2026-11-23_june_temporal_fits/. The metadata
 #   checksum of each store is compared before and after; any change is
@@ -57,6 +57,11 @@ base::dir.create(
   showWarnings = FALSE,
   recursive = TRUE
 )
+
+# The reported similarities were rounded to three decimals, so a
+#   recomputed value matches when it is within half a unit of the third
+#   decimal.
+tolerance_rounding <- 0.0005
 
 data_june_stores <-
   tibble::tibble(
@@ -332,7 +337,8 @@ data_reproduction_check <-
     difference = .data[["recomputed_value"]] - .data[["reported_value"]],
     flag_matches_rounding = dplyr::if_else(
       condition = .data[["check_id"]] == "pair_similarity",
-      true = base::abs(.data[["difference"]]) <= 0.0005,
+      true = base::abs(.data[["difference"]]) <=
+        .env[["tolerance_rounding"]],
       false = .data[["difference"]] == 0
     )
   )

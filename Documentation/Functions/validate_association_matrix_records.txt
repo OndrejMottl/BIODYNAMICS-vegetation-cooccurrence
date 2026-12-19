@@ -31,7 +31,9 @@ Details:
      `"outdated_awaiting_rebuild"`. Each record is checked by
      [diagnose_association_matrix_record()], whose details list what a
      fitted record must hold; records with any other status must hold
-     no matrices.
+     no matrices. A fitted record whose named regularisation-selection
+     target could not be read (regularisation source
+     `"selection_unavailable"`) therefore stops the build.
 
 Value:
 
