@@ -1,0 +1,115 @@
+<!DOCTYPE html><html><head><title>R: Summarise an Association Decay Fit with Its Null</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>summarise_association_decay</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Summarise an Association Decay Fit with Its Null</h2>
+
+<h3>Description</h3>
+
+<p>Reports the decay parameters with bootstrap intervals, compares the
+long-separation floor with the permutation null, and gives the share of
+long-separation pairs that exceed their own null.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>summarise_association_decay(
+  data_pairs,
+  data_decay_fit,
+  data_decay_bootstrap,
+  min_separation,
+  vec_long_separation_range
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_pairs">data_pairs</code></td>
+<td>
+<p>The pair table the fit was made on (one group and one similarity mode),
+with the columns 'separation', 'similarity', 'null_upr_95' and
+'flag_exceeds_null'. Rows with a missing similarity are ignored.</p>
+</td></tr>
+<tr><td><code id="data_decay_fit">data_decay_fit</code></td>
+<td>
+<p>The one-row result of [fit_association_decay()] on 'data_pairs'.</p>
+</td></tr>
+<tr><td><code id="data_decay_bootstrap">data_decay_bootstrap</code></td>
+<td>
+<p>The draws of [compute_association_bootstrap()] with
+[fit_association_decay()], with the columns of 'data_decay_fit' and
+'draw_index'.</p>
+</td></tr>
+<tr><td><code id="min_separation">min_separation</code></td>
+<td>
+<p>The minimum separation used in the fit.</p>
+</td></tr>
+<tr><td><code id="vec_long_separation_range">vec_long_separation_range</code></td>
+<td>
+<p>Numeric vector of length 2. Pairs with a separation in this closed
+range are the long-separation pairs.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Interval and comparison columns are 'NA' when the point fit or every
+draw failed, and the long-separation columns are 'NA' (with
+'n_pairs_long = 0') when no pair falls in the range.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A one-row tibble with 'n_pairs' (pairs with a similarity),
+'n_pairs_fit'; 's0', 'floor' and 'half_life' with '_lwr_95' and
+'_upr_95' (2.5th and 97.5th percentiles over the converged draws);
+'n_bootstrap' and 'n_bootstrap_converged'; 'null_upr_95_mean' (mean
+null 97.5th percentile over the pairs in the fit);
+'flag_floor_above_null' ('floor_lwr_95 &gt; null_upr_95_mean');
+'n_pairs_long' and 'fraction_exceeding_long'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[fit_association_decay()], [compute_association_bootstrap()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+summarise_association_decay(
+  data_pairs = data_pairs_europe,
+  data_decay_fit = data_fit_europe,
+  data_decay_bootstrap = data_bootstrap_europe,
+  min_separation = 2000,
+  vec_long_separation_range = base::c(13500, 20000)
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -27,7 +27,7 @@ flowchart TD
 |---|---:|
 | diagnostic | 22 |
 | issue_reproduction | 6 |
-| main_analysis | 38 |
+| main_analysis | 40 |
 | one_time | 4 |
 | pipeline_definition | 51 |
 | project_setup | 3 |
@@ -35,7 +35,7 @@ flowchart TD
 | scientific_reference | 2 |
 | sensitivity | 1 |
 | supplementary_or_processing | 59 |
-| test | 537 |
+| test | 555 |
 
 ## Function capabilities
 
@@ -49,7 +49,7 @@ flowchart TD
 | Data/Traits | 58 |
 | Data_access/Files | 1 |
 | Data_access/Vegvault | 7 |
-| Modelling/Association | 7 |
+| Modelling/Association | 20 |
 | Modelling/Cross_validation | 156 |
 | Modelling/Decomposition | 19 |
 | Modelling/Evaluation | 19 |
@@ -67,6 +67,7 @@ flowchart TD
 | Prediction/Inputs | 1 |
 | Prediction/Scaling | 1 |
 | Prediction/Summaries | 1 |
+| Visualisation/Association | 2 |
 | Visualisation/Manuscript | 10 |
 | Visualisation/Maps | 1 |
 | Visualisation/Networks | 1 |

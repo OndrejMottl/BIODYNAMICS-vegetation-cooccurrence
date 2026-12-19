@@ -1,0 +1,70 @@
+Summarise an Association Decay Fit with Its Null
+
+Description:
+
+     Reports the decay parameters with bootstrap intervals, compares
+     the long-separation floor with the permutation null, and gives the
+     share of long-separation pairs that exceed their own null.
+
+Usage:
+
+     summarise_association_decay(
+       data_pairs,
+       data_decay_fit,
+       data_decay_bootstrap,
+       min_separation,
+       vec_long_separation_range
+     )
+
+Arguments:
+
+data_pairs: The pair table the fit was made on (one group and one
+          similarity mode), with the columns `separation`,
+          `similarity`, `null_upr_95` and `flag_exceeds_null`. Rows
+          with a missing similarity are ignored.
+
+data_decay_fit: The one-row result of [fit_association_decay()] on
+          `data_pairs`.
+
+data_decay_bootstrap: The draws of [compute_association_bootstrap()]
+          with [fit_association_decay()], with the columns of
+          `data_decay_fit` and `draw_index`.
+
+min_separation: The minimum separation used in the fit.
+
+vec_long_separation_range: Numeric vector of length 2. Pairs with a
+          separation in this closed range are the long-separation
+          pairs.
+
+Details:
+
+     Interval and comparison columns are `NA` when the point fit or
+     every draw failed, and the long-separation columns are `NA` (with
+     `n_pairs_long = 0`) when no pair falls in the range.
+
+Value:
+
+     A one-row tibble with `n_pairs` (pairs with a similarity),
+     `n_pairs_fit`; `s0`, `floor` and `half_life` with `_lwr_95` and
+     `_upr_95` (2.5th and 97.5th percentiles over the converged draws);
+     `n_bootstrap` and `n_bootstrap_converged`; `null_upr_95_mean`
+     (mean null 97.5th percentile over the pairs in the fit);
+     `flag_floor_above_null` (`floor_lwr_95 > null_upr_95_mean`);
+     `n_pairs_long` and `fraction_exceeding_long`.
+
+See Also:
+
+     [fit_association_decay()], [compute_association_bootstrap()]
+
+Examples:
+
+     ## Not run:
+
+     summarise_association_decay(
+       data_pairs = data_pairs_europe,
+       data_decay_fit = data_fit_europe,
+       data_decay_bootstrap = data_bootstrap_europe,
+       min_separation = 2000,
+       vec_long_separation_range = base::c(13500, 20000)
+     )
+     ## End(Not run)

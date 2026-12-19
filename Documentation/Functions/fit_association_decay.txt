@@ -1,0 +1,53 @@
+Fit the Decay of Association Similarity with Separation
+
+Description:
+
+     Fits the exponential-plus-floor model `S(d) = floor + (s0 - floor)
+     * exp(-d * log(2) / half_life)` by nonlinear least squares to the
+     similarity of model pairs against their separation, using only
+     pairs at or above a minimum separation.
+
+Usage:
+
+     fit_association_decay(data_pairs, min_separation)
+
+Arguments:
+
+data_pairs: A data frame with the numeric columns `separation` and
+          `similarity`. Rows with a missing similarity are ignored.
+
+min_separation: Non-negative numeric scalar. Only pairs with
+          `separation >= min_separation` enter the fit, because close
+          pairs can share data (for time, adjacent slices share sites
+          and interpolated samples).
+
+Details:
+
+     The fit uses the `"port"` algorithm with a positive lower bound on
+     the half-life and is started from several half-lives (fractions of
+     the median separation); the converged fit with the smallest
+     residual sum of squares is returned. The floor and `s0` are not
+     bounded.
+
+Value:
+
+     A one-row tibble with `n_pairs` (pairs in the fit), `s0`
+     (similarity extrapolated to zero separation), `floor` (the
+     long-separation asymptote), `half_life` (the separation over which
+     the similarity above the floor halves, in the units of
+     `separation`) and `flag_converged`. The parameters are `NA` when
+     fewer than four pairs are available or no fit converges.
+
+See Also:
+
+     [compute_association_bootstrap()], [summarise_association_decay()]
+
+Examples:
+
+     ## Not run:
+
+     fit_association_decay(
+       data_pairs = data_pairs_union_zero,
+       min_separation = 2000
+     )
+     ## End(Not run)

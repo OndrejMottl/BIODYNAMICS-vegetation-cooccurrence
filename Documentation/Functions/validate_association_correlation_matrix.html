@@ -1,0 +1,87 @@
+<!DOCTYPE html><html><head><title>R: Validate a Named Association Correlation Matrix</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>validate_association_correlation_matrix</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Validate a Named Association Correlation Matrix</h2>
+
+<h3>Description</h3>
+
+<p>Checks that an object is a taxon x taxon correlation matrix that the
+association-similarity functions can compare, and aborts otherwise.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>validate_association_correlation_matrix(
+  mat_correlation,
+  arg_name = "mat_correlation"
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="mat_correlation">mat_correlation</code></td>
+<td>
+<p>The object to check.</p>
+</td></tr>
+<tr><td><code id="arg_name">arg_name</code></td>
+<td>
+<p>Character scalar. The argument name used in the error message.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Symmetry is not checked, because the stored matrices are symmetric by
+construction ([compute_sjsdm_residual_correlation()]); only the
+upper triangle is used by the similarity functions.
+</p>
+
+
+<h3>Value</h3>
+
+<p>'mat_correlation', invisibly, when it is a square numeric matrix
+without NA, with at least two rows, unique non-missing row names, and
+column names identical to its row names.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_similarity()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+validate_association_correlation_matrix(
+  mat_correlation = mat_europe_500,
+  arg_name = "mat_correlation_1"
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

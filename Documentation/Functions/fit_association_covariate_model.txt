@@ -1,0 +1,66 @@
+Fit the Covariate Model of Association Similarity
+
+Description:
+
+     Fits a linear regression of the similarity of model pairs on
+     log(separation), log(site count of the sparser model) and
+     log(shared taxa), optionally with the turnover share and further
+     pair covariates.
+
+Usage:
+
+     fit_association_covariate_model(
+       data_pairs,
+       flag_turnover_share = FALSE,
+       vec_extra_terms = base::character(),
+       min_separation = 0
+     )
+
+Arguments:
+
+data_pairs: A data frame with the columns `similarity`, `separation`,
+          `n_sites_min` and `n_shared_taxa`, `turnover_share` when
+          `flag_turnover_share = TRUE`, and every column in
+          `vec_extra_terms`. Rows with a missing similarity are
+          ignored.
+
+flag_turnover_share: Logical scalar. If `TRUE`, `turnover_share` is
+          added as a covariate (used for the `union_zero` similarity,
+          which includes turnover).
+
+vec_extra_terms: Character vector of further column names added as
+          covariates (for example `covariance_penalty_class`). An extra
+          term that takes a single value in the data is left out of the
+          model and reported as `"constant_in_data"`.
+
+min_separation: Non-negative numeric scalar. Only pairs with
+          `separation >= min_separation` enter the model. Separations
+          must be positive.
+
+Details:
+
+     Pairs that share a model are not independent, so the ordinary
+     least-squares standard errors, intervals and p-values are too
+     narrow; use [compute_association_bootstrap()] over models for
+     intervals.
+
+Value:
+
+     A tibble with one row per model coefficient and per left-out term
+     and the columns `term`, `estimate`, `std_error`, `p_value`,
+     `lwr_95` and `upr_95` (ordinary least-squares 95 (`"estimated"` or
+     `"constant_in_data"`), `r_squared` and `n_pairs`.
+
+See Also:
+
+     [compute_association_bootstrap()]
+
+Examples:
+
+     ## Not run:
+
+     fit_association_covariate_model(
+       data_pairs = data_pairs_union_zero,
+       flag_turnover_share = TRUE
+     )
+     ## End(Not run)

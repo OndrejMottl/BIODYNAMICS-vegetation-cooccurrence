@@ -1,0 +1,84 @@
+<!DOCTYPE html><html><head><title>R: Predict the Fitted Association Decay Curve</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>predict_association_decay</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Predict the Fitted Association Decay Curve</h2>
+
+<h3>Description</h3>
+
+<p>Evaluates a fitted exponential-plus-floor decay on a grid of
+separations, with a pointwise 95
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>predict_association_decay(data_decay_fit, data_decay_bootstrap, vec_separation)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_decay_fit">data_decay_fit</code></td>
+<td>
+<p>The one-row result of [fit_association_decay()].</p>
+</td></tr>
+<tr><td><code id="data_decay_bootstrap">data_decay_bootstrap</code></td>
+<td>
+<p>The draws of [compute_association_bootstrap()] with
+[fit_association_decay()]; only converged draws are used.</p>
+</td></tr>
+<tr><td><code id="vec_separation">vec_separation</code></td>
+<td>
+<p>Non-negative numeric vector of separations.</p>
+</td></tr>
+</table>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per separation and the columns 'separation',
+'similarity_fitted', 'lwr_95' and 'upr_95' (2.5th and 97.5th
+percentiles of the curves of the converged draws). All values are 'NA'
+when the point fit did not converge; the band is 'NA' when no draw
+converged.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[fit_association_decay()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+predict_association_decay(
+  data_decay_fit = data_fit_europe,
+  data_decay_bootstrap = data_bootstrap_europe,
+  vec_separation = base::seq(0, 17500, by = 100)
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -1,0 +1,52 @@
+Summarise Association Similarity and Its Null by Separation Bin
+
+Description:
+
+     Bins model pairs by separation and reports, per bin, the mean
+     similarity, the mean permutation null (mean and 97.5th percentile)
+     and the fraction of pairs that exceed their own null.
+
+Usage:
+
+     summarise_association_null_by_separation(
+       data_pairs,
+       vec_separation_breaks,
+       vec_group_columns = base::character()
+     )
+
+Arguments:
+
+data_pairs: A data frame with the columns `separation`, `similarity`,
+          `null_mean`, `null_upr_95`, `flag_exceeds_null` and every
+          column in `vec_group_columns`. Rows with a missing similarity
+          are ignored.
+
+vec_separation_breaks: Strictly increasing numeric vector of at least
+          two bin limits. Bins are closed on the left and open on the
+          right; pairs outside the limits are left out.
+
+vec_group_columns: Character vector of column names to summarise by
+          (may be empty).
+
+Value:
+
+     A tibble with one row per group and bin that holds at least one
+     pair: the group columns, `separation_lower`, `separation_upper`,
+     `separation_mid`, `n_pairs`, `n_exceeding`, `fraction_exceeding`,
+     `similarity_mean`, `null_mean` and `null_upr_95` (both means over
+     the pairs of the bin).
+
+See Also:
+
+     [compute_association_pair_similarity()]
+
+Examples:
+
+     ## Not run:
+
+     summarise_association_null_by_separation(
+       data_pairs = data_pairs_union_zero,
+       vec_separation_breaks = base::seq(0, 20000, by = 1000),
+       vec_group_columns = "continent_id"
+     )
+     ## End(Not run)

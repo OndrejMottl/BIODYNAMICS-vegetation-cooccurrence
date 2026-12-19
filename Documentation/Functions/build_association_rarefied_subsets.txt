@@ -1,0 +1,54 @@
+Draw Random Subsets of Shared Taxa for Rarefied Similarity
+
+Description:
+
+     Draws a fixed number of random subsets of the same size from a set
+     of shared taxa, reproducibly from a seed, without changing the
+     global random-number state.
+
+Usage:
+
+     build_association_rarefied_subsets(
+       vec_taxon_names_shared,
+       n_rarefied_taxa,
+       n_rarefied_subsets = 100L,
+       seed = 1234L
+     )
+
+Arguments:
+
+vec_taxon_names_shared: Character vector of unique taxon names (the
+          taxa shared by two models).
+
+n_rarefied_taxa: Integer of at least 3 and at most
+          `length(vec_taxon_names_shared)`. The size of each subset.
+
+n_rarefied_subsets: Positive integer. The number of subsets.
+
+    seed: Integer seed.
+
+Details:
+
+     The taxa are sorted before sampling, so the subsets depend only on
+     the set of shared taxa and the seed, not on their input order.
+
+Value:
+
+     A list of `n_rarefied_subsets` character vectors, each with
+     `n_rarefied_taxa` sorted taxon names.
+
+See Also:
+
+     [compute_association_similarity()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_rarefied_subsets(
+       vec_taxon_names_shared = vec_shared,
+       n_rarefied_taxa = 15L,
+       n_rarefied_subsets = 100L,
+       seed = 1234L
+     )
+     ## End(Not run)

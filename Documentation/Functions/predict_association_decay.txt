@@ -1,0 +1,43 @@
+Predict the Fitted Association Decay Curve
+
+Description:
+
+     Evaluates a fitted exponential-plus-floor decay on a grid of
+     separations, with a pointwise 95
+
+Usage:
+
+     predict_association_decay(data_decay_fit, data_decay_bootstrap, vec_separation)
+
+Arguments:
+
+data_decay_fit: The one-row result of [fit_association_decay()].
+
+data_decay_bootstrap: The draws of [compute_association_bootstrap()]
+          with [fit_association_decay()]; only converged draws are
+          used.
+
+vec_separation: Non-negative numeric vector of separations.
+
+Value:
+
+     A tibble with one row per separation and the columns `separation`,
+     `similarity_fitted`, `lwr_95` and `upr_95` (2.5th and 97.5th
+     percentiles of the curves of the converged draws). All values are
+     `NA` when the point fit did not converge; the band is `NA` when no
+     draw converged.
+
+See Also:
+
+     [fit_association_decay()]
+
+Examples:
+
+     ## Not run:
+
+     predict_association_decay(
+       data_decay_fit = data_fit_europe,
+       data_decay_bootstrap = data_bootstrap_europe,
+       vec_separation = base::seq(0, 17500, by = 100)
+     )
+     ## End(Not run)

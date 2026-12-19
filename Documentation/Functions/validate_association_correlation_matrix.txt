@@ -1,0 +1,47 @@
+Validate a Named Association Correlation Matrix
+
+Description:
+
+     Checks that an object is a taxon x taxon correlation matrix that
+     the association-similarity functions can compare, and aborts
+     otherwise.
+
+Usage:
+
+     validate_association_correlation_matrix(
+       mat_correlation,
+       arg_name = "mat_correlation"
+     )
+
+Arguments:
+
+mat_correlation: The object to check.
+
+arg_name: Character scalar. The argument name used in the error
+          message.
+
+Details:
+
+     Symmetry is not checked, because the stored matrices are symmetric
+     by construction ([compute_sjsdm_residual_correlation()]); only the
+     upper triangle is used by the similarity functions.
+
+Value:
+
+     `mat_correlation`, invisibly, when it is a square numeric matrix
+     without NA, with at least two rows, unique non-missing row names,
+     and column names identical to its row names.
+
+See Also:
+
+     [compute_association_similarity()]
+
+Examples:
+
+     ## Not run:
+
+     validate_association_correlation_matrix(
+       mat_correlation = mat_europe_500,
+       arg_name = "mat_correlation_1"
+     )
+     ## End(Not run)

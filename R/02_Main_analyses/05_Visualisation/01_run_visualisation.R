@@ -35,7 +35,10 @@ vec_synthesis_patterns <- base::c(
   "^functional_type_ordination_unit_.*[.]csv$",
   "^functional_type_ordination_summary_.*[.]csv$",
   "^paleo_temporal_patterns_unit_.*[.]csv$",
-  "^paleo_temporal_density_.*[.]csv$"
+  "^paleo_temporal_density_.*[.]csv$",
+  "^paleo_temporal_association_pairs_.*[.]csv$",
+  "^paleo_temporal_association_decay_curve_.*[.]csv$",
+  "^paleo_temporal_association_null_by_lag_.*[.]csv$"
 )
 vec_synthesis_files <-
   vec_synthesis_patterns |>
@@ -117,7 +120,8 @@ vec_component_files <-
     "04_plot_modern_variance_partitioning.R",
     "05_plot_matched_paleo_modern_comparison.R",
     "06_plot_functional_type_comparison.R",
-    "07_plot_paleo_temporal_trajectories.R"
+    "07_plot_paleo_temporal_trajectories.R",
+    "08_plot_paleo_temporal_association_decay.R"
   )
 data_components <-
   tibble::tibble(

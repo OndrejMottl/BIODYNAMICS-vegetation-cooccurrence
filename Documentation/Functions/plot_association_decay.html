@@ -1,0 +1,117 @@
+<!DOCTYPE html><html><head><title>R: Plot Association Similarity Against Separation</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>plot_association_decay</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Plot Association Similarity Against Separation</h2>
+
+<h3>Description</h3>
+
+<p>Draws the similarity of every model pair against its separation, one
+facet per group, with the binned permutation null as a grey envelope
+and the fitted decay curve with its bootstrap band.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>plot_association_decay(
+  data_pairs,
+  data_curve,
+  data_null_by_separation,
+  facet_column,
+  vec_facet_labels = NULL,
+  separation_divisor = 1,
+  separation_label = "Separation"
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_pairs">data_pairs</code></td>
+<td>
+<p>A pair table with the columns 'separation', 'similarity',
+'covariance_penalty_class' and 'facet_column'. Rows with a missing
+similarity are left out.</p>
+</td></tr>
+<tr><td><code id="data_curve">data_curve</code></td>
+<td>
+<p>A table from [predict_association_decay()] with the columns
+'separation', 'similarity_fitted', 'lwr_95', 'upr_95' and
+'facet_column' (may have zero rows).</p>
+</td></tr>
+<tr><td><code id="data_null_by_separation">data_null_by_separation</code></td>
+<td>
+<p>A table from [summarise_association_null_by_separation()] with the
+columns 'separation_mid', 'null_mean', 'null_upr_95' and
+'facet_column'.</p>
+</td></tr>
+<tr><td><code id="facet_column">facet_column</code></td>
+<td>
+<p>Character scalar. The grouping column, one facet per value.</p>
+</td></tr>
+<tr><td><code id="vec_facet_labels">vec_facet_labels</code></td>
+<td>
+<p>Named character vector of facet labels (names are the values of
+'facet_column'), or 'NULL' to use the values.</p>
+</td></tr>
+<tr><td><code id="separation_divisor">separation_divisor</code></td>
+<td>
+<p>Positive number. Separations are divided by it on the axis (for example
+1000 to show years as kyr).</p>
+</td></tr>
+<tr><td><code id="separation_label">separation_label</code></td>
+<td>
+<p>Character scalar. The axis title for the separation.</p>
+</td></tr>
+</table>
+
+
+<h3>Value</h3>
+
+<p>A 'ggplot' object (not saved). Points are coloured and shaped by
+covariance penalty class, with the colours of
+'build_manuscript_palette(&quot;covariance_penalty&quot;)'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[plot_association_exceedance()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+plot_association_decay(
+  data_pairs = data_pairs_union_zero,
+  data_curve = data_curve_union_zero,
+  data_null_by_separation = data_null_union_zero,
+  facet_column = "continent_id",
+  separation_divisor = 1000,
+  separation_label = "Lag between time slices (kyr)"
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -1,0 +1,91 @@
+Compute the Similarity of Two Association Matrices
+
+Description:
+
+     Computes how similar the residual association structures of two
+     fitted models are, as the correlation between the off-diagonal
+     elements of their taxon x taxon correlation matrices, in one of
+     three modes.
+
+Usage:
+
+     compute_association_similarity(
+       mat_correlation_1,
+       mat_correlation_2,
+       method = base::c("union_zero", "shared", "rarefied"),
+       min_shared_taxa = 10L,
+       n_rarefied_taxa = NULL,
+       n_rarefied_subsets = 100L,
+       seed = 1234L,
+       list_rarefied_subsets = NULL
+     )
+
+Arguments:
+
+mat_correlation_1, mat_correlation_2: Square numeric matrices without
+          NA, each with identical, unique row and column names (the
+          taxa of one model).
+
+  method: Character scalar, one of: * `"union_zero"` (default): both
+          matrices are placed on the union of their taxa with
+          [build_association_union_matrix()], so that every pair not
+          estimated in a model is 0, and the Pearson correlation of the
+          upper-triangle elements is taken. It counts both the rewiring
+          among shared taxa and the turnover of taxa. * `"shared"`: the
+          Spearman correlation of the upper-triangle elements of both
+          matrices restricted to the shared taxa (rewiring only). *
+          `"rarefied"`: the `"shared"` statistic on
+          `n_rarefied_subsets` random subsets of `n_rarefied_taxa`
+          shared taxa; the median over subsets.
+
+min_shared_taxa: Positive integer. The pair is compared only when the
+          two models share at least this many taxa; otherwise the
+          function aborts.
+
+n_rarefied_taxa: Integer of at least 3, at most the number of shared
+          taxa. Size of each random subset in `"rarefied"` mode;
+          ignored in the other modes.
+
+n_rarefied_subsets: Positive integer. Number of random subsets in
+          `"rarefied"` mode.
+
+    seed: Integer seed for the random subsets in `"rarefied"` mode. The
+          global random-number state is left unchanged.
+
+list_rarefied_subsets: `NULL` (default) to draw the subsets of
+          `"rarefied"` mode from `seed`, or a list of character
+          vectors, each with `n_rarefied_taxa` shared taxa, to use
+          instead (as drawn once by
+          [compute_association_similarity_null()] for all its
+          permutations).
+
+Details:
+
+     Taxa are matched by name, in sorted order. The result does not
+     depend on the row order of the inputs. The random subsets are
+     drawn with [build_association_rarefied_subsets()], so that the
+     permutation null of [compute_association_similarity_null()] can
+     reuse the same subsets. In `"rarefied"` mode, subsets without
+     variance are left out of the median.
+
+Value:
+
+     A numeric scalar in -1 to 1, or `NA_real_` when one of the
+     compared vectors has no variance (for example, two identity
+     matrices).
+
+See Also:
+
+     [compute_association_similarity_null()],
+     [build_association_union_matrix()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_similarity(
+       mat_correlation_1 = mat_europe_500,
+       mat_correlation_2 = mat_europe_1000,
+       method = "shared"
+     )
+     ## End(Not run)

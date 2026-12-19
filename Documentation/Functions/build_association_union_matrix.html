@@ -1,0 +1,89 @@
+<!DOCTYPE html><html><head><title>R: Place an Association Matrix on a Union of Taxa</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_association_union_matrix</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Place an Association Matrix on a Union of Taxa</h2>
+
+<h3>Description</h3>
+
+<p>Places a taxon x taxon residual correlation matrix on a larger set of
+taxa (the union of the taxa of two models), in the given order. Every
+pair that involves a taxon absent from the model is set to 0, because a
+taxon absent from a model has no association structure there.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_association_union_matrix(mat_correlation, vec_taxon_names_union)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="mat_correlation">mat_correlation</code></td>
+<td>
+<p>A square numeric matrix without NA, with identical, unique row and
+column names (the taxa of one model).</p>
+</td></tr>
+<tr><td><code id="vec_taxon_names_union">vec_taxon_names_union</code></td>
+<td>
+<p>A character vector of unique taxon names that contains every taxon of
+'mat_correlation'. Its order sets the order of the result.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>This is the matrix used by the 'union_zero' similarity of
+[compute_association_similarity()]: the zeros carry the turnover of
+taxa between two models into the comparison.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A symmetric numeric matrix with one row and one column per element of
+'vec_taxon_names_union', named in that order. Pairs of taxa present in
+'mat_correlation' keep their value; every other off-diagonal element is
+0; the diagonal is 1.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_similarity()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_association_union_matrix(
+  mat_correlation = mat_europe_500,
+  vec_taxon_names_union = base::c("Abies", "Alnus", "Betula")
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

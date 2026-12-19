@@ -27,6 +27,32 @@ testthat::test_that(
 )
 
 testthat::test_that(
+  "build_manuscript_palette() maps covariance penalty classes",
+  {
+    vec_penalty <-
+      build_manuscript_palette("covariance_penalty")
+
+    vec_used_elsewhere <-
+      base::c(
+        "variance_component",
+        "data_source",
+        "taxonomic_resolution",
+        "continent",
+        "availability"
+      ) |>
+      purrr::map(.f = ~ build_manuscript_palette(.x)) |>
+      purrr::list_c()
+
+    testthat::expect_named(
+      vec_penalty,
+      base::c("both_unpenalised", "mixed", "both_penalised")
+    )
+    testthat::expect_length(base::unique(vec_penalty), 3L)
+    testthat::expect_false(base::any(vec_penalty %in% vec_used_elsewhere))
+  }
+)
+
+testthat::test_that(
   "build_manuscript_palette() rejects unsupported domains",
   {
     testthat::expect_error(

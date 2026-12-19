@@ -1,0 +1,69 @@
+Plot Association Similarity Against Separation
+
+Description:
+
+     Draws the similarity of every model pair against its separation,
+     one facet per group, with the binned permutation null as a grey
+     envelope and the fitted decay curve with its bootstrap band.
+
+Usage:
+
+     plot_association_decay(
+       data_pairs,
+       data_curve,
+       data_null_by_separation,
+       facet_column,
+       vec_facet_labels = NULL,
+       separation_divisor = 1,
+       separation_label = "Separation"
+     )
+
+Arguments:
+
+data_pairs: A pair table with the columns `separation`, `similarity`,
+          `covariance_penalty_class` and `facet_column`. Rows with a
+          missing similarity are left out.
+
+data_curve: A table from [predict_association_decay()] with the columns
+          `separation`, `similarity_fitted`, `lwr_95`, `upr_95` and
+          `facet_column` (may have zero rows).
+
+data_null_by_separation: A table from
+          [summarise_association_null_by_separation()] with the columns
+          `separation_mid`, `null_mean`, `null_upr_95` and
+          `facet_column`.
+
+facet_column: Character scalar. The grouping column, one facet per
+          value.
+
+vec_facet_labels: Named character vector of facet labels (names are the
+          values of `facet_column`), or `NULL` to use the values.
+
+separation_divisor: Positive number. Separations are divided by it on
+          the axis (for example 1000 to show years as kyr).
+
+separation_label: Character scalar. The axis title for the separation.
+
+Value:
+
+     A `ggplot` object (not saved). Points are coloured and shaped by
+     covariance penalty class, with the colours of
+     `build_manuscript_palette("covariance_penalty")`.
+
+See Also:
+
+     [plot_association_exceedance()]
+
+Examples:
+
+     ## Not run:
+
+     plot_association_decay(
+       data_pairs = data_pairs_union_zero,
+       data_curve = data_curve_union_zero,
+       data_null_by_separation = data_null_union_zero,
+       facet_column = "continent_id",
+       separation_divisor = 1000,
+       separation_label = "Lag between time slices (kyr)"
+     )
+     ## End(Not run)

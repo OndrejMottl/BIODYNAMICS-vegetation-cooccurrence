@@ -1,0 +1,99 @@
+---
+format: html
+title: fit_association_decay()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>fit_association_decay</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Fit the Decay of Association Similarity with Separation</h2>
+
+<h3>Description</h3>
+
+<p>Fits the exponential-plus-floor model
+'S(d) = floor + (s0 - floor) * exp(-d * log(2) / half_life)' by
+nonlinear least squares to the similarity of model pairs against their
+separation, using only pairs at or above a minimum separation.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>fit_association_decay(data_pairs, min_separation)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_pairs">data_pairs</code></td>
+<td>
+<p>A data frame with the numeric columns 'separation' and 'similarity'.
+Rows with a missing similarity are ignored.</p>
+</td></tr>
+<tr><td><code id="min_separation">min_separation</code></td>
+<td>
+<p>Non-negative numeric scalar. Only pairs with
+'separation &gt;= min_separation' enter the fit, because close pairs can
+share data (for time, adjacent slices share sites and interpolated
+samples).</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The fit uses the '&quot;port&quot;' algorithm with a positive lower bound on the
+half-life and is started from several half-lives (fractions of the
+median separation); the converged fit with the smallest residual sum of
+squares is returned. The floor and 's0' are not bounded.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A one-row tibble with 'n_pairs' (pairs in the fit), 's0' (similarity
+extrapolated to zero separation), 'floor' (the long-separation
+asymptote), 'half_life' (the separation over which the similarity
+above the floor halves, in the units of 'separation') and
+'flag_converged'. The parameters are 'NA' when fewer than four pairs
+are available or no fit converges.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_bootstrap()],
+[summarise_association_decay()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+fit_association_decay(
+  data_pairs = data_pairs_union_zero,
+  min_separation = 2000
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

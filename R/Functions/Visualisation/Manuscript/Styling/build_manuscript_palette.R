@@ -11,7 +11,8 @@ build_manuscript_palette <- function(
       "data_source",
       "taxonomic_resolution",
       "continent",
-      "availability"
+      "availability",
+      "covariance_penalty"
     )) {
   domain_selected <-
     base::match.arg(domain)
@@ -42,6 +43,13 @@ build_manuscript_palette <- function(
         "available" = "#4D4D4D",
         "expected_infeasible" = "#F0E442",
         "missing_model" = "#BDBDBD"
+      ),
+      # Model pairs by whether their residual covariance was penalised
+      #   (lambda_cov > 0) in neither, one, or both models
+      covariance_penalty = base::c(
+        "both_unpenalised" = "#332288",
+        "mixed" = "#88CCEE",
+        "both_penalised" = "#DDCC77"
       )
     )
 

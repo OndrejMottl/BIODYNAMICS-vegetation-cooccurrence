@@ -1,0 +1,124 @@
+---
+format: html
+title: compute_association_pair_similarity()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_pair_similarity</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute the Association Similarity and Null of Model Pairs</h2>
+
+<h3>Description</h3>
+
+<p>Adds to a pair table the similarity of the two association matrices of
+every comparable pair in one mode, its permutation null, and whether
+the pair exceeds its null.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_pair_similarity(
+  data_pairs,
+  data_records,
+  method = base::c("union_zero", "shared", "rarefied"),
+  min_shared_taxa = 10L,
+  n_rarefied_taxa = NULL,
+  n_rarefied_subsets = 100L,
+  n_permutations = 999L,
+  seed = 1234L,
+  verbose = TRUE
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_pairs">data_pairs</code></td>
+<td>
+<p>A pair table from [build_association_pair_table()], with at least
+'pair_index', 'record_id_1', 'record_id_2' and 'flag_comparable'.</p>
+</td></tr>
+<tr><td><code id="data_records">data_records</code></td>
+<td>
+<p>A data frame with the columns 'record_id' (unique) and
+'mat_residual_correlation' (list of named correlation matrices); every
+record of 'data_pairs' must be present.</p>
+</td></tr>
+<tr><td><code id="method">method</code>, <code id="min_shared_taxa">min_shared_taxa</code>, <code id="n_rarefied_taxa">n_rarefied_taxa</code>, <code id="n_rarefied_subsets">n_rarefied_subsets</code></td>
+<td>
+<p>Passed to [compute_association_similarity()].</p>
+</td></tr>
+<tr><td><code id="n_permutations">n_permutations</code></td>
+<td>
+<p>Positive integer, passed to [compute_association_similarity_null()].</p>
+</td></tr>
+<tr><td><code id="seed">seed</code></td>
+<td>
+<p>Integer. The seed of a pair is 'seed + pair_index', so that its result
+does not depend on which other pairs are computed.</p>
+</td></tr>
+<tr><td><code id="verbose">verbose</code></td>
+<td>
+<p>Logical. If 'TRUE' (default), progress messages are printed to
+the console via 'cli'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Pairs are computed with [furrr::future_pmap()], so they run in parallel
+under a parallel [future::plan()] set by the caller and sequentially
+otherwise. The results do not depend on the plan, because every pair
+draws its random numbers from its own seed.
+</p>
+
+
+<h3>Value</h3>
+
+<p>'data_pairs' with the added columns 'method', 'similarity',
+'null_mean', 'null_upr_95', 'n_permutations' and 'flag_exceeds_null'
+('similarity &gt; null_upr_95'). Pairs with 'flag_comparable = FALSE' get
+'NA' in the numeric columns and in 'flag_exceeds_null'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_similarity()],
+[compute_association_similarity_null()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_pair_similarity(
+  data_pairs = data_pairs,
+  data_records = data_temporal_records,
+  method = "union_zero"
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>
