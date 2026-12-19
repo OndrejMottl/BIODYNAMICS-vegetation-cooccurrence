@@ -1,0 +1,69 @@
+Resolve the Store Targets of Association Records
+
+Description:
+
+     Applies the target-naming rules of the fossil and modern pipelines
+     to give, for each expected model, the names of its model,
+     model-input, sample-ID and regularisation-selection targets.
+
+Usage:
+
+     resolve_association_record_targets(
+       model_family,
+       resolution_id,
+       age,
+       model_source,
+       target_naming = "current"
+     )
+
+Arguments:
+
+model_family: Character vector. Each element is `"paleo_temporal"`,
+          `"paleo_spatial"` or `"modern_spatial"`.
+
+resolution_id: Character vector of taxonomic resolutions (for example
+          `"genus"`, `"family"`, `"functional_type"` or `"ft_modern"`),
+          the same length as `model_family`. Used for the spatial
+          families only.
+
+     age: Numeric vector of slice ages in years BP, the same length as
+          `model_family`. Must be a whole number for temporal records;
+          ignored (may be `NA`) for spatial records.
+
+model_source: Character vector, the same length as `model_family`.
+          `"main"` for the main fitting route, `"low_coverage"` for a
+          temporal slice fitted by the low-coverage route, or `"none"`
+          for a temporal slice without a model. Spatial records must be
+          `"main"`.
+
+target_naming: A single character string. `"current"` (default) for the
+          current pipelines; `"june_archive"` for the temporal stores
+          archived from the June 2026 fits, whose model targets start
+          with `model_` and which have no regularisation-selection
+          target.
+
+Details:
+
+     Spatial stores name targets by resolution
+     (`mod_jsdm_selected_<resolution>`); temporal stores by slice
+     (`mod_jsdm_selected_timeslice_<age>`, or
+     `mod_low_coverage_jsdm_selected_timeslice_<age>` for the
+     low-coverage route, whose regularisation is in
+     `data_low_coverage_regularization_selection_timeslice_<age>`).
+
+Value:
+
+     A tibble with one row per input element and the character columns
+     `model_target_name`, `input_target_name`, `sample_ids_target_name`
+     and `regularization_target_name`. All four are `NA` when
+     `model_source` is `"none"`; `regularization_target_name` is `NA`
+     under `"june_archive"`.
+
+Examples:
+
+     resolve_association_record_targets(
+       model_family = c("paleo_spatial", "paleo_temporal"),
+       resolution_id = c("genus", "genus"),
+       age = c(NA, 500),
+       model_source = c("main", "low_coverage")
+     )

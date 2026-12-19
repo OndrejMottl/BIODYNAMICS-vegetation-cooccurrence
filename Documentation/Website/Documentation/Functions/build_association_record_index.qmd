@@ -1,0 +1,141 @@
+---
+format: html
+title: build_association_record_index()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_association_record_index</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Build the Index of Expected Association Records</h2>
+
+<h3>Description</h3>
+
+<p>Combines the spatial store index and the temporal slice index into one
+row per expected model (spatial unit x resolution, or temporal slice),
+with the unit centroid, the planned record status and the store targets
+that hold the model and its data.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_association_record_index(
+  data_spatial_store_index,
+  data_temporal_slice_index,
+  data_spatial_grid,
+  data_resolution_plan,
+  temporal_target_naming = "current"
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_spatial_store_index">data_spatial_store_index</code></td>
+<td>
+<p>Data frame as returned by [build_spatial_model_store_index()] (columns
+'data_source', 'scale', 'scale_id', 'pipeline_name', 'store_path',
+'store_exists'), possibly for both data sources. May have zero rows.</p>
+</td></tr>
+<tr><td><code id="data_temporal_slice_index">data_temporal_slice_index</code></td>
+<td>
+<p>Data frame with one row per temporal slice and the columns
+'continent_id', 'store_path', 'store_exists', 'age', 'model_source'
+('&quot;main&quot;', '&quot;low_coverage&quot;' or '&quot;none&quot;') and 'coverage_category'
+('NA' when unknown). May have zero rows.</p>
+</td></tr>
+<tr><td><code id="data_spatial_grid">data_spatial_grid</code></td>
+<td>
+<p>Data frame of the spatial grid with the columns 'scale_id',
+'continent_id', 'x_min', 'x_max', 'y_min' and 'y_max', as read from
+'Data/Input/spatial_grid.csv'.</p>
+</td></tr>
+<tr><td><code id="data_resolution_plan">data_resolution_plan</code></td>
+<td>
+<p>Data frame with the columns 'data_source' ('&quot;paleo&quot;' or '&quot;modern&quot;'),
+'resolution_id' and 'record_status_planned' ('&quot;read&quot;' or
+'&quot;outdated_awaiting_rebuild&quot;'). Each spatial store gets one row per
+resolution planned for its data source.</p>
+</td></tr>
+<tr><td><code id="temporal_target_naming">temporal_target_naming</code></td>
+<td>
+<p>A single character string passed to
+[resolve_association_record_targets()] for the temporal records:
+'&quot;current&quot;' (default) or '&quot;june_archive&quot;'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Temporal records are fossil genus models whose extent is the continent,
+so their tier is '&quot;continental&quot;', their unit is the continent, and
+their centroid is that of the continental bounding box. A temporal
+slice without a model ('model_source' '&quot;none&quot;') is planned as
+&lsquo;&quot;not_possible&quot;'. The centroid is the midpoint of the unit&rsquo;s bounding
+box. 'record_id' is unique and joins the parts of the key with '&quot;__&quot;'.
+'related_target_suffix' is the target-name suffix shared by the
+record's targets (the resolution, or 'timeslice_&lt;age&gt;').
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per expected record and the columns 'record_id',
+'model_family', 'continent_id', 'tier', 'unit_id', 'resolution_id',
+'age', 'model_source', 'coverage_category', 'record_status_planned',
+'store_path', 'store_exists', 'unit_centroid_long', 'unit_centroid_lat',
+'model_target_name', 'input_target_name', 'sample_ids_target_name',
+'regularization_target_name' and 'related_target_suffix'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[resolve_association_record_targets()],
+[load_model_association_record()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+data_resolution_plan &lt;-
+  tibble::tribble(
+    ~data_source, ~resolution_id, ~record_status_planned,
+    "paleo", "genus", "read",
+    "modern", "genus", "outdated_awaiting_rebuild"
+  )
+build_association_record_index(
+  data_spatial_store_index = build_spatial_model_store_index(
+    data_source = "paleo"
+  ),
+  data_temporal_slice_index = data_temporal_slice_index,
+  data_spatial_grid = readr::read_csv(
+    here::here("Data/Input/spatial_grid.csv")
+  ),
+  data_resolution_plan = data_resolution_plan
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

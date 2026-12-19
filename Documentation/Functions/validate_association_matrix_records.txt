@@ -1,0 +1,58 @@
+Validate Association Matrix Records
+
+Description:
+
+     Checks the association-matrix artefact against its specification
+     before it is saved: a known status for every record, unique record
+     keys, and for every fitted record a valid residual correlation
+     matrix that is aligned with its community matrix, sample IDs, site
+     coordinates and regularisation.
+
+Usage:
+
+     validate_association_matrix_records(data_records)
+
+Arguments:
+
+data_records: Data frame with one row per record, as assembled from
+          [build_association_record_index()] and
+          [load_model_association_record()], with at least the columns
+          `record_id`, `record_status`, `vec_taxon_names`,
+          `mat_residual_correlation`, `mat_community`,
+          `data_sample_ids`, `data_site_coords`, `n_sites`,
+          `n_samples`, `n_taxa`, `regularization_target_name` and
+          `lambda_cov`.
+
+Details:
+
+     The allowed statuses are `"fitted"`, `"infeasible_by_design"`,
+     `"model_null"`, `"model_target_error"`, `"model_target_missing"`,
+     `"store_missing"`, `"not_possible"` and
+     `"outdated_awaiting_rebuild"`. Each record is checked by
+     [diagnose_association_matrix_record()], whose details list what a
+     fitted record must hold; records with any other status must hold
+     no matrices. A fitted record whose named regularisation-selection
+     target could not be read (regularisation source
+     `"selection_unavailable"`) therefore stops the build.
+
+Value:
+
+     `data_records`, invisibly, when every check holds. Aborts
+     otherwise, naming the offending records.
+
+See Also:
+
+     [diagnose_association_matrix_record()],
+     [load_model_association_record()]
+
+Examples:
+
+     ## Not run:
+
+     data_records <-
+       RUtilpol::get_latest_file(
+         file_name = "data_association_matrix_records",
+         dir = here::here("Outputs/Data")
+       )
+     validate_association_matrix_records(data_records = data_records)
+     ## End(Not run)

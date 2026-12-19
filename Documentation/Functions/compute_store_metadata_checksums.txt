@@ -1,0 +1,40 @@
+Compute Checksums of Targets Store Metadata
+
+Description:
+
+     Computes the MD5 checksum of the metadata file (`meta/meta`) of
+     each targets store, so that a read-only workflow can show that no
+     store was changed while it ran.
+
+Usage:
+
+     compute_store_metadata_checksums(vec_store_paths)
+
+Arguments:
+
+vec_store_paths: Character vector of targets store paths. May be empty.
+
+Details:
+
+     Every `targets` function that writes to a store, including
+     `tar_make()`, `tar_invalidate()`, `tar_prune()` and
+     `tar_destroy()`, rewrites `meta/meta`, so equal checksums before
+     and after a run show that the run left the target metadata,
+     including its timestamps, unchanged.
+
+Value:
+
+     A tibble with one row per unique store path and the columns
+     `store_path` and `meta_md5` (`NA` when the store has no metadata
+     file).
+
+Examples:
+
+     ## Not run:
+
+     compute_store_metadata_checksums(
+       vec_store_paths = here::here(
+         "Data/targets/paleo_temporal_europe/pipeline_paleo_temporal"
+       )
+     )
+     ## End(Not run)

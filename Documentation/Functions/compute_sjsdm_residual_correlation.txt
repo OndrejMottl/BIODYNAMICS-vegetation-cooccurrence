@@ -1,0 +1,50 @@
+Compute the Residual Correlation Matrix of an sjSDM Model
+
+Description:
+
+     Computes the taxon x taxon residual (biotic) correlation matrix of
+     a fitted `sjSDM` model from its stored `sigma` element and names
+     its rows and columns with the model taxa.
+
+Usage:
+
+     compute_sjsdm_residual_correlation(mod_sjsdm)
+
+Arguments:
+
+mod_sjsdm: A fitted model of class `sjSDM` with a numeric matrix
+          `sigma` (taxa x latent dimensions) and a character vector
+          `species` with one unique name per row of `sigma`.
+
+Details:
+
+     The residual covariance of an sjSDM model is `sigma %*% t(sigma) +
+     I`, and the matrix returned is its correlation form,
+     `stats::cov2cor()`. This is the matrix [sjSDM::getCor()] returns,
+     up to the single-precision rounding of the Python back end (about
+     1e-7), but it needs no Python session, because `getCor()` rebuilds
+     the torch model first. The result is made exactly symmetric with
+     an exact unit diagonal, so that rounding does not break downstream
+     checks.
+
+Value:
+
+     A symmetric numeric matrix with one row and one column per taxon,
+     in the order of `species`, with a unit diagonal and values in -1
+     to 1.
+
+See Also:
+
+     [sjSDM::getCor()]
+
+Examples:
+
+     ## Not run:
+
+     mod_sjsdm <-
+       targets::tar_read_raw(
+         name = "mod_jsdm_selected_genus",
+         store = path_store
+       )
+     compute_sjsdm_residual_correlation(mod_sjsdm = mod_sjsdm)
+     ## End(Not run)

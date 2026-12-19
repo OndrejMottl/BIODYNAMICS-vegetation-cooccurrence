@@ -1,0 +1,96 @@
+<!DOCTYPE html><html><head><title>R: Validate Association Matrix Records</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>validate_association_matrix_records</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Validate Association Matrix Records</h2>
+
+<h3>Description</h3>
+
+<p>Checks the association-matrix artefact against its specification before
+it is saved: a known status for every record, unique record keys, and
+for every fitted record a valid residual correlation matrix that is
+aligned with its community matrix, sample IDs, site coordinates and
+regularisation.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>validate_association_matrix_records(data_records)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_records">data_records</code></td>
+<td>
+<p>Data frame with one row per record, as assembled from
+[build_association_record_index()] and
+[load_model_association_record()], with at least the columns
+'record_id', 'record_status', 'vec_taxon_names',
+'mat_residual_correlation', 'mat_community', 'data_sample_ids',
+'data_site_coords', 'n_sites', 'n_samples', 'n_taxa',
+'regularization_target_name' and 'lambda_cov'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The allowed statuses are '&quot;fitted&quot;', '&quot;infeasible_by_design&quot;',
+'&quot;model_null&quot;', '&quot;model_target_error&quot;', '&quot;model_target_missing&quot;',
+'&quot;store_missing&quot;', '&quot;not_possible&quot;' and '&quot;outdated_awaiting_rebuild&quot;'.
+Each record is checked by [diagnose_association_matrix_record()], whose
+details list what a fitted record must hold; records with any other
+status must hold no matrices. A fitted record whose named
+regularisation-selection target could not be read (regularisation source
+'&quot;selection_unavailable&quot;') therefore stops the build.
+</p>
+
+
+<h3>Value</h3>
+
+<p>'data_records', invisibly, when every check holds. Aborts otherwise,
+naming the offending records.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[diagnose_association_matrix_record()],
+[load_model_association_record()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+data_records &lt;-
+  RUtilpol::get_latest_file(
+    file_name = "data_association_matrix_records",
+    dir = here::here("Outputs/Data")
+  )
+validate_association_matrix_records(data_records = data_records)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

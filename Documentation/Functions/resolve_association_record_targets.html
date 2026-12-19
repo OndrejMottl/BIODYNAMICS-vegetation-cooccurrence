@@ -1,0 +1,111 @@
+<!DOCTYPE html><html><head><title>R: Resolve the Store Targets of Association Records</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>resolve_association_record_targets</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Resolve the Store Targets of Association Records</h2>
+
+<h3>Description</h3>
+
+<p>Applies the target-naming rules of the fossil and modern pipelines to
+give, for each expected model, the names of its model, model-input,
+sample-ID and regularisation-selection targets.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>resolve_association_record_targets(
+  model_family,
+  resolution_id,
+  age,
+  model_source,
+  target_naming = "current"
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="model_family">model_family</code></td>
+<td>
+<p>Character vector. Each element is '&quot;paleo_temporal&quot;', '&quot;paleo_spatial&quot;'
+or '&quot;modern_spatial&quot;'.</p>
+</td></tr>
+<tr><td><code id="resolution_id">resolution_id</code></td>
+<td>
+<p>Character vector of taxonomic resolutions (for example '&quot;genus&quot;',
+'&quot;family&quot;', '&quot;functional_type&quot;' or '&quot;ft_modern&quot;'), the same length as
+'model_family'. Used for the spatial families only.</p>
+</td></tr>
+<tr><td><code id="age">age</code></td>
+<td>
+<p>Numeric vector of slice ages in years BP, the same length as
+'model_family'. Must be a whole number for temporal records; ignored
+(may be 'NA') for spatial records.</p>
+</td></tr>
+<tr><td><code id="model_source">model_source</code></td>
+<td>
+<p>Character vector, the same length as 'model_family'. '&quot;main&quot;' for the
+main fitting route, '&quot;low_coverage&quot;' for a temporal slice fitted by the
+low-coverage route, or '&quot;none&quot;' for a temporal slice without a model.
+Spatial records must be '&quot;main&quot;'.</p>
+</td></tr>
+<tr><td><code id="target_naming">target_naming</code></td>
+<td>
+<p>A single character string. '&quot;current&quot;' (default) for the current
+pipelines; '&quot;june_archive&quot;' for the temporal stores archived from the
+June 2026 fits, whose model targets start with 'model_' and which have
+no regularisation-selection target.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Spatial stores name targets by resolution
+('mod_jsdm_selected_&lt;resolution&gt;'); temporal stores by slice
+('mod_jsdm_selected_timeslice_&lt;age&gt;', or
+'mod_low_coverage_jsdm_selected_timeslice_&lt;age&gt;' for the low-coverage
+route, whose regularisation is in
+'data_low_coverage_regularization_selection_timeslice_&lt;age&gt;').
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per input element and the character columns
+'model_target_name', 'input_target_name', 'sample_ids_target_name' and
+'regularization_target_name'. All four are 'NA' when 'model_source' is
+'&quot;none&quot;'; 'regularization_target_name' is 'NA' under '&quot;june_archive&quot;'.
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>resolve_association_record_targets(
+  model_family = c("paleo_spatial", "paleo_temporal"),
+  resolution_id = c("genus", "genus"),
+  age = c(NA, 500),
+  model_source = c("main", "low_coverage")
+)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

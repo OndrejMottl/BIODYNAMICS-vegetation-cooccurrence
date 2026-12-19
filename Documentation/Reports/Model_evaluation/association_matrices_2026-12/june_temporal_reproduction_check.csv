@@ -1,0 +1,9 @@
+check_id,continent_id,age_1,age_2,reported_value,recomputed_value,difference,flag_matches_rounding
+pair_similarity,europe,500,1000,0.386,0.386071103991798,7.110399179799387e-5,TRUE
+pair_shared_taxa,europe,500,1000,56,56,0,TRUE
+pair_similarity,europe,500,1500,0.413,0.41300688407782327,6.884077823288148e-6,TRUE
+pair_shared_taxa,europe,500,1500,54,54,0,TRUE
+n_slice_pairs,europe,NA,NA,595,595,0,TRUE
+n_slices,europe,NA,NA,35,35,0,TRUE
+n_slice_pairs,america,NA,NA,741,741,0,TRUE
+n_slices,america,NA,NA,39,39,0,TRUE

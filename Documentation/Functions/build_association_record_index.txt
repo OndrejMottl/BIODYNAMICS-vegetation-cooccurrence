@@ -1,0 +1,95 @@
+Build the Index of Expected Association Records
+
+Description:
+
+     Combines the spatial store index and the temporal slice index into
+     one row per expected model (spatial unit x resolution, or temporal
+     slice), with the unit centroid, the planned record status and the
+     store targets that hold the model and its data.
+
+Usage:
+
+     build_association_record_index(
+       data_spatial_store_index,
+       data_temporal_slice_index,
+       data_spatial_grid,
+       data_resolution_plan,
+       temporal_target_naming = "current"
+     )
+
+Arguments:
+
+data_spatial_store_index: Data frame as returned by
+          [build_spatial_model_store_index()] (columns `data_source`,
+          `scale`, `scale_id`, `pipeline_name`, `store_path`,
+          `store_exists`), possibly for both data sources. May have
+          zero rows.
+
+data_temporal_slice_index: Data frame with one row per temporal slice
+          and the columns `continent_id`, `store_path`, `store_exists`,
+          `age`, `model_source` (`"main"`, `"low_coverage"` or
+          `"none"`) and `coverage_category` (`NA` when unknown). May
+          have zero rows.
+
+data_spatial_grid: Data frame of the spatial grid with the columns
+          `scale_id`, `continent_id`, `x_min`, `x_max`, `y_min` and
+          `y_max`, as read from `Data/Input/spatial_grid.csv`.
+
+data_resolution_plan: Data frame with the columns `data_source`
+          (`"paleo"` or `"modern"`), `resolution_id` and
+          `record_status_planned` (`"read"` or
+          `"outdated_awaiting_rebuild"`). Each spatial store gets one
+          row per resolution planned for its data source.
+
+temporal_target_naming: A single character string passed to
+          [resolve_association_record_targets()] for the temporal
+          records: `"current"` (default) or `"june_archive"`.
+
+Details:
+
+     Temporal records are fossil genus models whose extent is the
+     continent, so their tier is `"continental"`, their unit is the
+     continent, and their centroid is that of the continental bounding
+     box. A temporal slice without a model (`model_source` `"none"`) is
+     planned as `"not_possible"`. The centroid is the midpoint of the
+     unit's bounding box. `record_id` is unique and joins the parts of
+     the key with `"__"`. `related_target_suffix` is the target-name
+     suffix shared by the record's targets (the resolution, or
+     `timeslice_<age>`).
+
+Value:
+
+     A tibble with one row per expected record and the columns
+     `record_id`, `model_family`, `continent_id`, `tier`, `unit_id`,
+     `resolution_id`, `age`, `model_source`, `coverage_category`,
+     `record_status_planned`, `store_path`, `store_exists`,
+     `unit_centroid_long`, `unit_centroid_lat`, `model_target_name`,
+     `input_target_name`, `sample_ids_target_name`,
+     `regularization_target_name` and `related_target_suffix`.
+
+See Also:
+
+     [resolve_association_record_targets()],
+     [load_model_association_record()]
+
+Examples:
+
+     ## Not run:
+
+     data_resolution_plan <-
+       tibble::tribble(
+         ~data_source, ~resolution_id, ~record_status_planned,
+         "paleo", "genus", "read",
+         "modern", "genus", "outdated_awaiting_rebuild"
+       )
+     build_association_record_index(
+       data_spatial_store_index = build_spatial_model_store_index(
+         data_source = "paleo"
+       ),
+       data_temporal_slice_index = data_temporal_slice_index,
+       data_spatial_grid = readr::read_csv(
+         here::here("Data/Input/spatial_grid.csv")
+       ),
+       data_resolution_plan = data_resolution_plan
+     )
+     ## End(Not run)
