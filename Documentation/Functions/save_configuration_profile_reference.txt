@@ -4,7 +4,8 @@ Description:
 
      Replaces the resolved profiles of the configuration semantic
      reference with new ones, but only when every difference was
-     declared in advance.
+     declared in advance. Profiles that are new to the reference are
+     added when declared as added.
 
 Usage:
 
@@ -21,12 +22,16 @@ list_reference: Current semantic reference, as read from its `.rds`
           file.
 
 list_profiles_new: Named list of new resolved profiles, prepared
-          exactly as the generator compares them with the reference.
+          exactly as the generator compares them with the reference. It
+          must hold every reference profile and may hold further,
+          declared profiles.
 
 data_declared_changes: Data frame with columns `change_id`,
           `profile_id`, `key_path`, `issue`, and `rationale`.
           `profile_id` may be `*` to declare a change for every
-          profile.
+          reference profile. A row whose `key_path` is `<profile>`
+          declares the profile named in `profile_id` as added; `*` is
+          not allowed with it.
 
 path_reference: File to write the updated reference to.
 
@@ -40,6 +45,17 @@ Details:
      `aggregate_semantic_sha256` are recomputed as
      `create_configuration_profile_reference.R` defined them, and the
      applied differences are appended to `revision_changes`.
+
+     Profiles in `list_profiles_new` but not in the reference are added
+     after its profiles, in the order given, and each must be declared
+     with a `<profile>` row (otherwise the function aborts naming it).
+     A `<profile>` row for a profile that is already in the reference
+     aborts, unless `revision_changes` records that profile as added by
+     such a row (declared rows stay in the changes file after they were
+     applied). Profiles of the reference that are missing from
+     `list_profiles_new` abort: removing a profile is not supported.
+     Added profiles are not compared with any reference values, so only
+     their `<profile>` row is needed.
 
 Value:
 

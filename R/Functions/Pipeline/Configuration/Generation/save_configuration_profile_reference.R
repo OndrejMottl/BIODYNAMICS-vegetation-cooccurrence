@@ -1,16 +1,19 @@
 #' @title Save an Updated Configuration Profile Reference
 #' @description
 #' Replaces the resolved profiles of the configuration semantic reference with
-#' new ones, but only when every difference was declared in advance.
+#' new ones, but only when every difference was declared in advance. Profiles
+#' that are new to the reference are added when declared as added.
 #' @param list_reference
 #' Current semantic reference, as read from its `.rds` file.
 #' @param list_profiles_new
 #' Named list of new resolved profiles, prepared exactly as the generator
-#' compares them with the reference.
+#' compares them with the reference. It must hold every reference profile and
+#' may hold further, declared profiles.
 #' @param data_declared_changes
 #' Data frame with columns `change_id`, `profile_id`, `key_path`, `issue`,
 #' and `rationale`. `profile_id` may be `*` to declare a change for every
-#' profile.
+#' reference profile. A row whose `key_path` is `<profile>` declares the
+#' profile named in `profile_id` as added; `*` is not allowed with it.
 #' @param path_reference
 #' File to write the updated reference to.
 #' @return
@@ -23,6 +26,16 @@
 #' each profile), and `aggregate_semantic_sha256` are recomputed as
 #' `create_configuration_profile_reference.R` defined them, and the applied
 #' differences are appended to `revision_changes`.
+#'
+#' Profiles in `list_profiles_new` but not in the reference are added after
+#' its profiles, in the order given, and each must be declared with a
+#' `<profile>` row (otherwise the function aborts naming it). A `<profile>`
+#' row for a profile that is already in the reference aborts, unless
+#' `revision_changes` records that profile as added by such a row (declared
+#' rows stay in the changes file after they were applied). Profiles of the
+#' reference that are missing from `list_profiles_new` abort: removing a
+#' profile is not supported. Added profiles are not compared with any
+#' reference values, so only their `<profile>` row is needed.
 #' @seealso [run_configuration_generation()]
 #' @examples
 #' \dontrun{
@@ -49,11 +62,7 @@ save_configuration_profile_reference <- function(
   )
   assertthat::assert_that(
     base::is.list(list_profiles_new),
-    base::setequal(
-      base::names(list_profiles_new),
-      list_reference[["profile_ids"]]
-    ),
-    msg = "`list_profiles_new` must hold every reference profile."
+    msg = "`list_profiles_new` must be a list."
   )
   assertthat::assert_that(
     base::is.data.frame(data_declared_changes),
@@ -70,6 +79,113 @@ save_configuration_profile_reference <- function(
 
   vec_profile_ids <-
     list_reference[["profile_ids"]]
+
+  vec_profile_ids_removed <-
+    base::setdiff(
+      x = vec_profile_ids,
+      y = base::names(list_profiles_new)
+    )
+
+  if (
+    base::length(vec_profile_ids_removed) > 0L
+  ) {
+    cli::cli_abort(
+      base::c(
+        "`list_profiles_new` must hold every reference profile.",
+        "x" = stringr::str_c(
+          "Removed: ",
+          stringr::str_c(vec_profile_ids_removed, collapse = ", ")
+        ),
+        "i" = "Removing a profile from the reference is not supported."
+      ),
+      class = "configuration_reference_profile_removed"
+    )
+  }
+
+  vec_profile_ids_added <-
+    base::setdiff(
+      x = base::names(list_profiles_new),
+      y = vec_profile_ids
+    )
+
+  data_declared_profiles <-
+    data_declared_changes |>
+    dplyr::mutate(
+      dplyr::across(
+        .cols = dplyr::all_of(base::c("change_id", "profile_id", "key_path")),
+        .fns = base::as.character
+      )
+    ) |>
+    dplyr::filter(
+      .data[["key_path"]] == "<profile>"
+    )
+
+  data_revision_changes <-
+    list_reference[["revision_changes"]]
+
+  vec_profile_ids_applied <-
+    if (
+      base::is.null(data_revision_changes)
+    ) {
+      base::character()
+    } else {
+      data_revision_changes[["profile_id"]][
+        data_revision_changes[["key_path"]] == "<profile>"
+      ]
+    }
+
+  vec_profile_ids_declared <-
+    data_declared_profiles[["profile_id"]]
+
+  vec_profile_ids_invalid <-
+    base::c(
+      base::intersect(x = vec_profile_ids_declared, y = "*"),
+      base::intersect(
+        x = vec_profile_ids_declared,
+        y = base::setdiff(
+          x = vec_profile_ids,
+          y = vec_profile_ids_applied
+        )
+      )
+    )
+
+  if (
+    base::length(vec_profile_ids_invalid) > 0L
+  ) {
+    cli::cli_abort(
+      base::c(
+        "Invalid `<profile>` declaration in the reference-changes file.",
+        "x" = stringr::str_c(
+          vec_profile_ids_invalid,
+          collapse = ", "
+        ),
+        "i" = "Declare only profiles that are new to the reference, by name."
+      ),
+      class = "configuration_reference_invalid_profile_declaration"
+    )
+  }
+
+  vec_profile_ids_undeclared <-
+    base::setdiff(
+      x = vec_profile_ids_added,
+      y = vec_profile_ids_declared
+    )
+
+  if (
+    base::length(vec_profile_ids_undeclared) > 0L
+  ) {
+    cli::cli_abort(
+      base::c(
+        "Undeclared profiles added to the configuration semantic reference.",
+        "x" = stringr::str_c(
+          vec_profile_ids_undeclared,
+          collapse = ", "
+        ),
+        "i" = "Declare each with the key path `<profile>` in the changes file."
+      ),
+      class = "configuration_reference_undeclared_profile"
+    )
+  }
 
   data_differences <-
     build_configuration_reference_diff(
@@ -132,8 +248,22 @@ save_configuration_profile_reference <- function(
     ) |>
     dplyr::mutate(applied_on = base::as.character(base::Sys.Date()))
 
+  data_applied_profiles <-
+    data_declared_profiles |>
+    dplyr::filter(
+      .data[["profile_id"]] %in% vec_profile_ids_added
+    ) |>
+    dplyr::filter(
+      !base::duplicated(.data[["profile_id"]])
+    ) |>
+    dplyr::select("change_id", "profile_id", "key_path", "issue") |>
+    dplyr::mutate(applied_on = base::as.character(base::Sys.Date()))
+
+  vec_profile_ids_updated <-
+    base::c(vec_profile_ids, vec_profile_ids_added)
+
   list_resolved_profiles <-
-    list_profiles_new[vec_profile_ids]
+    list_profiles_new[vec_profile_ids_updated]
 
   vec_semantic_hashes <-
     list_resolved_profiles |>
@@ -142,6 +272,7 @@ save_configuration_profile_reference <- function(
     )
 
   list_reference_updated <- list_reference
+  list_reference_updated[["profile_ids"]] <- vec_profile_ids_updated
   list_reference_updated[["resolved_profiles"]] <- list_resolved_profiles
   list_reference_updated[["semantic_hashes"]] <- vec_semantic_hashes
   list_reference_updated[["aggregate_semantic_sha256"]] <-
@@ -149,7 +280,8 @@ save_configuration_profile_reference <- function(
   list_reference_updated[["revision_changes"]] <-
     dplyr::bind_rows(
       list_reference[["revision_changes"]],
-      data_applied
+      data_applied,
+      data_applied_profiles
     )
 
   base::dir.create(
@@ -166,7 +298,8 @@ save_configuration_profile_reference <- function(
   cli::cli_inform(
     base::c(
       "v" = "Configuration semantic reference updated.",
-      "i" = "{base::nrow(data_applied)} declared difference(s) applied."
+      "i" = "{base::nrow(data_applied)} declared difference(s) applied.",
+      "i" = "{base::length(vec_profile_ids_added)} profile(s) added."
     )
   )
 

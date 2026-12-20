@@ -18,7 +18,9 @@
 #' supplied, declared differences are accepted and the updated reference is
 #' written below `path_destination_root` with
 #' [save_configuration_profile_reference()]; undeclared differences still
-#' abort.
+#' abort. A generated profile that is not in the reference is accepted only
+#' when the file declares it with the key path `<profile>`; a profile of the
+#' reference that is no longer generated always aborts.
 #' @return
 #' Data frame describing validated profiles and their generated catalog fields.
 #' @details
@@ -828,14 +830,59 @@ run_configuration_generation <- function(
       )
     )
 
-  if (
-    !base::setequal(
-      vec_profile_ids,
-      list_reference[["profile_ids"]]
+  vec_profile_ids_added <-
+    base::setdiff(
+      x = vec_profile_ids,
+      y = list_reference[["profile_ids"]]
     )
+
+  vec_profile_ids_removed <-
+    base::setdiff(
+      x = list_reference[["profile_ids"]],
+      y = vec_profile_ids
+    )
+
+  # Added profiles are accepted only with a declared change file; they are
+  #   checked against their `<profile>` declaration when the reference is saved.
+  if (
+    base::length(vec_profile_ids_removed) > 0L ||
+      (
+        base::length(vec_profile_ids_added) > 0L &&
+          base::is.null(path_reference_changes)
+      )
   ) {
     cli::cli_abort(
-      "Generated profile IDs differ from the semantic reference."
+      base::c(
+        "Generated profile IDs differ from the semantic reference.",
+        if (
+          base::length(vec_profile_ids_added) > 0L
+        ) {
+          base::c(
+            "x" = stringr::str_c(
+              "Added: ",
+              stringr::str_c(vec_profile_ids_added, collapse = ", ")
+            )
+          )
+        },
+        if (
+          base::length(vec_profile_ids_removed) > 0L
+        ) {
+          base::c(
+            "x" = stringr::str_c(
+              "Removed: ",
+              stringr::str_c(vec_profile_ids_removed, collapse = ", ")
+            )
+          )
+        },
+        "i" = "Declare an added profile with `<profile>` and run the update."
+      ),
+      class = if (
+        base::length(vec_profile_ids_removed) > 0L
+      ) {
+        "configuration_reference_profile_removed"
+      } else {
+        "configuration_reference_undeclared_profile"
+      }
     )
   }
 
