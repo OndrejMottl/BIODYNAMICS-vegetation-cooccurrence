@@ -1,5 +1,5 @@
 testthat::test_that(
-  "stage 05 exposes seven ordered manuscript figure components",
+  "stage 05 exposes eight ordered manuscript figure components",
   {
     path_root <-
       here::here("R/02_Main_analyses/05_Visualisation")
@@ -13,7 +13,8 @@ testthat::test_that(
         "04_plot_modern_variance_partitioning.R",
         "05_plot_matched_paleo_modern_comparison.R",
         "06_plot_functional_type_comparison.R",
-        "07_plot_paleo_temporal_trajectories.R"
+        "07_plot_paleo_temporal_trajectories.R",
+        "08_plot_paleo_temporal_association_decay.R"
       )
     text_master <-
       base::readLines(file_master, warn = FALSE)

@@ -1,0 +1,103 @@
+---
+format: html
+title: build_association_rarefied_subsets()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_association_rarefied_subsets</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Draw Random Subsets of Shared Taxa for Rarefied Similarity</h2>
+
+<h3>Description</h3>
+
+<p>Draws a fixed number of random subsets of the same size from a set of
+shared taxa, reproducibly from a seed, without changing the global
+random-number state.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_association_rarefied_subsets(
+  vec_taxon_names_shared,
+  n_rarefied_taxa,
+  n_rarefied_subsets = 100L,
+  seed = 1234L
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="vec_taxon_names_shared">vec_taxon_names_shared</code></td>
+<td>
+<p>Character vector of unique taxon names (the taxa shared by two models).</p>
+</td></tr>
+<tr><td><code id="n_rarefied_taxa">n_rarefied_taxa</code></td>
+<td>
+<p>Integer of at least 3 and at most 'length(vec_taxon_names_shared)'.
+The size of each subset.</p>
+</td></tr>
+<tr><td><code id="n_rarefied_subsets">n_rarefied_subsets</code></td>
+<td>
+<p>Positive integer. The number of subsets.</p>
+</td></tr>
+<tr><td><code id="seed">seed</code></td>
+<td>
+<p>Integer seed.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The taxa are sorted before sampling, so the subsets depend only on the
+set of shared taxa and the seed, not on their input order.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A list of 'n_rarefied_subsets' character vectors, each with
+'n_rarefied_taxa' sorted taxon names.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_similarity()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_association_rarefied_subsets(
+  vec_taxon_names_shared = vec_shared,
+  n_rarefied_taxa = 15L,
+  n_rarefied_subsets = 100L,
+  seed = 1234L
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

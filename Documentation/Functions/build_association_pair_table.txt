@@ -1,0 +1,77 @@
+Build the Table of Model Pairs for Association Similarity
+
+Description:
+
+     Pairs every two association records within the same group (for
+     example every two time slices of one continent) and describes each
+     pair: its separation, the shared and union taxa, the site counts,
+     the covariance penalty and the data coverage of both models.
+
+Usage:
+
+     build_association_pair_table(
+       data_records,
+       vec_group_columns = "continent_id",
+       separation_column = "age",
+       min_shared_taxa = 10L
+     )
+
+Arguments:
+
+data_records: A data frame with one row per fitted model and the
+          columns `record_id` (unique), `vec_taxon_names` (list of
+          character vectors), `n_sites`, `lambda_cov`,
+          `coverage_category`, `model_source`, every column in
+          `vec_group_columns`, and `separation_column`.
+
+vec_group_columns: Character vector of column names. Pairs are formed
+          only between records with the same values in these columns.
+
+separation_column: Character scalar naming a numeric column. The
+          separation of a pair is the absolute difference of its values
+          (for example age in years).
+
+min_shared_taxa: Positive integer. Pairs sharing fewer taxa get
+          `flag_comparable = FALSE`.
+
+Details:
+
+     Taxa are compared by name, so a pollen type kept above genus level
+     (for example Betulaceae) is a different taxon from a genus of the
+     same family. Records with equal values of the separation column
+     are ordered by `record_id`.
+
+Value:
+
+     A tibble with one row per pair, in the order of the groups and
+     then of the separation column, with the columns: * `pair_index`
+     (integer, numbered from 1 within each group, so it depends only on
+     the records of that group) and `pair_id`
+     (`"<record_id_1>__<record_id_2>"`); * the group columns; *
+     `record_id_1`, `record_id_2` and the separation column with the
+     suffixes `_1` and `_2`, the first record having the smaller value;
+     * `separation`; * `n_taxa_1`, `n_taxa_2`, `n_taxa_min`,
+     `n_shared_taxa`, `n_union_taxa` and `turnover_share` (`1 -
+     n_shared / n_union`); * `n_sites_1`, `n_sites_2`, `n_sites_min`; *
+     `lambda_cov_1`, `lambda_cov_2` and `covariance_penalty_class`
+     (`"both_unpenalised"`, `"mixed"` or `"both_penalised"`; a model is
+     penalised when `lambda_cov > 0`; `NA` when a `lambda_cov` is
+     missing); * `coverage_category_1`, `coverage_category_2`,
+     `model_source_1`, `model_source_2` and `flag_low_coverage_in_pair`
+     (at least one model with coverage category `"low"`); *
+     `flag_comparable`.
+
+See Also:
+
+     [compute_association_pair_similarity()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_pair_table(
+       data_records = data_temporal_records,
+       vec_group_columns = "continent_id",
+       separation_column = "age"
+     )
+     ## End(Not run)

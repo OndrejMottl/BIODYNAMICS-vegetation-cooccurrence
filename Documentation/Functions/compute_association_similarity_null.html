@@ -1,0 +1,111 @@
+<!DOCTYPE html><html><head><title>R: Compute the Permutation Null of an Association Similarity</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_similarity_null</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute the Permutation Null of an Association Similarity</h2>
+
+<h3>Description</h3>
+
+<p>Builds the null distribution of [compute_association_similarity()] for
+one pair of models by permuting the taxon labels of the second matrix
+(rows and columns jointly) among the taxa present in that model, and
+summarises it.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_similarity_null(
+  mat_correlation_1,
+  mat_correlation_2,
+  method = base::c("union_zero", "shared", "rarefied"),
+  min_shared_taxa = 10L,
+  n_rarefied_taxa = NULL,
+  n_rarefied_subsets = 100L,
+  n_permutations = 999L,
+  seed = 1234L
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="mat_correlation_1">mat_correlation_1</code>, <code id="mat_correlation_2">mat_correlation_2</code></td>
+<td>
+<p>Square numeric matrices without NA, each with identical, unique row and
+column names (the taxa of one model).</p>
+</td></tr>
+<tr><td><code id="method">method</code>, <code id="min_shared_taxa">min_shared_taxa</code>, <code id="n_rarefied_taxa">n_rarefied_taxa</code>, <code id="n_rarefied_subsets">n_rarefied_subsets</code></td>
+<td>
+<p>Passed to [compute_association_similarity()].</p>
+</td></tr>
+<tr><td><code id="n_permutations">n_permutations</code></td>
+<td>
+<p>Positive integer. The number of label permutations.</p>
+</td></tr>
+<tr><td><code id="seed">seed</code></td>
+<td>
+<p>Integer seed for the permutations; also passed to
+[compute_association_similarity()], so that the '&quot;rarefied&quot;' mode uses
+the same subsets as the observed similarity. The global random-number
+state is left unchanged.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Permuting labels within the second model keeps its set of taxa, so the
+shared and union taxa, and the zero pattern of its union matrix, are
+unchanged: the null tests the arrangement of the associations given the
+turnover of taxa. A pair exceeds its null when the observed similarity
+is above 'null_upr_95'.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A one-row tibble with 'null_mean' (mean of the permuted similarities),
+'null_upr_95' (their 97.5th percentile), and 'n_permutations' (the
+number of permutations with a defined similarity).
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_similarity()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_similarity_null(
+  mat_correlation_1 = mat_europe_500,
+  mat_correlation_2 = mat_europe_1000,
+  method = "union_zero",
+  n_permutations = 999L
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

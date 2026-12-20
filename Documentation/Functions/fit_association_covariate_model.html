@@ -1,0 +1,108 @@
+<!DOCTYPE html><html><head><title>R: Fit the Covariate Model of Association Similarity</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>fit_association_covariate_model</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Fit the Covariate Model of Association Similarity</h2>
+
+<h3>Description</h3>
+
+<p>Fits a linear regression of the similarity of model pairs on
+log(separation), log(site count of the sparser model) and log(shared
+taxa), optionally with the turnover share and further pair covariates.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>fit_association_covariate_model(
+  data_pairs,
+  flag_turnover_share = FALSE,
+  vec_extra_terms = base::character(),
+  min_separation = 0
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_pairs">data_pairs</code></td>
+<td>
+<p>A data frame with the columns 'similarity', 'separation',
+'n_sites_min' and 'n_shared_taxa', 'turnover_share' when
+'flag_turnover_share = TRUE', and every column in 'vec_extra_terms'.
+Rows with a missing similarity are ignored.</p>
+</td></tr>
+<tr><td><code id="flag_turnover_share">flag_turnover_share</code></td>
+<td>
+<p>Logical scalar. If 'TRUE', 'turnover_share' is added as a covariate
+(used for the 'union_zero' similarity, which includes turnover).</p>
+</td></tr>
+<tr><td><code id="vec_extra_terms">vec_extra_terms</code></td>
+<td>
+<p>Character vector of further column names added as covariates (for
+example 'covariance_penalty_class'). An extra term that takes a single
+value in the data is left out of the model and reported as
+'&quot;constant_in_data&quot;'.</p>
+</td></tr>
+<tr><td><code id="min_separation">min_separation</code></td>
+<td>
+<p>Non-negative numeric scalar. Only pairs with
+'separation &gt;= min_separation' enter the model. Separations must be
+positive.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Pairs that share a model are not independent, so the ordinary
+least-squares standard errors, intervals and p-values are too narrow;
+use [compute_association_bootstrap()] over models for intervals.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per model coefficient and per left-out term and
+the columns 'term', 'estimate', 'std_error', 'p_value', 'lwr_95' and
+'upr_95' (ordinary least-squares 95
+('&quot;estimated&quot;' or '&quot;constant_in_data&quot;'), 'r_squared' and 'n_pairs'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_bootstrap()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+fit_association_covariate_model(
+  data_pairs = data_pairs_union_zero,
+  flag_turnover_share = TRUE
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

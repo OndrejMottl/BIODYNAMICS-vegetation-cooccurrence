@@ -990,7 +990,7 @@
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/build_manuscript_palette.html</loc>
-    <lastmod>2026-12-05T16:00:55.135Z</lastmod>
+    <lastmod>2026-12-19T21:24:25.922Z</lastmod>
   </url>
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/build_pipeline_progress_monitor_server.html</loc>
@@ -1867,5 +1867,65 @@
   <url>
     <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/diagnose_association_matrix_record.html</loc>
     <lastmod>2026-12-19T06:10:43.185Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/build_association_pair_table.html</loc>
+    <lastmod>2026-12-19T19:26:36.047Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/build_association_rarefied_subsets.html</loc>
+    <lastmod>2026-12-19T13:41:28.359Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/build_association_union_matrix.html</loc>
+    <lastmod>2026-12-19T13:41:28.405Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/compute_association_bootstrap.html</loc>
+    <lastmod>2026-12-19T13:41:28.432Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/compute_association_pair_similarity.html</loc>
+    <lastmod>2026-12-19T19:26:36.159Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/compute_association_similarity.html</loc>
+    <lastmod>2026-12-19T13:41:28.479Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/compute_association_similarity_null.html</loc>
+    <lastmod>2026-12-19T13:41:28.498Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/fit_association_covariate_model.html</loc>
+    <lastmod>2026-12-19T13:41:28.583Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/fit_association_decay.html</loc>
+    <lastmod>2026-12-19T13:41:28.605Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/predict_association_decay.html</loc>
+    <lastmod>2026-12-19T13:41:28.657Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/summarise_association_decay.html</loc>
+    <lastmod>2026-12-19T21:24:20.604Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/summarise_association_null_by_separation.html</loc>
+    <lastmod>2026-12-19T13:41:28.713Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/validate_association_correlation_matrix.html</loc>
+    <lastmod>2026-12-19T13:41:28.730Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/plot_association_decay.html</loc>
+    <lastmod>2026-12-19T19:26:41.868Z</lastmod>
+  </url>
+  <url>
+    <loc>https://ondrejmottl.github.io/BIODYNAMICS-vegetation-cooccurrence/Documentation/Website/Documentation/Functions/plot_association_exceedance.html</loc>
+    <lastmod>2026-12-19T19:26:41.887Z</lastmod>
   </url>
 </urlset>

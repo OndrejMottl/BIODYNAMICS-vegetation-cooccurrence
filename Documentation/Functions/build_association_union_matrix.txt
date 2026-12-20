@@ -1,0 +1,49 @@
+Place an Association Matrix on a Union of Taxa
+
+Description:
+
+     Places a taxon x taxon residual correlation matrix on a larger set
+     of taxa (the union of the taxa of two models), in the given order.
+     Every pair that involves a taxon absent from the model is set to
+     0, because a taxon absent from a model has no association
+     structure there.
+
+Usage:
+
+     build_association_union_matrix(mat_correlation, vec_taxon_names_union)
+
+Arguments:
+
+mat_correlation: A square numeric matrix without NA, with identical,
+          unique row and column names (the taxa of one model).
+
+vec_taxon_names_union: A character vector of unique taxon names that
+          contains every taxon of `mat_correlation`. Its order sets the
+          order of the result.
+
+Details:
+
+     This is the matrix used by the `union_zero` similarity of
+     [compute_association_similarity()]: the zeros carry the turnover
+     of taxa between two models into the comparison.
+
+Value:
+
+     A symmetric numeric matrix with one row and one column per element
+     of `vec_taxon_names_union`, named in that order. Pairs of taxa
+     present in `mat_correlation` keep their value; every other
+     off-diagonal element is 0; the diagonal is 1.
+
+See Also:
+
+     [compute_association_similarity()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_union_matrix(
+       mat_correlation = mat_europe_500,
+       vec_taxon_names_union = base::c("Abies", "Alnus", "Betula")
+     )
+     ## End(Not run)

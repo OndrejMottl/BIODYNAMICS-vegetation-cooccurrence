@@ -1,0 +1,65 @@
+Plot the Fraction of Model Pairs Exceeding Their Null
+
+Description:
+
+     Draws, per separation bin and group, the fraction of model pairs
+     whose similarity is above the 97.5th percentile of their own
+     permutation null, against the fraction expected by chance.
+
+Usage:
+
+     plot_association_exceedance(
+       data_null_by_separation,
+       facet_column,
+       vec_facet_labels = NULL,
+       separation_divisor = 1,
+       separation_label = "Separation",
+       chance_fraction = 0.025,
+       base_size = 9
+     )
+
+Arguments:
+
+data_null_by_separation: A table from
+          [summarise_association_null_by_separation()] with the columns
+          `separation_lower`, `separation_upper`, `separation_mid`,
+          `fraction_exceeding`, `n_pairs` and `facet_column`.
+
+facet_column: Character scalar. The grouping column, one facet per
+          value.
+
+vec_facet_labels: Named character vector of facet labels (names are the
+          values of `facet_column`), or `NULL` to use the values.
+
+separation_divisor: Positive number. Separations are divided by it on
+          the axis.
+
+separation_label: Character scalar. The axis title for the separation.
+
+chance_fraction: Number in 0 to 1. The fraction expected to exceed by
+          chance, drawn as a dashed line (0.025 for the 97.5th
+          percentile).
+
+base_size: Positive number. The base font size in points, passed to
+          [build_manuscript_theme()].
+
+Value:
+
+     A `ggplot` object (not saved), with one bar per bin, in the shared
+     manuscript theme.
+
+See Also:
+
+     [plot_association_decay()]
+
+Examples:
+
+     ## Not run:
+
+     plot_association_exceedance(
+       data_null_by_separation = data_null_union_zero,
+       facet_column = "continent_id",
+       separation_divisor = 1000,
+       separation_label = "Lag between time slices (kyr)"
+     )
+     ## End(Not run)

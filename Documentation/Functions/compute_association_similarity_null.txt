@@ -1,0 +1,68 @@
+Compute the Permutation Null of an Association Similarity
+
+Description:
+
+     Builds the null distribution of [compute_association_similarity()]
+     for one pair of models by permuting the taxon labels of the second
+     matrix (rows and columns jointly) among the taxa present in that
+     model, and summarises it.
+
+Usage:
+
+     compute_association_similarity_null(
+       mat_correlation_1,
+       mat_correlation_2,
+       method = base::c("union_zero", "shared", "rarefied"),
+       min_shared_taxa = 10L,
+       n_rarefied_taxa = NULL,
+       n_rarefied_subsets = 100L,
+       n_permutations = 999L,
+       seed = 1234L
+     )
+
+Arguments:
+
+mat_correlation_1, mat_correlation_2: Square numeric matrices without
+          NA, each with identical, unique row and column names (the
+          taxa of one model).
+
+method, min_shared_taxa, n_rarefied_taxa, n_rarefied_subsets: Passed to
+          [compute_association_similarity()].
+
+n_permutations: Positive integer. The number of label permutations.
+
+    seed: Integer seed for the permutations; also passed to
+          [compute_association_similarity()], so that the `"rarefied"`
+          mode uses the same subsets as the observed similarity. The
+          global random-number state is left unchanged.
+
+Details:
+
+     Permuting labels within the second model keeps its set of taxa, so
+     the shared and union taxa, and the zero pattern of its union
+     matrix, are unchanged: the null tests the arrangement of the
+     associations given the turnover of taxa. A pair exceeds its null
+     when the observed similarity is above `null_upr_95`.
+
+Value:
+
+     A one-row tibble with `null_mean` (mean of the permuted
+     similarities), `null_upr_95` (their 97.5th percentile), and
+     `n_permutations` (the number of permutations with a defined
+     similarity).
+
+See Also:
+
+     [compute_association_similarity()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_similarity_null(
+       mat_correlation_1 = mat_europe_500,
+       mat_correlation_2 = mat_europe_1000,
+       method = "union_zero",
+       n_permutations = 999L
+     )
+     ## End(Not run)

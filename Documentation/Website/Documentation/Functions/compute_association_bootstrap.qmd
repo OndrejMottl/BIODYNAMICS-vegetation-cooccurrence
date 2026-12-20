@@ -1,0 +1,123 @@
+---
+format: html
+title: compute_association_bootstrap()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_bootstrap</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Bootstrap an Association Pair Analysis over Models</h2>
+
+<h3>Description</h3>
+
+<p>Resamples the models (not the pairs) of a pair table with replacement,
+rebuilds the pairs among the resampled models, and applies a fit
+function to each resampled pair table.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_bootstrap(
+  data_pairs,
+  fit_function,
+  n_bootstrap = 999L,
+  seed = 1234L,
+  verbose = TRUE,
+  ...
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_pairs">data_pairs</code></td>
+<td>
+<p>A pair table of one group (for example one continent and one
+similarity mode) with the columns 'record_id_1' and 'record_id_2'.</p>
+</td></tr>
+<tr><td><code id="fit_function">fit_function</code></td>
+<td>
+<p>A function, or a one-sided formula in the 'purrr' style ('~ .x'), that
+takes a pair table as its first argument and returns a data frame.</p>
+</td></tr>
+<tr><td><code id="n_bootstrap">n_bootstrap</code></td>
+<td>
+<p>Positive integer. The number of bootstrap draws.</p>
+</td></tr>
+<tr><td><code id="seed">seed</code></td>
+<td>
+<p>Integer seed. The global random-number state is left unchanged.</p>
+</td></tr>
+<tr><td><code id="verbose">verbose</code></td>
+<td>
+<p>Logical. If 'TRUE' (default), progress messages are printed to
+the console via 'cli'.</p>
+</td></tr>
+<tr><td><code id="...">...</code></td>
+<td>
+<p>Further arguments passed to 'fit_function'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Each draw samples as many models as the table holds, with
+replacement. A pair enters the resampled table once for every
+combination of the draws of its two models (a model drawn twice brings
+its pairs twice); pairs of a model with itself are never formed. This
+keeps the dependence between pairs that share a model, which a
+bootstrap over pairs would ignore. The draws are made first, from
+'seed'; the fits run with [furrr::future_imap()], in parallel under a
+parallel [future::plan()] set by the caller, with the same result.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble binding the results of 'fit_function' over the draws, with a
+leading integer column 'draw_index'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[fit_association_decay()], [fit_association_covariate_model()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_bootstrap(
+  data_pairs = data_pairs_europe,
+  fit_function = ~ fit_association_decay(
+    data_pairs = .x,
+    min_separation = 2000
+  ),
+  n_bootstrap = 999L
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

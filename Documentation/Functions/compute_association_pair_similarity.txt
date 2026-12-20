@@ -1,0 +1,76 @@
+Compute the Association Similarity and Null of Model Pairs
+
+Description:
+
+     Adds to a pair table the similarity of the two association
+     matrices of every comparable pair in one mode, its permutation
+     null, and whether the pair exceeds its null.
+
+Usage:
+
+     compute_association_pair_similarity(
+       data_pairs,
+       data_records,
+       method = base::c("union_zero", "shared", "rarefied"),
+       min_shared_taxa = 10L,
+       n_rarefied_taxa = NULL,
+       n_rarefied_subsets = 100L,
+       n_permutations = 999L,
+       seed = 1234L,
+       verbose = TRUE
+     )
+
+Arguments:
+
+data_pairs: A pair table from [build_association_pair_table()], with at
+          least `pair_index`, `record_id_1`, `record_id_2` and
+          `flag_comparable`.
+
+data_records: A data frame with the columns `record_id` (unique) and
+          `mat_residual_correlation` (list of named correlation
+          matrices); every record of `data_pairs` must be present.
+
+method, min_shared_taxa, n_rarefied_taxa, n_rarefied_subsets: Passed to
+          [compute_association_similarity()].
+
+n_permutations: Positive integer, passed to
+          [compute_association_similarity_null()].
+
+    seed: Integer. The seed of a pair is `seed + pair_index`. The index
+          is numbered within each group, so the result of a pair does
+          not depend on the records of other groups or on which other
+          pairs are computed.
+
+ verbose: Logical. If `TRUE` (default), progress messages are printed
+          to the console via `cli`.
+
+Details:
+
+     Pairs are computed with [furrr::future_pmap()], so they run in
+     parallel under a parallel [future::plan()] set by the caller and
+     sequentially otherwise. The results do not depend on the plan,
+     because every pair draws its random numbers from its own seed.
+
+Value:
+
+     `data_pairs` with the added columns `method`, `similarity`,
+     `null_mean`, `null_upr_95`, `n_permutations` and
+     `flag_exceeds_null` (`similarity > null_upr_95`). Pairs with
+     `flag_comparable = FALSE` get `NA` in the numeric columns and in
+     `flag_exceeds_null`.
+
+See Also:
+
+     [compute_association_similarity()],
+     [compute_association_similarity_null()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_pair_similarity(
+       data_pairs = data_pairs,
+       data_records = data_temporal_records,
+       method = "union_zero"
+     )
+     ## End(Not run)

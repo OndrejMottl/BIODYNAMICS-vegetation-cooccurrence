@@ -1,0 +1,73 @@
+Bootstrap an Association Pair Analysis over Models
+
+Description:
+
+     Resamples the models (not the pairs) of a pair table with
+     replacement, rebuilds the pairs among the resampled models, and
+     applies a fit function to each resampled pair table.
+
+Usage:
+
+     compute_association_bootstrap(
+       data_pairs,
+       fit_function,
+       n_bootstrap = 999L,
+       seed = 1234L,
+       verbose = TRUE,
+       ...
+     )
+
+Arguments:
+
+data_pairs: A pair table of one group (for example one continent and
+          one similarity mode) with the columns `record_id_1` and
+          `record_id_2`.
+
+fit_function: A function, or a one-sided formula in the `purrr` style
+          (`~ .x`), that takes a pair table as its first argument and
+          returns a data frame.
+
+n_bootstrap: Positive integer. The number of bootstrap draws.
+
+    seed: Integer seed. The global random-number state is left
+          unchanged.
+
+ verbose: Logical. If `TRUE` (default), progress messages are printed
+          to the console via `cli`.
+
+     ...: Further arguments passed to `fit_function`.
+
+Details:
+
+     Each draw samples as many models as the table holds, with
+     replacement. A pair enters the resampled table once for every
+     combination of the draws of its two models (a model drawn twice
+     brings its pairs twice); pairs of a model with itself are never
+     formed. This keeps the dependence between pairs that share a
+     model, which a bootstrap over pairs would ignore. The draws are
+     made first, from `seed`; the fits run with [furrr::future_imap()],
+     in parallel under a parallel [future::plan()] set by the caller,
+     with the same result.
+
+Value:
+
+     A tibble binding the results of `fit_function` over the draws,
+     with a leading integer column `draw_index`.
+
+See Also:
+
+     [fit_association_decay()], [fit_association_covariate_model()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_bootstrap(
+       data_pairs = data_pairs_europe,
+       fit_function = ~ fit_association_decay(
+         data_pairs = .x,
+         min_separation = 2000
+       ),
+       n_bootstrap = 999L
+     )
+     ## End(Not run)

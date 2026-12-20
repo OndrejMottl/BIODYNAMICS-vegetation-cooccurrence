@@ -10,7 +10,7 @@ Usage:
 
      build_manuscript_palette(
        domain = base::c("variance_component", "data_source", "taxonomic_resolution",
-         "continent", "availability")
+         "continent", "availability", "covariance_penalty", "similarity_mode")
      )
 
 Arguments:
