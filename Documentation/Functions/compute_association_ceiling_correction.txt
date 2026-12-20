@@ -1,0 +1,54 @@
+Compute Ceiling-Corrected Association Similarities
+
+Description:
+
+     Divides the similarity of every slice pair by the geometric mean
+     of the reproducibility ceilings of its two slices (correction for
+     attenuation). Slices without a measured ceiling get one
+     interpolated in log(site count) from the measured slices of their
+     group.
+
+Usage:
+
+     compute_association_ceiling_correction(data_pairs, data_ceiling_slices)
+
+Arguments:
+
+data_pairs: A data frame of slice pairs with `continent_id`, `method`,
+          `age_1`, `age_2`, `n_sites_1`, `n_sites_2` and `similarity`.
+
+data_ceiling_slices: A data frame of measured ceilings with
+          `continent_id`, `method`, `age` and `ceiling`; at least one
+          slice per `continent_id` and `method` of `data_pairs`.
+
+Details:
+
+     The site count of each slice is taken from `data_pairs`. Within a
+     continent and method, a slice with a measured ceiling keeps it;
+     any other slice gets the linear interpolation of the measured
+     ceilings in log(site count), held at the nearest measured value
+     outside the measured range ([stats::approx()] with `rule = 2`).
+     With one measured slice, every slice gets its ceiling. A corrected
+     similarity can exceed 1 when the observed similarity is above the
+     ceilings; it is kept as is. Ceiling uncertainty is not propagated.
+
+Value:
+
+     `data_pairs` with the added columns `ceiling_1`, `ceiling_2`,
+     `ceiling_source_1`, `ceiling_source_2` (`"measured"`,
+     `"interpolated"` or `"held_constant"`) and `similarity_corrected`
+     (`similarity / sqrt(ceiling_1 * ceiling_2)`).
+
+See Also:
+
+     [summarise_association_ceiling()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_ceiling_correction(
+       data_pairs = data_temporal_pairs,
+       data_ceiling_slices = data_ceiling_slices
+     )
+     ## End(Not run)

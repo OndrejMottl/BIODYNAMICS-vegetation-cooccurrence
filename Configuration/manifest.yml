@@ -7,8 +7,10 @@ fragments:
   - Configuration/Defaults/default.yml
   - Configuration/Profiles/Main/Paleo/spatial.yml
   - Configuration/Profiles/Main/Paleo/temporal.yml
+  - Configuration/Profiles/Main/Paleo/association_ceiling.yml
   - Configuration/Profiles/Main/Modern/spatial.yml
   - Configuration/Profiles/Validation/cz_smoke.yml
+  - Configuration/Profiles/Validation/association_ceiling_smoke.yml
   - Configuration/Profiles/References/cross_validation.yml
   - Configuration/Profiles/References/traits.yml
   - Configuration/Profiles/One_time/Issues/issue_138.yml

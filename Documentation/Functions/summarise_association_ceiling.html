@@ -1,0 +1,117 @@
+<!DOCTYPE html><html><head><title>R: Summarise the Reproducibility Ceiling of Association Matrices</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>summarise_association_ceiling</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Summarise the Reproducibility Ceiling of Association Matrices</h2>
+
+<h3>Description</h3>
+
+<p>Reduces the pairwise similarities of replicate fits to the
+reproducibility ceiling of each group (a model, or a pool of models
+such as the unpenalised slices of a continent): the median similarity
+of two seed replicates of the same model, its spread, and two checks
+against the production fit.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>summarise_association_ceiling(
+  data_pair_similarity,
+  data_records,
+  vec_group_columns = "source_model_id",
+  threshold_sound = 0.85,
+  threshold_noise = 0.65
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_pair_similarity">data_pair_similarity</code></td>
+<td>
+<p>A data frame with one row per pair of records of the same model and
+the columns 'record_id_1', 'record_id_2', 'method' and 'similarity'
+(for example from [compute_association_pair_similarity()]).</p>
+</td></tr>
+<tr><td><code id="data_records">data_records</code></td>
+<td>
+<p>A data frame of replicate records with 'record_id', 'replicate_type'
+('&quot;seed&quot;', '&quot;production&quot;', '&quot;production_seed&quot;' or '&quot;taxon_subset&quot;'),
+'flag_converged' and every column in 'vec_group_columns'.</p>
+</td></tr>
+<tr><td><code id="vec_group_columns">vec_group_columns</code></td>
+<td>
+<p>Character vector of columns of 'data_records' that define a group.
+Default '&quot;source_model_id&quot;'.</p>
+</td></tr>
+<tr><td><code id="threshold_sound">threshold_sound</code>, <code id="threshold_noise">threshold_noise</code></td>
+<td>
+<p>Thresholds passed to [resolve_association_ceiling_band()].</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The ceiling uses only pairs of two converged seed replicates; a pair
+with a replicate that did not converge is left out and the replicate is
+counted in 'n_seed_replicates_not_converged'. The refit with the
+production seed is not part of the ceiling, so every model contributes
+the same number of seeds; it measures whether the replicate refit
+reproduces the stored production fit. Groups take their values from
+the first record of each pair, as both records of a pair belong to the
+same model.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per group and method and the columns
+'n_seed_replicates' (converged seed replicates in the ceiling),
+'n_seed_replicates_not_converged', 'n_pairs_ceiling', 'ceiling_median',
+'ceiling_q25', 'ceiling_q75', 'ceiling_min', 'ceiling_max',
+'similarity_seed_vs_production_median' (seed replicates against the
+production fit), 'similarity_production_seed_check' (the refit with the
+production seed against the production fit; the median over the
+models of a pooled group; 'NA' when absent) and 'ceiling_band'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[resolve_association_ceiling_band()],
+[compute_association_pair_similarity()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+summarise_association_ceiling(
+  data_pair_similarity = data_association_replicate_pairs,
+  data_records = data_association_replicate_records
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

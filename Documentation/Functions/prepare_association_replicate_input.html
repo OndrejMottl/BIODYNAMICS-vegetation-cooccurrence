@@ -1,0 +1,107 @@
+<!DOCTYPE html><html><head><title>R: Prepare the Model Input of an Association Replicate Refit</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>prepare_association_replicate_input</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Prepare the Model Input of an Association Replicate Refit</h2>
+
+<h3>Description</h3>
+
+<p>Returns the production model input of a replicate refit: unchanged for
+a seed replicate, or with a random subset of the taxa for a
+taxon-subset refit.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>prepare_association_replicate_input(
+  data_model_input,
+  subset_fraction = NA_real_,
+  subset_seed = NA_integer_,
+  min_n_taxa = 10L
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_model_input">data_model_input</code></td>
+<td>
+<p>The production model input, a list with the matrix
+'data_community_to_fit' (samples x taxa, named columns) and the other
+elements that [fit_jsdm_model()] reads.</p>
+</td></tr>
+<tr><td><code id="subset_fraction">subset_fraction</code></td>
+<td>
+<p>Numeric scalar between 0 and 1, the share of the taxa to keep, or 'NA'
+to keep every taxon.</p>
+</td></tr>
+<tr><td><code id="subset_seed">subset_seed</code></td>
+<td>
+<p>Integer scalar, the seed of the taxon draw. Required when
+'subset_fraction' is not 'NA'.</p>
+</td></tr>
+<tr><td><code id="min_n_taxa">min_n_taxa</code></td>
+<td>
+<p>Positive integer. A subset with fewer taxa aborts. Default '10L', the
+minimum number of shared taxa of the association comparisons.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The number of taxa kept is 'floor(subset_fraction * n_taxa + 0.5)'. The
+draw runs under [withr::with_seed()], so it is reproducible from
+'subset_seed' and leaves the global random-number state unchanged. Only
+the community matrix changes: the samples, the abiotic and the spatial
+predictors stay the same, so the refit differs from the production fit
+only in the taxa it holds.
+</p>
+
+
+<h3>Value</h3>
+
+<p>The list 'data_model_input', with 'data_community_to_fit' restricted to
+the drawn taxa in their original column order when 'subset_fraction' is
+given.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[fit_association_replicate_model()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+prepare_association_replicate_input(
+  data_model_input = data_model_input,
+  subset_fraction = 0.5,
+  subset_seed = 900811L
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -1,0 +1,99 @@
+---
+format: html
+title: compute_association_ceiling_correction()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_ceiling_correction</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute Ceiling-Corrected Association Similarities</h2>
+
+<h3>Description</h3>
+
+<p>Divides the similarity of every slice pair by the geometric mean of the
+reproducibility ceilings of its two slices (correction for
+attenuation). Slices without a measured ceiling get one interpolated
+in log(site count) from the measured slices of their group.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_ceiling_correction(data_pairs, data_ceiling_slices)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_pairs">data_pairs</code></td>
+<td>
+<p>A data frame of slice pairs with 'continent_id', 'method', 'age_1',
+'age_2', 'n_sites_1', 'n_sites_2' and 'similarity'.</p>
+</td></tr>
+<tr><td><code id="data_ceiling_slices">data_ceiling_slices</code></td>
+<td>
+<p>A data frame of measured ceilings with 'continent_id', 'method', 'age'
+and 'ceiling'; at least one slice per 'continent_id' and 'method' of
+'data_pairs'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The site count of each slice is taken from 'data_pairs'. Within a
+continent and method, a slice with a measured ceiling keeps it; any
+other slice gets the linear interpolation of the measured ceilings in
+log(site count), held at the nearest measured value outside the
+measured range ([stats::approx()] with 'rule = 2'). With one measured
+slice, every slice gets its ceiling. A corrected similarity can exceed
+1 when the observed similarity is above the ceilings; it is kept as is.
+Ceiling uncertainty is not propagated.
+</p>
+
+
+<h3>Value</h3>
+
+<p>'data_pairs' with the added columns 'ceiling_1', 'ceiling_2',
+'ceiling_source_1', 'ceiling_source_2' ('&quot;measured&quot;', '&quot;interpolated&quot;'
+or '&quot;held_constant&quot;') and 'similarity_corrected'
+('similarity / sqrt(ceiling_1 * ceiling_2)').
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[summarise_association_ceiling()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_ceiling_correction(
+  data_pairs = data_temporal_pairs,
+  data_ceiling_slices = data_ceiling_slices
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

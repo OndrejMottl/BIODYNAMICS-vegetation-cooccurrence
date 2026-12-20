@@ -1,0 +1,117 @@
+testthat::test_that(
+  "compute_association_ceiling_correction() divides by the ceilings",
+  {
+    # Three slices: 6000 and 12000 measured, 9000 interpolated in
+    #   log(sites), 500 beyond the measured range (held at 6000)
+    data_pairs <-
+      tibble::tibble(
+        continent_id = "europe",
+        method = "union_zero",
+        age_1 = base::c(500, 6000, 6000, 9000),
+        age_2 = base::c(6000, 9000, 12000, 12000),
+        n_sites_1 = base::c(800, 600, 600, 380),
+        n_sites_2 = base::c(600, 380, 240, 240),
+        similarity = base::c(0.6, 0.5, 0.4, 0.45)
+      )
+
+    data_ceiling_slices <-
+      tibble::tibble(
+        continent_id = "europe",
+        method = "union_zero",
+        age = base::c(6000, 12000),
+        ceiling = base::c(0.9, 0.7)
+      )
+
+    res <-
+      compute_association_ceiling_correction(
+        data_pairs = data_pairs,
+        data_ceiling_slices = data_ceiling_slices
+      )
+
+    value_ceiling_9000 <-
+      stats::approx(
+        x = base::log(base::c(240, 600)),
+        y = base::c(0.7, 0.9),
+        xout = base::log(380)
+      )[["y"]]
+
+    testthat::expect_equal(
+      dplyr::pull(res, "ceiling_1"),
+      base::c(0.9, 0.9, 0.9, value_ceiling_9000)
+    )
+    testthat::expect_equal(
+      dplyr::pull(res, "ceiling_2"),
+      base::c(0.9, value_ceiling_9000, 0.7, 0.7)
+    )
+    testthat::expect_equal(
+      dplyr::pull(res, "ceiling_source_1"),
+      base::c("held_constant", "measured", "measured", "interpolated")
+    )
+    testthat::expect_equal(
+      dplyr::pull(res, "similarity_corrected"),
+      dplyr::pull(res, "similarity") /
+        base::sqrt(
+          dplyr::pull(res, "ceiling_1") * dplyr::pull(res, "ceiling_2")
+        )
+    )
+  }
+)
+
+testthat::test_that(
+  "compute_association_ceiling_correction() keeps groups apart",
+  {
+    data_pairs <-
+      tibble::tibble(
+        continent_id = base::c("europe", "america"),
+        method = "shared",
+        age_1 = 6000,
+        age_2 = 12000,
+        n_sites_1 = base::c(600, 330),
+        n_sites_2 = base::c(240, 210),
+        similarity = 0.5
+      )
+
+    data_ceiling_slices <-
+      tibble::tibble(
+        continent_id = base::c("europe", "europe", "america", "america"),
+        method = "shared",
+        age = base::c(6000, 12000, 6000, 12000),
+        ceiling = base::c(0.9, 0.8, 0.6, 0.5)
+      )
+
+    res <-
+      compute_association_ceiling_correction(
+        data_pairs = data_pairs,
+        data_ceiling_slices = data_ceiling_slices
+      )
+
+    testthat::expect_equal(dplyr::pull(res, "ceiling_1"), base::c(0.9, 0.6))
+    testthat::expect_equal(dplyr::pull(res, "ceiling_2"), base::c(0.8, 0.5))
+  }
+)
+
+testthat::test_that(
+  "compute_association_ceiling_correction() needs a measured slice per group",
+  {
+    testthat::expect_error(
+      compute_association_ceiling_correction(
+        data_pairs = tibble::tibble(
+          continent_id = "america",
+          method = "shared",
+          age_1 = 6000,
+          age_2 = 12000,
+          n_sites_1 = 330,
+          n_sites_2 = 210,
+          similarity = 0.5
+        ),
+        data_ceiling_slices = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age = 6000,
+          ceiling = 0.9
+        )
+      ),
+      regexp = "ceiling"
+    )
+  }
+)

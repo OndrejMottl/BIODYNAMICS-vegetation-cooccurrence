@@ -81,7 +81,7 @@ testthat::test_that(
     data_profiles <-
       run_configuration_test_fixture(path_fixture_root)
 
-    testthat::expect_identical(base::nrow(data_profiles), 26L)
+    testthat::expect_identical(base::nrow(data_profiles), 28L)
     testthat::expect_true(
       base::file.exists(
         base::file.path(
@@ -531,10 +531,174 @@ testthat::test_that(
         )
       )
 
-    testthat::expect_identical(base::nrow(data_profiles), 26L)
+    testthat::expect_identical(base::nrow(data_profiles), 28L)
     testthat::expect_true(
       "continent_id" %in%
         list_reference_updated[["revision_changes"]][["key_path"]]
+    )
+  }
+)
+
+testthat::test_that(
+  "configuration generation adds only declared profiles",
+  {
+    path_fixture_root <-
+      make_configuration_test_fixture()
+
+    path_cz_smoke <-
+      base::file.path(
+        path_fixture_root,
+        "Configuration/Profiles/Validation/cz_smoke.yml"
+      )
+    vec_cz_smoke_lines <-
+      base::readLines(path_cz_smoke)
+    index_modern <-
+      base::grep("^project_cz_modern:", vec_cz_smoke_lines)[[1L]]
+    base::writeLines(
+      base::c(
+        vec_cz_smoke_lines,
+        "",
+        base::sub(
+          pattern = "^project_cz_modern:",
+          replacement = "project_cz_modern_added:",
+          x = vec_cz_smoke_lines[index_modern:base::length(vec_cz_smoke_lines)]
+        )
+      ),
+      path_cz_smoke
+    )
+
+    path_manifest <-
+      base::file.path(path_fixture_root, "Configuration", "manifest.yml")
+    path_destination <-
+      base::file.path(path_fixture_root, "output")
+    path_changes <-
+      base::file.path(path_fixture_root, "changes.csv")
+
+    testthat::expect_error(
+      run_configuration_test_fixture(path_fixture_root),
+      "project_cz_modern_added"
+    )
+
+    readr::write_csv(
+      x = tibble::tibble(
+        change_id = "test_other",
+        profile_id = "project_cz_paleo",
+        key_path = "continent_id",
+        issue = "#1",
+        rationale = "test"
+      ),
+      file = path_changes
+    )
+    testthat::expect_error(
+      run_configuration_generation(
+        path_manifest = path_manifest,
+        path_source_root = path_fixture_root,
+        path_destination_root = path_destination,
+        path_reference_changes = path_changes
+      ),
+      class = "configuration_reference_undeclared_profile"
+    )
+    testthat::expect_false(
+      base::file.exists(
+        base::file.path(path_destination, "config.yml")
+      )
+    )
+
+    readr::write_csv(
+      x = tibble::tibble(
+        change_id = "test_added",
+        profile_id = "project_cz_modern_added",
+        key_path = "<profile>",
+        issue = "#1",
+        rationale = "test"
+      ),
+      file = path_changes
+    )
+    data_profiles <-
+      run_configuration_generation(
+        path_manifest = path_manifest,
+        path_source_root = path_fixture_root,
+        path_destination_root = path_destination,
+        path_reference_changes = path_changes
+      )
+
+    list_reference_updated <-
+      base::readRDS(
+        base::file.path(
+          path_destination,
+          "Documentation/Implementation_inventories/Configuration",
+          "configuration_profile_reference_v1.rds"
+        )
+      )
+
+    testthat::expect_identical(base::nrow(data_profiles), 29L)
+    testthat::expect_true(
+      "project_cz_modern_added" %in% list_reference_updated[["profile_ids"]]
+    )
+    testthat::expect_identical(
+      list_reference_updated[["semantic_hashes"]][["project_cz_modern_added"]],
+      data_profiles[["semantic_hash"]][
+        data_profiles[["profile_id"]] == "project_cz_modern_added"
+      ]
+    )
+    testthat::expect_identical(
+      utils::tail(list_reference_updated[["revision_changes"]], 1L)[[
+        "key_path"
+      ]],
+      "<profile>"
+    )
+  }
+)
+
+testthat::test_that(
+  "configuration generation rejects a removed profile even when declared",
+  {
+    path_fixture_root <-
+      make_configuration_test_fixture()
+
+    path_cz_smoke <-
+      base::file.path(
+        path_fixture_root,
+        "Configuration/Profiles/Validation/cz_smoke.yml"
+      )
+    vec_cz_smoke_lines <-
+      base::readLines(path_cz_smoke)
+    index_modern <-
+      base::grep("^project_cz_modern:", vec_cz_smoke_lines)[[1L]]
+    base::writeLines(
+      vec_cz_smoke_lines[base::seq_len(index_modern - 2L)],
+      path_cz_smoke
+    )
+
+    path_changes <-
+      base::file.path(path_fixture_root, "changes.csv")
+    readr::write_csv(
+      x = tibble::tibble(
+        change_id = "test_other",
+        profile_id = "project_cz_paleo",
+        key_path = "continent_id",
+        issue = "#1",
+        rationale = "test"
+      ),
+      file = path_changes
+    )
+
+    testthat::expect_error(
+      run_configuration_test_fixture(path_fixture_root),
+      "project_cz_modern"
+    )
+    testthat::expect_error(
+      run_configuration_generation(
+        path_manifest = base::file.path(
+          path_fixture_root,
+          "Configuration",
+          "manifest.yml"
+        ),
+        path_source_root = path_fixture_root,
+        path_destination_root = base::file.path(path_fixture_root, "output"),
+        path_reference_changes = path_changes
+      ),
+      class = "configuration_reference_profile_removed"
     )
   }
 )

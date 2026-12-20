@@ -1,0 +1,68 @@
+Compute the Similarity of Taxon-Subset Refits to the Full Fits
+
+Description:
+
+     For every taxon-subset refit of a model, computes its association
+     similarity to every seed replicate of the full model on the taxa
+     the subset kept, and the similarity of every two seed replicates
+     on the same taxa (the ceiling the subset is compared with).
+
+Usage:
+
+     compute_association_subset_similarity(
+       data_records,
+       vec_methods = base::c("union_zero", "shared"),
+       min_shared_taxa = 10L
+     )
+
+Arguments:
+
+data_records: A data frame of replicate records with `record_id`,
+          `source_model_id`, `replicate_type` (`"seed"` and
+          `"taxon_subset"` are used, other types are ignored),
+          `subset_fraction`, `vec_taxon_names` and
+          `mat_residual_correlation` (list columns).
+
+vec_methods: Character vector of similarity modes of
+          [compute_association_similarity()]: `"union_zero"`,
+          `"shared"` or both.
+
+min_shared_taxa: Positive integer passed to
+          [compute_association_similarity()].
+
+Details:
+
+     The seed-replicate matrices are restricted to the retained taxa
+     before every comparison, so the subset refit and its ceiling are
+     measured on exactly the same taxon pairs. On identical taxa,
+     `"union_zero"` is the Pearson and `"shared"` the Spearman
+     correlation of the off-diagonal elements. The rarefied mode is not
+     offered, because it would draw a second subset from the subset.
+     The function computes no permutation null: the comparisons are
+     between fits of the same data.
+
+Value:
+
+     A tibble with one row per comparison and method and the columns
+     `source_model_id`, `subset_record_id`, `subset_fraction`,
+     `n_retained_taxa`, `comparison_type` (`"subset_vs_seed"` or
+     `"seed_vs_seed_retained"`), `record_id_1`, `record_id_2`, `method`
+     and `similarity`. For `"subset_vs_seed"`, `record_id_1` is the
+     subset refit; for `"seed_vs_seed_retained"` both are seed
+     replicates. The tibble has no rows when there is no subset refit.
+
+See Also:
+
+     [compute_association_similarity()],
+     [summarise_association_matrix_size_effect()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_subset_similarity(
+       data_records = data_association_replicate_records,
+       vec_methods = c("union_zero", "shared"),
+       min_shared_taxa = 10L
+     )
+     ## End(Not run)

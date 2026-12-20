@@ -1,0 +1,69 @@
+Build the Design of the Association Replicate Refits
+
+Description:
+
+     Turns the `association_ceiling` configuration into one row per
+     refit of a production model: one refit with the production seed,
+     one per seed replicate, and, for models marked for it, the
+     taxon-subset refits.
+
+Usage:
+
+     build_association_replicate_design(list_config)
+
+Arguments:
+
+list_config: A list with the elements: * `models`: a named list, one
+          element per production model, named with its
+          `source_model_id`; each element holds `model_family`,
+          `continent_id`, `tier`, `unit_id`, `age` (`NULL` for spatial
+          models), `store_path`, `target_suffix`, `config_target_name`,
+          `model_route` (`"main"` or `"low_coverage"`),
+          `covariance_penalty`, `n_seed_replicates` and
+          `flag_taxon_subsets`; * `seeds`: integer vector of replicate
+          seeds; a model with `n_seed_replicates = n` uses the first
+          `n`; * `production_seed`: the seed of the production fits; *
+          `taxon_subset`: a list with `fractions` (numeric, each
+          between 0 and 1) and `seeds` (one seed per subset replicate
+          and fraction).
+
+Details:
+
+     The replicate identifier is `<source_model_id>__seed_<seed>`,
+     `<source_model_id>__production_seed_<seed>` or
+     `<source_model_id>__subset_<percent>_<seed>`, with the subset
+     fraction as a three-digit percentage. A taxon-subset refit uses
+     its subset seed both for the draw of the taxa and for the fit. The
+     replicate seeds, the subset seeds and the production seed must all
+     differ, so that no refit repeats another.
+
+     The model route names the production targets that are read: the
+     main route reads
+     `data_sjsdm_regularization_selection_for_fit_<suffix>` and
+     `mod_jsdm_selected_<suffix>`; the low-coverage route (temporal
+     slices fitted without their own cross-validation, issue #231)
+     reads `data_low_coverage_regularization_selection_<suffix>` and
+     `mod_low_coverage_jsdm_selected_<suffix>`.
+
+Value:
+
+     A tibble with one row per refit and the columns `replicate_id`,
+     `source_model_id`, `replicate_type` (`"production_seed"`, `"seed"`
+     or `"taxon_subset"`), `seed` (the fit seed), `subset_fraction`,
+     `subset_seed`, `model_family`, `continent_id`, `tier`, `unit_id`,
+     `age`, `covariance_penalty`, `model_route`, `store_path`,
+     `target_suffix`, `config_target_name`, `selection_target_name` and
+     `model_target_name`.
+
+See Also:
+
+     [fit_association_replicate_model()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_replicate_design(
+       list_config = load_active_config_value("association_ceiling")
+     )
+     ## End(Not run)

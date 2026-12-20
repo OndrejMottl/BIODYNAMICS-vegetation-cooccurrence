@@ -1,0 +1,60 @@
+Load the Records of the Production Models Being Replicated
+
+Description:
+
+     Reads the selected production model of every source model in a
+     replicate design from its own store and returns one record per
+     model, in the same form as the replicate records.
+
+Usage:
+
+     load_association_production_records(
+       data_design,
+       max_linear_trend_slope = 0.01,
+       max_median_diff = 1,
+       read_target_fn = targets::tar_read_raw
+     )
+
+Arguments:
+
+data_design: A data frame from [build_association_replicate_design()]
+          with at least `source_model_id`, `store_path`,
+          `target_suffix`, `selection_target_name` and
+          `model_target_name`; the other columns of the first row of
+          each source model are carried into its record.
+
+max_linear_trend_slope, max_median_diff: Convergence thresholds passed
+          to [build_association_replicate_record()]. Defaults `0.01`
+          and `1`.
+
+read_target_fn: Function with the arguments `name` and `store` that
+          reads one target. Default [targets::tar_read_raw()]; injected
+          in tests.
+
+Details:
+
+     The function reads the model named by `model_target_name`, the
+     selection named by `selection_target_name` and
+     `data_sample_ids_<suffix>`, and never writes to the store. A
+     missing target aborts through `read_target_fn`.
+
+Value:
+
+     A tibble with one row per source model, built by
+     [build_association_replicate_record()], with `record_id` and
+     `replicate_id` `<source_model_id>__production`, `replicate_type`
+     `"production"`, `seed` the seed stored in the model (`NA` when
+     absent), no subset, and `fit_seconds` `NA`.
+
+See Also:
+
+     [fit_association_replicate_model()]
+
+Examples:
+
+     ## Not run:
+
+     load_association_production_records(
+       data_design = data_association_replicate_design
+     )
+     ## End(Not run)

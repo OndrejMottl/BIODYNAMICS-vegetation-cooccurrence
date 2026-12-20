@@ -1,0 +1,79 @@
+Build the Record of One Association Replicate Model
+
+Description:
+
+     Describes one fitted model of the reproducibility-ceiling analysis
+     (a replicate refit or the production model): its residual
+     correlation matrix, its size, its regularisation and its
+     convergence.
+
+Usage:
+
+     build_association_replicate_record(
+       mod_sjsdm,
+       data_design_row,
+       data_selection,
+       data_sample_ids,
+       fit_seconds = NA_real_,
+       max_linear_trend_slope = 0.01,
+       max_median_diff = 1
+     )
+
+Arguments:
+
+mod_sjsdm: A fitted model of class `sjSDM` with `sigma`, `species` and
+          the loss `history`.
+
+data_design_row: A one-row data frame with at least `replicate_id`,
+          `source_model_id`, `replicate_type` and `seed`; every column
+          is carried into the record.
+
+data_selection: The one-row regularisation selection of the production
+          model, with `candidate_id`, `alpha_cov`, `lambda_cov`,
+          `lambda_coef`, `lambda_spatial` and `regularization_source`.
+
+data_sample_ids: A data frame with one row per sample and the column
+          `dataset_name`.
+
+fit_seconds: Numeric scalar, the time the fit took, or `NA` when not
+          measured.
+
+max_linear_trend_slope, max_median_diff: Convergence thresholds on the
+          two tail statistics of [diagnose_jsdm_convergence()].
+          Defaults `0.01` and `1`, the thresholds documented there.
+
+Details:
+
+     A model counts as converged when both tail statistics lie below
+     their thresholds. The full model is not kept, because only its
+     residual correlation enters the analysis.
+
+Value:
+
+     A one-row tibble with the design columns followed by `record_id`
+     (the `replicate_id`), `vec_taxon_names` and
+     `mat_residual_correlation` (list columns), `n_taxa`, `n_samples`,
+     `n_sites`, the regularisation columns, `linear_trend_slope`,
+     `median_diff`, `epochs_run`, `flag_early_stopping`,
+     `flag_converged`, `fit_seconds`, and the columns that
+     [build_association_pair_table()] needs: `coverage_category`
+     (`NA`), `model_source` (`"association_ceiling"`) and
+     `separation_replicate` (0, every replicate of a model has the same
+     data).
+
+See Also:
+
+     [compute_sjsdm_residual_correlation()],
+     [diagnose_jsdm_convergence()], [fit_association_replicate_model()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_replicate_record(
+       mod_sjsdm = mod_sjsdm,
+       data_design_row = data_design[1, ],
+       data_selection = data_selection,
+       data_sample_ids = data_sample_ids
+     )
+     ## End(Not run)
