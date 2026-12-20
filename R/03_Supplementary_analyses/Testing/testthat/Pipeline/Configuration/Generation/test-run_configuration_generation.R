@@ -1,85 +1,11 @@
-make_configuration_test_fixture <- function() {
-  path_fixture_root <-
-    base::tempfile(pattern = "configuration-test-")
-
-  base::dir.create(
-    path = path_fixture_root,
-    recursive = TRUE
-  )
-
-  withr::defer(
-    base::unlink(
-      x = path_fixture_root,
-      recursive = TRUE,
-      force = TRUE
-    ),
-    envir = base::parent.frame()
-  )
-
-  fs::dir_copy(
-    path = here::here("Configuration"),
-    new_path = base::file.path(
-      path_fixture_root,
-      "Configuration"
-    )
-  )
-
-  path_reference_directory <-
-    base::file.path(
-      path_fixture_root,
-      "Documentation",
-      "Implementation_inventories",
-      "Configuration"
-    )
-
-  fs::dir_create(path_reference_directory)
-  fs::file_copy(
-    path = here::here(
-      "Documentation/Implementation_inventories/Configuration",
-      "configuration_profile_reference_v1.rds"
-    ),
-    new_path = base::file.path(
-      path_reference_directory,
-      "configuration_profile_reference_v1.rds"
-    )
-  )
-
-  fs::dir_create(base::file.path(path_fixture_root, "Data", "Input"))
-  readr::write_csv(
-    x = tibble::tibble(
-      scale_id = base::c("europe", "america", "asia"),
-      scale = "continental",
-      continent_id = base::c("europe", "america", "asia")
-    ),
-    file = base::file.path(path_fixture_root, "Data/Input/spatial_grid.csv")
-  )
-
-  return(path_fixture_root)
-}
-
-run_configuration_test_fixture <- function(path_fixture_root) {
-  run_configuration_generation(
-    path_manifest = base::file.path(
-      path_fixture_root,
-      "Configuration",
-      "manifest.yml"
-    ),
-    path_source_root = path_fixture_root,
-    path_destination_root = base::file.path(
-      path_fixture_root,
-      "output"
-    )
-  )
-}
-
 testthat::test_that(
   "configuration generation reproduces the tracked source contract",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     data_profiles <-
-      run_configuration_test_fixture(path_fixture_root)
+      run_configuration_generation_on_fixture(path_fixture_root)
 
     testthat::expect_identical(base::nrow(data_profiles), 28L)
     testthat::expect_true(
@@ -142,7 +68,7 @@ testthat::test_that(
   "configuration generation rejects unlisted fragments",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     base::writeLines(
       base::c(
@@ -157,7 +83,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "absent from the manifest"
     )
   }
@@ -167,7 +93,7 @@ testthat::test_that(
   "configuration generation rejects duplicate nested keys",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     path_fragment <-
       base::file.path(
@@ -186,7 +112,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "Duplicate YAML key"
     )
   }
@@ -196,7 +122,7 @@ testthat::test_that(
   "configuration generation rejects duplicate profile declarations",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     path_fragment <-
       base::file.path(
@@ -218,7 +144,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "declared in multiple fragments"
     )
   }
@@ -228,7 +154,7 @@ testthat::test_that(
   "configuration generation rejects incomplete metadata",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     path_fragment <-
       base::file.path(
@@ -253,7 +179,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "incomplete metadata"
     )
   }
@@ -263,7 +189,7 @@ testthat::test_that(
   "configuration generation rejects unknown inheritance parents",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     path_fragment <-
       base::file.path(
@@ -287,7 +213,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "unknown parent"
     )
   }
@@ -297,7 +223,7 @@ testthat::test_that(
   "configuration generation rejects inheritance cycles",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     path_fragment <-
       base::file.path(
@@ -322,7 +248,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "Inheritance cycle"
     )
   }
@@ -332,7 +258,7 @@ testthat::test_that(
   "configuration generation enforces inheritance depth",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     path_manifest <-
       base::file.path(
@@ -354,7 +280,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "exceeds the maximum\\s+inheritance depth"
     )
   }
@@ -364,7 +290,7 @@ testthat::test_that(
   "configuration generation rejects semantic drift",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     path_fragment <-
       base::file.path(
@@ -388,7 +314,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "differ from the semantic reference"
     )
   }
@@ -398,7 +324,7 @@ testthat::test_that(
   "configuration generation permits independent CV budget updates",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
     path_fragment <-
       base::file.path(
         path_fixture_root,
@@ -417,7 +343,7 @@ testthat::test_that(
     base::writeLines(vec_lines, path_fragment)
 
     testthat::expect_no_error(
-      run_configuration_test_fixture(path_fixture_root)
+      run_configuration_generation_on_fixture(path_fixture_root)
     )
   }
 )
@@ -427,7 +353,7 @@ testthat::test_that("configuration generation rejects malformed fold ladders", {
     value_ladder in base::c("c(10L, 5L)", "c(5L, 5L)", "c(1L, 10L)")
   ) {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
     path_fragment <-
       base::file.path(path_fixture_root, "Configuration/Defaults/default.yml")
     vec_lines <-
@@ -440,7 +366,7 @@ testthat::test_that("configuration generation rejects malformed fold ladders", {
       )
     base::writeLines(vec_lines_changed, path_fragment)
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "grouped_fold_ladder"
     )
   }
@@ -450,7 +376,7 @@ testthat::test_that(
   "configuration generation accepts only declared reference changes",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     path_cz_smoke <-
       base::file.path(
@@ -466,7 +392,7 @@ testthat::test_that(
     base::writeLines(vec_cz_smoke_lines, path_cz_smoke)
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "continent_id"
     )
 
@@ -543,7 +469,7 @@ testthat::test_that(
   "configuration generation adds only declared profiles",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     path_cz_smoke <-
       base::file.path(
@@ -553,18 +479,23 @@ testthat::test_that(
     vec_cz_smoke_lines <-
       base::readLines(path_cz_smoke)
     index_modern <-
-      base::grep("^project_cz_modern:", vec_cz_smoke_lines)[[1L]]
+      stringr::str_which(
+        string = vec_cz_smoke_lines,
+        pattern = "^project_cz_modern:"
+      )[[1L]]
     base::writeLines(
-      base::c(
+      text = base::c(
         vec_cz_smoke_lines,
         "",
-        base::sub(
+        stringr::str_replace(
+          string = vec_cz_smoke_lines[
+            index_modern:base::length(vec_cz_smoke_lines)
+          ],
           pattern = "^project_cz_modern:",
-          replacement = "project_cz_modern_added:",
-          x = vec_cz_smoke_lines[index_modern:base::length(vec_cz_smoke_lines)]
+          replacement = "project_cz_modern_added:"
         )
       ),
-      path_cz_smoke
+      con = path_cz_smoke
     )
 
     path_manifest <-
@@ -575,7 +506,7 @@ testthat::test_that(
       base::file.path(path_fixture_root, "changes.csv")
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "project_cz_modern_added"
     )
 
@@ -654,7 +585,7 @@ testthat::test_that(
   "configuration generation rejects a removed profile even when declared",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     path_cz_smoke <-
       base::file.path(
@@ -664,10 +595,13 @@ testthat::test_that(
     vec_cz_smoke_lines <-
       base::readLines(path_cz_smoke)
     index_modern <-
-      base::grep("^project_cz_modern:", vec_cz_smoke_lines)[[1L]]
+      stringr::str_which(
+        string = vec_cz_smoke_lines,
+        pattern = "^project_cz_modern:"
+      )[[1L]]
     base::writeLines(
-      vec_cz_smoke_lines[base::seq_len(index_modern - 2L)],
-      path_cz_smoke
+      text = vec_cz_smoke_lines[base::seq_len(index_modern - 2L)],
+      con = path_cz_smoke
     )
 
     path_changes <-
@@ -684,7 +618,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "project_cz_modern"
     )
     testthat::expect_error(
@@ -707,7 +641,7 @@ testthat::test_that(
   "configuration generation rejects EPSG:3035 outside Europe",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     path_default <-
       base::file.path(path_fixture_root, "Configuration/Defaults/default.yml")
@@ -719,7 +653,7 @@ testthat::test_that(
     base::writeLines(vec_default_lines, path_default)
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "EPSG:3035 outside Europe"
     )
   }
@@ -729,7 +663,7 @@ testthat::test_that(
   "configuration generation requires a projection for every continent",
   {
     path_fixture_root <-
-      make_configuration_test_fixture()
+      build_configuration_generation_fixture()
 
     readr::write_csv(
       x = tibble::tibble(
@@ -741,7 +675,7 @@ testthat::test_that(
     )
 
     testthat::expect_error(
-      run_configuration_test_fixture(path_fixture_root),
+      run_configuration_generation_on_fixture(path_fixture_root),
       "lacks a projection"
     )
   }

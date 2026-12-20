@@ -16,6 +16,9 @@
 #' profile named in `profile_id` as added; `*` is not allowed with it.
 #' @param path_reference
 #' File to write the updated reference to.
+#' @param verbose
+#' Logical scalar. Report the number of applied differences and added
+#' profiles (default `TRUE`).
 #' @return
 #' Invisibly, the updated reference list.
 #' @details
@@ -51,7 +54,8 @@ save_configuration_profile_reference <- function(
     list_reference,
     list_profiles_new,
     data_declared_changes,
-    path_reference) {
+    path_reference,
+    verbose = TRUE) {
   assertthat::assert_that(
     base::is.list(list_reference),
     base::all(
@@ -75,6 +79,10 @@ save_configuration_profile_reference <- function(
   assertthat::assert_that(
     assertthat::is.string(path_reference),
     msg = "`path_reference` must be one path."
+  )
+  assertthat::assert_that(
+    assertthat::is.flag(verbose) && !base::is.na(verbose),
+    msg = "`verbose` must be TRUE or FALSE."
   )
 
   vec_profile_ids <-
@@ -295,13 +303,17 @@ save_configuration_profile_reference <- function(
     version = 3L
   )
 
-  cli::cli_inform(
-    base::c(
-      "v" = "Configuration semantic reference updated.",
-      "i" = "{base::nrow(data_applied)} declared difference(s) applied.",
-      "i" = "{base::length(vec_profile_ids_added)} profile(s) added."
+  if (
+    verbose
+  ) {
+    cli::cli_inform(
+      base::c(
+        "v" = "Configuration semantic reference updated.",
+        "i" = "{base::nrow(data_applied)} declared difference(s) applied.",
+        "i" = "{base::length(vec_profile_ids_added)} profile(s) added."
+      )
     )
-  )
+  }
 
   return(base::invisible(list_reference_updated))
 }
