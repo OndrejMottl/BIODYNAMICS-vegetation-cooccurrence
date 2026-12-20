@@ -1,7 +1,7 @@
 # Human-authored configuration source.
 # Regenerate config.yml; do not copy this fragment manually.
 
-# Smoke run of the reproducibility-ceiling refits (issue #184): one
+# Smoke run of the reproducibility-ceiling refits: one
 #   European slice, two seed replicates, the production-seed refit and one
 #   taxon subset, in a separate store. It checks the refit path and its
 #   time before the full run.
@@ -42,6 +42,20 @@ project_paleo_association_ceiling_smoke:
         covariance_penalty: "unpenalised"
         n_seed_replicates: 2
         flag_taxon_subsets: true
+  # Settings of analyse_association_ceiling.R, outside the
+  #   association_ceiling block so that the refit pipeline does not depend
+  #   on them. The decay settings are those of the temporal association
+  #   analysis (synthesis component 06).
+  association_ceiling_analysis:
+    decay:
+      n_bootstrap: 999
+      seed: 1234
+      min_separation: 2000
+      min_share_bootstrap_converged: 0.9
+      min_half_lives_spanned: 2
+      long_separation_range: !expr c(13500, 20000)
+      curve_step: 100
+    figure_jitter_seed: 900723
   _profile:
     role: smoke
     status: active

@@ -10,16 +10,16 @@
 #                         2026
 #
 #----------------------------------------------------------#
-# Reads the refit store of run_association_ceiling.R (issue #184), writes
+# Reads the refit store of run_association_ceiling.R, writes
 #   the ceiling and matrix-size tables, and refits the temporal decay of
 #   the covariance-unpenalised slices on ceiling-corrected similarities.
 #   The profile is the first command-line argument (default
 #   project_paleo_association_ceiling; the smoke profile checks the code).
 #
-# Settings agreed on 20 Dec 2026 (issue #184):
+# Settings agreed on 20 Dec 2026:
 #   - the correction is similarity / sqrt(ceiling_1 * ceiling_2), on the
 #     unpenalised slice set only (the penalised slices wait for the
-#     January methods meeting, issue #238);
+#     January 2027 methods meeting);
 #   - unreplicated slices get a ceiling interpolated linearly in
 #     log(site count) between the replicated slices of their continent,
 #     held at the nearest measured value outside that range;
@@ -85,23 +85,26 @@ path_output_figures <-
     here::here("Outputs/Figures/Association_ceiling")
   }
 
-base::dir.create(path_output_tables, showWarnings = FALSE, recursive = TRUE)
-base::dir.create(path_output_figures, showWarnings = FALSE, recursive = TRUE)
+base::dir.create(
+  path = path_output_tables,
+  showWarnings = FALSE,
+  recursive = TRUE
+)
+base::dir.create(
+  path = path_output_figures,
+  showWarnings = FALSE,
+  recursive = TRUE
+)
 
 tag_date <-
   base::format(base::Sys.Date(), "%Y-%m-%d")
 
+config_association_ceiling_analysis <-
+  load_active_config_value("association_ceiling_analysis")
+
 # Identical to synthesis component 06 (temporal association decay).
 list_decay_settings <-
-  base::list(
-    n_bootstrap = 999L,
-    seed = 1234L,
-    min_separation = 2000,
-    min_share_bootstrap_converged = 0.9,
-    min_half_lives_spanned = 2,
-    vec_long_separation_range = base::c(13500, 20000),
-    curve_step = 100
-  )
+  purrr::chuck(config_association_ceiling_analysis, "decay")
 
 statistic_decision <-
   purrr::chuck(config_association_ceiling, "decision_rule", "statistic")
@@ -255,7 +258,7 @@ data_corrected_decay <-
         min_separation = purrr::chuck(list_decay_settings, "min_separation"),
         vec_long_separation_range = purrr::chuck(
           list_decay_settings,
-          "vec_long_separation_range"
+          "long_separation_range"
         ),
         min_share_bootstrap_converged = purrr::chuck(
           list_decay_settings,
@@ -385,105 +388,116 @@ vec_band_thresholds <-
     )
   )
 
+# Labels in the reader's terms, shared with synthesis component 08.
+vec_method_labels <-
+  base::c(
+    shared = "Shared taxa",
+    union_zero = "All taxa, absent = 0"
+  )
+
+vec_continent_labels <-
+  base::c(europe = "Europe", america = "North America")
+
+vec_palette_penalty <-
+  build_manuscript_palette(domain = "covariance_penalty")
+
+# One label per refitted model; the factor order lists the temporal
+#   slices by continent and age, then the spatial units from local to
+#   continental, from the top of the figure down.
+data_model_labels <-
+  purrr::chuck(list_store_tables, "ceiling_summary") |>
+  dplyr::distinct(
+    .data[["source_model_id"]],
+    .data[["model_family"]],
+    .data[["continent_id"]],
+    .data[["tier"]],
+    .data[["age"]],
+    .data[["covariance_penalty"]]
+  ) |>
+  dplyr::mutate(
+    continent_label = base::unname(
+      vec_continent_labels[.data[["continent_id"]]]
+    ),
+    tier_order = base::match(
+      .data[["tier"]],
+      base::c("local", "regional", "continental")
+    ),
+    unit_label = stringr::str_remove(
+      .data[["source_model_id"]],
+      "^spatial_[a-z]+_"
+    ),
+    model_label = dplyr::case_when(
+      .data[["model_family"]] == "paleo_temporal" ~ stringr::str_glue(
+        "{continent_label} {age / 1000} ka"
+      ),
+      .data[["tier"]] == "continental" ~ stringr::str_glue(
+        "Continental {continent_label}"
+      ),
+      .default = stringr::str_glue(
+        "{stringr::str_to_sentence(tier)} {unit_label}"
+      )
+    )
+  ) |>
+  dplyr::arrange(
+    .data[["model_family"]] == "paleo_spatial",
+    .data[["continent_id"]] != "europe",
+    .data[["age"]],
+    .data[["tier_order"]]
+  ) |>
+  dplyr::mutate(
+    model_label = base::factor(
+      .data[["model_label"]],
+      levels = base::rev(.data[["model_label"]])
+    )
+  ) |>
+  dplyr::select("source_model_id", "model_label", "covariance_penalty")
+
 # Replicate similarity per model: every two converged seed replicates
 #   (points), their median (bar), the refit with the production seed
 #   against the production fit (cross), and the frozen band thresholds.
 data_plot_replicates <-
   data_replicate_pairs_typed |>
+  dplyr::filter(.data[["method"]] %in% base::c("union_zero", "shared")) |>
   dplyr::left_join(
-    purrr::chuck(list_store_tables, "ceiling_summary") |>
-      dplyr::distinct(
-        .data[["source_model_id"]],
-        .data[["model_family"]],
-        .data[["covariance_penalty"]]
-      ),
+    data_model_labels,
     by = dplyr::join_by("source_model_id"),
     relationship = "many-to-one"
   ) |>
   dplyr::mutate(
+    flag_seed_pair = .data[["replicate_type_1"]] == "seed" &
+      .data[["replicate_type_2"]] == "seed" &
+      .data[["flag_converged_1"]] &
+      .data[["flag_converged_2"]],
+    flag_production_check = (.data[["replicate_type_1"]] == "production" &
+      .data[["replicate_type_2"]] == "production_seed") |
+      (.data[["replicate_type_1"]] == "production_seed" &
+        .data[["replicate_type_2"]] == "production"),
     pair_type = dplyr::case_when(
-      .data[["replicate_type_1"]] == "seed" &
-        .data[["replicate_type_2"]] == "seed" &
-        .data[["flag_converged_1"]] &
-        .data[["flag_converged_2"]] ~ "Two seed replicates",
-      base::paste(
-        .data[["replicate_type_1"]],
-        .data[["replicate_type_2"]]
-      ) %in%
-        base::c(
-          "production production_seed",
-          "production_seed production"
-        ) ~ "Production seed against production fit",
+      .data[["flag_seed_pair"]] ~ "seed_pair",
+      .data[["flag_production_check"]] ~ "production_check",
       .default = NA_character_
     ),
-    model_label = stringr::str_replace_all(
-      .data[["source_model_id"]],
-      "_",
-      " "
+    method = base::factor(
+      .data[["method"]],
+      levels = base::c("union_zero", "shared")
     )
   ) |>
   dplyr::filter(!base::is.na(.data[["pair_type"]]))
 
 plot_replicates <-
-  ggplot2::ggplot(
-    data = data_plot_replicates,
-    mapping = ggplot2::aes(
-      x = .data[["model_label"]],
-      y = .data[["similarity"]]
+  plot_association_ceiling_replicates(
+    data_replicate_pairs = data_plot_replicates,
+    vec_band_thresholds = vec_band_thresholds,
+    vec_penalty_colours = base::c(
+      unpenalised = purrr::chuck(vec_palette_penalty, "both_unpenalised"),
+      penalised = purrr::chuck(vec_palette_penalty, "both_penalised")
+    ),
+    vec_method_labels = vec_method_labels,
+    jitter_seed = purrr::chuck(
+      config_association_ceiling_analysis,
+      "figure_jitter_seed"
     )
-  ) +
-  ggplot2::geom_hline(
-    yintercept = vec_band_thresholds,
-    linetype = "dashed",
-    colour = "grey50",
-    linewidth = 0.4
-  ) +
-  ggplot2::geom_point(
-    data = dplyr::filter(
-      data_plot_replicates,
-      .data[["pair_type"]] == "Two seed replicates"
-    ),
-    mapping = ggplot2::aes(colour = .data[["covariance_penalty"]]),
-    position = ggplot2::position_jitter(width = 0.15, height = 0, seed = 1),
-    size = 0.8,
-    alpha = 0.6
-  ) +
-  ggplot2::stat_summary(
-    data = dplyr::filter(
-      data_plot_replicates,
-      .data[["pair_type"]] == "Two seed replicates"
-    ),
-    fun = stats::median,
-    geom = "crossbar",
-    width = 0.5,
-    linewidth = 0.3
-  ) +
-  ggplot2::geom_point(
-    data = dplyr::filter(
-      data_plot_replicates,
-      .data[["pair_type"]] == "Production seed against production fit"
-    ),
-    shape = 4,
-    size = 2
-  ) +
-  ggplot2::facet_wrap(facets = "method", ncol = 1) +
-  ggplot2::scale_colour_manual(
-    values = base::c(
-      unpenalised = build_manuscript_palette(domain = "covariance_penalty")[[
-        "both_unpenalised"
-      ]],
-      penalised = build_manuscript_palette(domain = "covariance_penalty")[[
-        "both_penalised"
-      ]]
-    ),
-    name = "Covariance penalty"
-  ) +
-  ggplot2::coord_flip() +
-  ggplot2::labs(
-    x = NULL,
-    y = "Similarity of residual association matrices"
-  ) +
-  build_manuscript_theme(base_size = 9)
+  )
 
 # Uncorrected and ceiling-corrected similarity of the unpenalised slice
 #   pairs against lag, on the decision statistic, with the corrected
@@ -491,76 +505,43 @@ plot_replicates <-
 data_plot_decay_points <-
   data_pairs_corrected |>
   dplyr::filter(.data[["method"]] == statistic_decision) |>
+  dplyr::select(
+    "continent_id",
+    "separation",
+    uncorrected = "similarity",
+    ceiling_corrected = "similarity_corrected"
+  ) |>
   tidyr::pivot_longer(
-    cols = base::c("similarity", "similarity_corrected"),
+    cols = base::c("uncorrected", "ceiling_corrected"),
     names_to = "similarity_scale",
-    values_to = "similarity_value"
+    values_to = "similarity"
   ) |>
   dplyr::mutate(
-    similarity_scale = dplyr::if_else(
-      .data[["similarity_scale"]] == "similarity",
-      "Uncorrected",
-      "Ceiling-corrected"
+    continent_id = base::factor(
+      .data[["continent_id"]],
+      levels = base::names(vec_continent_labels)
     )
   )
 
 plot_corrected_decay <-
-  ggplot2::ggplot(
-    data = data_plot_decay_points,
-    mapping = ggplot2::aes(
-      x = .data[["separation"]] / 1000,
-      y = .data[["similarity_value"]]
+  plot_association_ceiling_corrected_decay(
+    data_pairs = data_plot_decay_points,
+    data_decay_curve = data_corrected_decay_curve |>
+      dplyr::filter(.data[["method"]] == statistic_decision) |>
+      dplyr::mutate(
+        continent_id = base::factor(
+          .data[["continent_id"]],
+          levels = base::names(vec_continent_labels)
+        )
+      ),
+    vec_facet_labels = vec_continent_labels,
+    separation_divisor = 1000,
+    separation_label = "Lag between time slices (kyr)",
+    similarity_label = stringr::str_glue(
+      "Similarity, ",
+      "{stringr::str_to_lower(vec_method_labels[[statistic_decision]])}"
     )
-  ) +
-  ggplot2::geom_point(
-    mapping = ggplot2::aes(colour = .data[["similarity_scale"]]),
-    size = 0.6,
-    alpha = 0.5
-  ) +
-  ggplot2::geom_ribbon(
-    data = dplyr::filter(
-      data_corrected_decay_curve,
-      .data[["method"]] == statistic_decision
-    ),
-    mapping = ggplot2::aes(
-      x = .data[["separation"]] / 1000,
-      ymin = .data[["lwr_95"]],
-      ymax = .data[["upr_95"]]
-    ),
-    inherit.aes = FALSE,
-    fill = "grey60",
-    alpha = 0.3
-  ) +
-  ggplot2::geom_line(
-    data = dplyr::filter(
-      data_corrected_decay_curve,
-      .data[["method"]] == statistic_decision
-    ),
-    mapping = ggplot2::aes(
-      x = .data[["separation"]] / 1000,
-      y = .data[["similarity_fitted"]]
-    ),
-    inherit.aes = FALSE,
-    linewidth = 0.6
-  ) +
-  ggplot2::facet_wrap(
-    facets = "continent_id",
-    labeller = ggplot2::as_labeller(
-      base::c(europe = "Europe", america = "North America")
-    )
-  ) +
-  ggplot2::scale_colour_manual(
-    values = base::c(
-      "Uncorrected" = "grey60",
-      "Ceiling-corrected" = "black"
-    ),
-    name = NULL
-  ) +
-  ggplot2::labs(
-    x = "Lag between time slices (kyr)",
-    y = stringr::str_glue("Similarity ({statistic_decision})")
-  ) +
-  build_manuscript_theme(base_size = 9)
+  )
 
 vec_figure_files <-
   base::list(
