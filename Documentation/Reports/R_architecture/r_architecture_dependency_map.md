@@ -35,7 +35,7 @@ flowchart TD
 | scientific_reference | 2 |
 | sensitivity | 3 |
 | supplementary_or_processing | 59 |
-| test | 566 |
+| test | 572 |
 
 ## Function capabilities
 
@@ -67,7 +67,7 @@ flowchart TD
 | Prediction/Inputs | 1 |
 | Prediction/Scaling | 1 |
 | Prediction/Summaries | 1 |
-| Visualisation/Association | 2 |
+| Visualisation/Association | 4 |
 | Visualisation/Manuscript | 10 |
 | Visualisation/Maps | 1 |
 | Visualisation/Networks | 1 |

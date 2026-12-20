@@ -1836,6 +1836,18 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container">
+  <a href="../../../../Documentation/Website/Documentation/Functions/plot_association_ceiling_corrected_decay.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">plot_association_ceiling_corrected_decay()</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../../../../Documentation/Website/Documentation/Functions/plot_association_ceiling_replicates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">plot_association_ceiling_replicates()</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
   <a href="../../../../Documentation/Website/Documentation/Functions/plot_association_decay.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">plot_association_decay()</span></a>
   </div>
@@ -3152,7 +3164,8 @@ Usage
   list_reference,
   list_profiles_new,
   data_declared_changes,
-  path_reference
+  path_reference,
+  verbose = TRUE
 )
 </code></pre>
 <h3 class="anchored">
@@ -3196,6 +3209,16 @@ Data frame with columns ‘change_id’, ‘profile_id’, ‘key_path’, ‘is
 <td>
 <p>
 File to write the updated reference to.
+</p>
+</td>
+</tr>
+<tr>
+<td>
+<code id="verbose">verbose</code>
+</td>
+<td>
+<p>
+Logical scalar. Report the number of applied differences and added profiles (default ‘TRUE’).
 </p>
 </td>
 </tr>

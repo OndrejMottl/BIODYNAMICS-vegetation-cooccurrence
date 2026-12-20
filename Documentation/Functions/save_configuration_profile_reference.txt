@@ -13,7 +13,8 @@ Usage:
        list_reference,
        list_profiles_new,
        data_declared_changes,
-       path_reference
+       path_reference,
+       verbose = TRUE
      )
 
 Arguments:
@@ -34,6 +35,9 @@ data_declared_changes: Data frame with columns `change_id`,
           not allowed with it.
 
 path_reference: File to write the updated reference to.
+
+ verbose: Logical scalar. Report the number of applied differences and
+          added profiles (default `TRUE`).
 
 Details:
 

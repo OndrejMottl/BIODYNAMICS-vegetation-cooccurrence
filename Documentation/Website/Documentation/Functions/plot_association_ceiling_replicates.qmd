@@ -1,0 +1,115 @@
+---
+format: html
+title: plot_association_ceiling_replicates()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>plot_association_ceiling_replicates</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Plot the Reproducibility Ceiling of Association Matrices</h2>
+
+<h3>Description</h3>
+
+<p>Draws, per model and similarity method, the similarity of every two
+converged seed replicates (points, coloured by covariance penalty),
+their median (bar), the refit with the production seed against the
+production fit (cross), and the band thresholds of the decision rule
+(dashed lines).
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>plot_association_ceiling_replicates(
+  data_replicate_pairs,
+  vec_band_thresholds,
+  vec_penalty_colours,
+  vec_method_labels = NULL,
+  jitter_seed,
+  base_size = 9
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_replicate_pairs">data_replicate_pairs</code></td>
+<td>
+<p>A table with one row per pair and the columns 'model_label' (character
+or factor; the factor order sets the order of the models), 'method',
+'pair_type' ('&quot;seed_pair&quot;' or '&quot;production_check&quot;'), 'similarity' and
+'covariance_penalty'.</p>
+</td></tr>
+<tr><td><code id="vec_band_thresholds">vec_band_thresholds</code></td>
+<td>
+<p>Numeric vector. The band thresholds, drawn as dashed lines.</p>
+</td></tr>
+<tr><td><code id="vec_penalty_colours">vec_penalty_colours</code></td>
+<td>
+<p>Named character vector of colours, with one name per value of
+'covariance_penalty' in the data.</p>
+</td></tr>
+<tr><td><code id="vec_method_labels">vec_method_labels</code></td>
+<td>
+<p>Named character vector of facet labels (names are the values of
+'method'), or 'NULL' to use the values.</p>
+</td></tr>
+<tr><td><code id="jitter_seed">jitter_seed</code></td>
+<td>
+<p>Integer scalar. The seed of the vertical jitter of the seed-pair points,
+so that the figure is reproducible.</p>
+</td></tr>
+<tr><td><code id="base_size">base_size</code></td>
+<td>
+<p>Positive number. The base font size in points, passed to
+[build_manuscript_theme()].</p>
+</td></tr>
+</table>
+
+
+<h3>Value</h3>
+
+<p>A 'ggplot' object (not saved), with one facet per method, in the shared
+manuscript theme.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[plot_association_ceiling_corrected_decay()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+plot_association_ceiling_replicates(
+  data_replicate_pairs = data_replicate_pairs,
+  vec_band_thresholds = c(0.65, 0.85),
+  vec_penalty_colours = c(unpenalised = "#332288", penalised = "#DDCC77"),
+  vec_method_labels = c(union_zero = "All taxa, absent = 0"),
+  jitter_seed = 900723L
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

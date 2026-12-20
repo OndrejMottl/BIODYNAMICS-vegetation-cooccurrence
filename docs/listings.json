@@ -281,6 +281,8 @@
       "/Documentation/Website/Documentation/Functions/muffle_package_version_warning.html",
       "/Documentation/Website/Documentation/Functions/normalise_coordinates.html",
       "/Documentation/Website/Documentation/Functions/plot_anova_components_by_age.html",
+      "/Documentation/Website/Documentation/Functions/plot_association_ceiling_corrected_decay.html",
+      "/Documentation/Website/Documentation/Functions/plot_association_ceiling_replicates.html",
       "/Documentation/Website/Documentation/Functions/plot_association_decay.html",
       "/Documentation/Website/Documentation/Functions/plot_association_exceedance.html",
       "/Documentation/Website/Documentation/Functions/plot_focal_trait_distribution.html",

@@ -32,7 +32,8 @@ that are new to the reference are added when declared as added.
   list_reference,
   list_profiles_new,
   data_declared_changes,
-  path_reference
+  path_reference,
+  verbose = TRUE
 )
 </code></pre>
 
@@ -60,6 +61,11 @@ profile named in 'profile_id' as added; '*' is not allowed with it.</p>
 <tr><td><code id="path_reference">path_reference</code></td>
 <td>
 <p>File to write the updated reference to.</p>
+</td></tr>
+<tr><td><code id="verbose">verbose</code></td>
+<td>
+<p>Logical scalar. Report the number of applied differences and added
+profiles (default 'TRUE').</p>
 </td></tr>
 </table>
 

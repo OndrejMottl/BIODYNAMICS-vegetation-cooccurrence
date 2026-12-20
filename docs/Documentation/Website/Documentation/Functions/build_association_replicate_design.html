@@ -1836,6 +1836,18 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container">
+  <a href="../../../../Documentation/Website/Documentation/Functions/plot_association_ceiling_corrected_decay.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">plot_association_ceiling_corrected_decay()</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
+  <a href="../../../../Documentation/Website/Documentation/Functions/plot_association_ceiling_replicates.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">plot_association_ceiling_replicates()</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
   <a href="../../../../Documentation/Website/Documentation/Functions/plot_association_decay.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">plot_association_decay()</span></a>
   </div>
@@ -3172,7 +3184,7 @@ Details
 The replicate identifier is ’&lt;source_model_id&gt;__seed_&lt;seed&gt;‘,’&lt;source_model_id&gt;__production_seed_&lt;seed&gt;’ or ’&lt;source_model_id&gt;__subset_&lt;percent&gt;_&lt;seed&gt;’, with the subset fraction as a three-digit percentage. A taxon-subset refit uses its subset seed both for the draw of the taxa and for the fit. The replicate seeds, the subset seeds and the production seed must all differ, so that no refit repeats another.
 </p>
 <p>
-The model route names the production targets that are read: the main route reads ‘data_sjsdm_regularization_selection_for_fit_&lt;suffix&gt;’ and ‘mod_jsdm_selected_&lt;suffix&gt;’; the low-coverage route (temporal slices fitted without their own cross-validation, issue #231) reads ‘data_low_coverage_regularization_selection_&lt;suffix&gt;’ and ‘mod_low_coverage_jsdm_selected_&lt;suffix&gt;’.
+The model route names the production targets that are read: the main route reads ‘data_sjsdm_regularization_selection_for_fit_&lt;suffix&gt;’ and ‘mod_jsdm_selected_&lt;suffix&gt;’; the low-coverage route (temporal slices fitted without their own cross-validation) reads ‘data_low_coverage_regularization_selection_&lt;suffix&gt;’ and ‘mod_low_coverage_jsdm_selected_&lt;suffix&gt;’.
 </p>
 <h3 class="anchored">
 Value
