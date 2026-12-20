@@ -43,8 +43,8 @@ min_share_bootstrap_converged: Number between 0 and 1. A fit counts as
           draws converged.
 
 min_half_lives_spanned: Positive number. A fit counts as identifiable
-          only when the largest separation in the fit is at least this
-          many fitted half-lives.
+          only when the range of separations in the fit (largest minus
+          smallest) is at least this many fitted half-lives.
 
 Details:
 
@@ -54,9 +54,9 @@ Details:
      share means the intervals are too narrow. `flag_identifiable` is
      `TRUE` when the point fit converged, at least
      `min_share_bootstrap_converged` of the draws converged, and the
-     fit spans at least `min_half_lives_spanned` half-lives; it does
-     not use `flag_intervals_within_bounds`, which is reported
-     separately.
+     separations in the fit span at least `min_half_lives_spanned`
+     half-lives; it does not use `flag_intervals_within_bounds`, which
+     is reported separately.
 
      Interval and comparison columns are `NA` when the point fit or
      every draw failed, and the long-separation columns are `NA` (with
@@ -68,8 +68,9 @@ Value:
      `n_pairs_fit`; `s0`, `floor` and `half_life` with `_lwr_95` and
      `_upr_95` (2.5th and 97.5th percentiles over the converged draws);
      `n_bootstrap`, `n_bootstrap_converged` and
-     `share_bootstrap_converged`; `max_separation_fit` and
-     `n_half_lives_spanned` (`max_separation_fit / half_life`);
+     `share_bootstrap_converged`; `min_separation_fit`,
+     `max_separation_fit` and `n_half_lives_spanned`
+     (`(max_separation_fit - min_separation_fit) / half_life`);
      `flag_intervals_within_bounds` (the intervals of `s0` and `floor`
      lie within -1 to 1, the range of a similarity);
      `flag_identifiable`; `null_upr_95_mean` (mean null 97.5th

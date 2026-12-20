@@ -89,7 +89,7 @@ list_settings <-
   )
 
 n_workers <-
-  base::min(24L, parallelly::availableCores(omit = 2L))
+  base::min(24L, future::availableCores(omit = 2L))
 
 data_june_stores <-
   tibble::tibble(

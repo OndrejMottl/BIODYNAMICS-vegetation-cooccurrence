@@ -56,6 +56,7 @@ testthat::test_that(
         "n_bootstrap",
         "n_bootstrap_converged",
         "share_bootstrap_converged",
+        "min_separation_fit",
         "max_separation_fit",
         "n_half_lives_spanned",
         "flag_intervals_within_bounds",
@@ -84,10 +85,11 @@ testthat::test_that(
     testthat::expect_equal(dplyr::pull(res, n_pairs_long), 2L)
     testthat::expect_equal(dplyr::pull(res, fraction_exceeding_long), 0.5)
     testthat::expect_equal(dplyr::pull(res, share_bootstrap_converged), 0.8)
+    testthat::expect_equal(dplyr::pull(res, min_separation_fit), 2000)
     testthat::expect_equal(dplyr::pull(res, max_separation_fit), 15000)
     testthat::expect_equal(
       dplyr::pull(res, n_half_lives_spanned),
-      15000 / 2100
+      (15000 - 2000) / 2100
     )
     testthat::expect_true(dplyr::pull(res, flag_intervals_within_bounds))
     testthat::expect_false(dplyr::pull(res, flag_identifiable))

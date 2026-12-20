@@ -28,7 +28,8 @@
 #   tables to Outputs/Tables (pairs, comparability, decay summary,
 #   covariate models, null by lag bin, decay curves). Uses parallel
 #   workers for the permutation nulls and bootstrap fits; results do not
-#   depend on the number of workers.
+#   depend on the number of workers (the decay fits up to numerical
+#   precision).
 
 
 #----------------------------------------------------------#
@@ -70,7 +71,8 @@ tag_date <-
 #     version on lags of at least min_separation is reported beside it;
 #   - a decay counts as identifiable when at least
 #     min_share_bootstrap_converged of its bootstrap fits converge and its
-#     lags span at least min_half_lives_spanned half-lives;
+#     fitted lags span at least min_half_lives_spanned half-lives;
+#   - parallel work uses at most max_workers workers;
 #   - exceedance is summarised in lag bins (vec_lag_breaks) and in the long
 #     lag window vec_long_separation_range.
 list_settings <-
@@ -87,11 +89,15 @@ list_settings <-
     min_half_lives_spanned = 2,
     vec_long_separation_range = base::c(13500, 20000),
     vec_lag_breaks = base::seq(from = 0, to = 20000, by = 1000),
-    curve_step = 100
+    curve_step = 100,
+    max_workers = 24L
   )
 
 n_workers <-
-  base::min(24L, parallelly::availableCores(omit = 2L))
+  base::min(
+    purrr::chuck(list_settings, "max_workers"),
+    future::availableCores(omit = 2L)
+  )
 
 
 #----------------------------------------------------------#
@@ -421,6 +427,9 @@ data_temporal_decay_curve <-
   dplyr::select("continent_id", "slice_set", "method", "data_decay_curve") |>
   tidyr::unnest("data_decay_curve")
 
+# Pairs that share a slice are not independent, so only the bootstrap
+#   intervals are reported; the OLS standard errors, intervals and p-values
+#   are left out.
 data_temporal_covariate_summary <-
   data_temporal_covariates |>
   dplyr::select(
@@ -432,12 +441,7 @@ data_temporal_covariate_summary <-
     "data_covariate_summary"
   ) |>
   tidyr::unnest("data_covariate_summary") |>
-  dplyr::rename(
-    lwr_95_ols = "lwr_95",
-    upr_95_ols = "upr_95",
-    p_value_ols = "p_value",
-    std_error_ols = "std_error"
-  )
+  dplyr::select(-"std_error", -"p_value", -"lwr_95", -"upr_95")
 
 data_temporal_null_by_lag <-
   data_temporal_similarity_sets |>

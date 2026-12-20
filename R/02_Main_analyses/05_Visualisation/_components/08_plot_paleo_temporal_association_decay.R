@@ -184,7 +184,7 @@ text_identifiability_rule <-
   stringr::str_c(
     "A decay counts as identifiable when at least ",
     base::round(100 * value_min_share_converged),
-    "% of its bootstrap fits converge and its lags span at least ",
+    "% of its bootstrap fits converge and its fitted lags span at least ",
     value_min_half_lives,
     " half-lives."
   )
@@ -257,7 +257,7 @@ data_decay_unidentifiable <-
       .data[["n_bootstrap_converged"]],
       " of ",
       .data[["n_bootstrap"]],
-      " fits converged; lags span ",
+      " fits converged; fitted lags span ",
       base::format(
         base::round(.data[["n_half_lives_spanned"]], digits = 1),
         nsmall = 1

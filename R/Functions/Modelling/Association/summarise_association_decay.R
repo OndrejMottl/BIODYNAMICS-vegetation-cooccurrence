@@ -22,15 +22,17 @@
 #' Number between 0 and 1. A fit counts as identifiable only when at
 #' least this share of the bootstrap draws converged.
 #' @param min_half_lives_spanned
-#' Positive number. A fit counts as identifiable only when the largest
-#' separation in the fit is at least this many fitted half-lives.
+#' Positive number. A fit counts as identifiable only when the range of
+#' separations in the fit (largest minus smallest) is at least this many
+#' fitted half-lives.
 #' @return
 #' A one-row tibble with `n_pairs` (pairs with a similarity),
 #' `n_pairs_fit`; `s0`, `floor` and `half_life` with `_lwr_95` and
 #' `_upr_95` (2.5th and 97.5th percentiles over the converged draws);
 #' `n_bootstrap`, `n_bootstrap_converged` and `share_bootstrap_converged`;
-#' `max_separation_fit` and `n_half_lives_spanned`
-#' (`max_separation_fit / half_life`); `flag_intervals_within_bounds`
+#' `min_separation_fit`, `max_separation_fit` and `n_half_lives_spanned`
+#' (`(max_separation_fit - min_separation_fit) / half_life`);
+#' `flag_intervals_within_bounds`
 #' (the intervals of `s0` and `floor` lie within -1 to 1, the range of a
 #' similarity); `flag_identifiable`; `null_upr_95_mean` (mean null 97.5th
 #' percentile over the pairs in the fit); `flag_floor_above_null`
@@ -42,9 +44,9 @@
 #' or the separations are short, so a low converged share means the
 #' intervals are too narrow. `flag_identifiable` is `TRUE` when the point
 #' fit converged, at least `min_share_bootstrap_converged` of the draws
-#' converged, and the fit spans at least `min_half_lives_spanned`
-#' half-lives; it does not use `flag_intervals_within_bounds`, which is
-#' reported separately.
+#' converged, and the separations in the fit span at least
+#' `min_half_lives_spanned` half-lives; it does not use
+#' `flag_intervals_within_bounds`, which is reported separately.
 #'
 #' Interval and comparison columns are `NA` when the point fit or every
 #' draw failed, and the long-separation columns are `NA` (with
@@ -209,13 +211,13 @@ summarise_association_decay <- function(
   n_pairs_long <-
     base::nrow(data_pairs_long)
 
-  value_max_separation_fit <-
+  vec_separation_range_fit <-
     if (
       base::nrow(data_pairs_fit) > 0L
     ) {
-      base::max(dplyr::pull(data_pairs_fit, "separation"))
+      base::range(dplyr::pull(data_pairs_fit, "separation"))
     } else {
-      NA_real_
+      base::c(NA_real_, NA_real_)
     }
 
   res <-
@@ -232,8 +234,10 @@ summarise_association_decay <- function(
         true = n_bootstrap_converged / .data[["n_bootstrap"]],
         false = NA_real_
       ),
-      max_separation_fit = value_max_separation_fit,
-      n_half_lives_spanned = .data[["max_separation_fit"]] /
+      min_separation_fit = vec_separation_range_fit[[1]],
+      max_separation_fit = vec_separation_range_fit[[2]],
+      n_half_lives_spanned = (.data[["max_separation_fit"]] -
+        .data[["min_separation_fit"]]) /
         .data[["half_life"]],
       flag_intervals_within_bounds = .data[["s0_lwr_95"]] >= -1 &
         .data[["s0_upr_95"]] <= 1 &
