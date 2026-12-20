@@ -3,7 +3,7 @@
 #' Compares, per model, subset fraction and method, the similarity of the
 #' taxon-subset refits to the full seed replicates with the ceiling of the
 #' seed replicates on the same retained taxa, and applies the matrix-size
-#' rule frozen in issue #184.
+#' rule frozen before the replicate refits were run.
 #' @param data_subset_similarity
 #' A data frame from [compute_association_subset_similarity()].
 #' @param tolerance

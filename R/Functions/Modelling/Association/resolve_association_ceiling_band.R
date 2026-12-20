@@ -1,8 +1,8 @@
 #' @title Resolve the Band of a Reproducibility Ceiling
 #' @description
 #' Assigns a reproducibility ceiling (the median similarity of seed
-#' replicates of the same model) to the decision band frozen in issue
-#' #184.
+#' replicates of the same model) to the decision band frozen before the
+#' replicate refits were run.
 #' @param vec_ceiling
 #' Numeric vector of ceilings (median replicate similarities); `NA`
 #' allowed.

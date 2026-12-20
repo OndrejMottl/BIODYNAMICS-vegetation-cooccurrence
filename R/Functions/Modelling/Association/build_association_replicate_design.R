@@ -35,7 +35,7 @@
 #' The model route names the production targets that are read: the main
 #' route reads `data_sjsdm_regularization_selection_for_fit_<suffix>` and
 #' `mod_jsdm_selected_<suffix>`; the low-coverage route (temporal slices
-#' fitted without their own cross-validation, issue #231) reads
+#' fitted without their own cross-validation) reads
 #' `data_low_coverage_regularization_selection_<suffix>` and
 #' `mod_low_coverage_jsdm_selected_<suffix>`.
 #' @seealso [fit_association_replicate_model()]

@@ -11,7 +11,7 @@
 #
 #----------------------------------------------------------#
 # Refits production fossil-pollen sjSDM models with new seeds and on taxon
-#   subsets (issue #184), with identical data, regularisation and fitting
+#   subsets, with identical data, regularisation and fitting
 #   budget, and measures how similar the residual association matrices of
 #   fits of the same data are. The production stores are only read; every
 #   refit is stored here.

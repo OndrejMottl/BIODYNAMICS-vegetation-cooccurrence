@@ -3,7 +3,7 @@
 #
 #                 Vegetation Co-occurrence
 #
-#      Run the reproducibility-ceiling refits (issue #184)
+#          Run the reproducibility-ceiling refits
 #
 #
 #                       O. Mottl

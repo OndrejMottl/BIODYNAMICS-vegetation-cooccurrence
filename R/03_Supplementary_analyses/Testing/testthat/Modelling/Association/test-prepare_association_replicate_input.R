@@ -87,7 +87,8 @@ testthat::test_that(
       ]]
 
     base::set.seed(900723)
-    value_expected <- stats::runif(1L)
+    value_expected <-
+      stats::runif(1L)
 
     base::set.seed(900723)
     res <-
@@ -97,7 +98,8 @@ testthat::test_that(
         subset_seed = 11L,
         min_n_taxa = 5L
       )
-    value_after <- stats::runif(1L)
+    value_after <-
+      stats::runif(1L)
 
     testthat::expect_equal(value_after, value_expected)
   }

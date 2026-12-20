@@ -4,7 +4,8 @@ testthat::test_that(
     list_store <-
       build_association_replicate_store_fixture()
 
-    vec_names_read <- base::character()
+    vec_names_read <-
+      base::character()
 
     data_design <-
       tibble::tibble(

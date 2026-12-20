@@ -2,7 +2,7 @@
 
 ## Purpose and backstory
 
-The residual association matrices of the fitted `{sjSDM}` models are compared across time slices, spatial extents and levels of organisation. Two fits of identical data need not give the same matrix: the covariance is estimated by stochastic optimisation and can be shrunk by a penalty. This workflow measures that reproducibility ceiling (issue #184). It refits production fossil-pollen models with new seeds and on random 50 % and 75 % taxon subsets, with identical data, regularisation and fitting budget, and compares the matrices with the similarity statistics of the temporal analysis (issue #183).
+The residual association matrices of the fitted `{sjSDM}` models are compared across time slices, spatial extents and levels of organisation. Two fits of identical data need not give the same matrix: the covariance is estimated by stochastic optimisation and can be shrunk by a penalty. This workflow measures that reproducibility ceiling ([#184]). It refits production fossil-pollen models with new seeds and on random 50 % and 75 % taxon subsets, with identical data, regularisation and fitting budget, and compares the matrices with the similarity statistics of the temporal analysis ([#183]): `union_zero` (all taxa, absent pairs set to 0) and `shared` (shared taxa only). The `rarefied` statistic is not measured here.
 
 The models were agreed on 20 Dec 2026:
 
@@ -10,7 +10,7 @@ The models were agreed on 20 Dec 2026:
 - **Penalised contrast:** Europe and North America 14 ka.
 - **Spatial genus models:** local `eu_r005_l006`, regional `eu_r005` and continental Europe.
 
-The decision bands and the matrix-size rule were frozen in issue #184 before any refit was inspected.
+The decision bands and the matrix-size rule were frozen in [#184] before any refit was inspected.
 
 ## Status and entry point
 
@@ -48,7 +48,7 @@ The store `Data/targets/paleo_association_ceiling/pipeline_paleo_association_cei
 - **Ceiling per model and pooled:** the median similarity of two converged seed replicates of the same model, with its range. It also gives the refit with the production seed against the stored production model (a check that the refit path reproduces the production fit) and the decision band.
 - **Matrix-size summary:** the similarity of taxon-subset refits to the full seed replicates on the retained taxa, against the ceiling on the same taxa, and the 0.05 rule.
 
-The paper-level verdict is the pooled ceiling of the unpenalised temporal slices of each continent on the `union_zero` statistic:
+The paper-level verdict is the pooled ceiling of each continent: the median of all converged seed-pair similarities, pooled across the unpenalised temporal slices of that continent, on the `union_zero` statistic (`shared` is reported alongside):
 
 | Ceiling | Band | Meaning |
 | --- | --- | --- |
@@ -56,9 +56,9 @@ The paper-level verdict is the pooled ceiling of the unpenalised temporal slices
 | 0.65–0.85 | `usable` | Ceiling correction is mandatory and every claim is relative to the ceiling. |
 | ≤ 0.65 | `noise_dominated` | The decay paper is not supported. |
 
-The penalised slices have near-identity matrices (issue #238). Their ceiling is a labelled contrast, not part of the verdict.
+The penalised slices have near-identity matrices ([#238]). Their ceiling is a labelled contrast, not part of the verdict.
 
-`analyse_association_ceiling.R` writes `Outputs/Tables/paleo_association_ceiling_*_<date>.csv` and figures in `Outputs/Figures/Association_ceiling/`. The ceiling-corrected decay applies only to the slices without a covariance penalty:
+`analyse_association_ceiling.R` writes `Outputs/Tables/paleo_association_ceiling_*_<date>.csv` and figures in `Outputs/Figures/Association_ceiling/`. The ceiling-corrected decay applies only to the slices without a covariance penalty, and only to the `union_zero` and `shared` statistics, which have a measured ceiling:
 
 - Each pair is divided by the square root of the product of its two ceilings.
 - Ceilings of slices that were not replicated are interpolated linearly in log(site count) between the replicated slices of the continent, and held at the nearest measured value outside that range.
@@ -66,4 +66,9 @@ The penalised slices have near-identity matrices (issue #238). Their ceiling is 
 
 ## Regeneration and retirement
 
-Rerun the full stage only when the production models of the listed slices or units are refitted. A run with the same production stores reuses its store. Retire the workflow when the manuscript is submitted, or when issue #184's decision record no longer depends on it. Related: issue #184, issue #183, issue #238, issue #186.
+Rerun the full stage only when the production models of the listed slices or units are refitted. A run with the same production stores reuses its store. Retire the workflow when the manuscript is submitted, or when the decision record of [#184] no longer depends on it. Related: [#184], [#183], [#238], [#186].
+
+[#183]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/183
+[#184]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/184
+[#186]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/186
+[#238]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/238
