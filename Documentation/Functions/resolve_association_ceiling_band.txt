@@ -1,0 +1,48 @@
+Resolve the Band of a Reproducibility Ceiling
+
+Description:
+
+     Assigns a reproducibility ceiling (the median similarity of seed
+     replicates of the same model) to the decision band frozen before
+     the replicate refits were run.
+
+Usage:
+
+     resolve_association_ceiling_band(
+       vec_ceiling,
+       threshold_sound = 0.85,
+       threshold_noise = 0.65
+     )
+
+Arguments:
+
+vec_ceiling: Numeric vector of ceilings (median replicate
+          similarities); `NA` allowed.
+
+threshold_sound: Numeric scalar. A ceiling at or above it is `"sound"`.
+          Default `0.85`.
+
+threshold_noise: Numeric scalar below `threshold_sound`. A ceiling at
+          or below it is `"noise_dominated"`. Default `0.65`.
+
+Details:
+
+     The bands and their meaning were frozen before any replicate
+     result was inspected; the thresholds are read from the
+     configuration.
+
+Value:
+
+     A character vector of the length of `vec_ceiling`: `"sound"`
+     (measurement sound, ceiling-corrected results are the main
+     analysis), `"usable"` (ceiling correction mandatory) or
+     `"noise_dominated"` (the decay is not supported); `NA` for a
+     missing ceiling.
+
+See Also:
+
+     [summarise_association_ceiling()]
+
+Examples:
+
+     resolve_association_ceiling_band(vec_ceiling = c(0.9, 0.7, 0.5))

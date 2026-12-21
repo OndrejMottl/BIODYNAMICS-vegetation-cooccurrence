@@ -65,7 +65,9 @@ when the file is missing.</p>
 supplied, declared differences are accepted and the updated reference is
 written below 'path_destination_root' with
 [save_configuration_profile_reference()]; undeclared differences still
-abort.</p>
+abort. A generated profile that is not in the reference is accepted only
+when the file declares it with the key path '&lt;profile&gt;'; a profile of the
+reference that is no longer generated always aborts.</p>
 </td></tr>
 </table>
 

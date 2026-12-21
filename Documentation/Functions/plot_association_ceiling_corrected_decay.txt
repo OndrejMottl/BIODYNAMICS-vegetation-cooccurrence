@@ -1,0 +1,71 @@
+Plot Uncorrected and Ceiling-Corrected Association Decay
+
+Description:
+
+     Draws, per continent, the similarity of time-slice pairs against
+     their separation on both scales (uncorrected and divided by the
+     reproducibility ceiling), told apart by colour and shape, with the
+     decay curve fitted to the corrected similarity and its 95
+
+Usage:
+
+     plot_association_ceiling_corrected_decay(
+       data_pairs,
+       data_decay_curve,
+       vec_facet_labels = NULL,
+       separation_divisor = 1,
+       separation_label = "Separation",
+       similarity_label = "Similarity",
+       caption = NULL,
+       base_size = 9
+     )
+
+Arguments:
+
+data_pairs: A table with one row per pair and scale and the columns
+          `continent_id`, `separation`, `similarity_scale`
+          (`"uncorrected"` or `"ceiling_corrected"`) and `similarity`.
+
+data_decay_curve: A table with the columns `continent_id`,
+          `separation`, `similarity_fitted`, `lwr_95` and `upr_95`.
+
+vec_facet_labels: Named character vector of facet labels (names are the
+          values of `continent_id`), or `NULL` to use the values.
+
+separation_divisor: Positive number. Separations are divided by it on
+          the axis.
+
+separation_label: Character scalar. The axis title for the separation.
+
+similarity_label: Character scalar. The axis title for the similarity.
+
+ caption: Character scalar or `NULL` (default). The figure caption, for
+          example naming the continents whose decay is not
+          identifiable.
+
+base_size: Positive number. The base font size in points, passed to
+          [build_manuscript_theme()].
+
+Value:
+
+     A `ggplot` object (not saved), with one facet per continent, in
+     the shared manuscript theme.
+
+See Also:
+
+     [plot_association_ceiling_replicates()],
+     [plot_association_decay()]
+
+Examples:
+
+     ## Not run:
+
+     plot_association_ceiling_corrected_decay(
+       data_pairs = data_pairs,
+       data_decay_curve = data_decay_curve,
+       vec_facet_labels = c(europe = "Europe"),
+       separation_divisor = 1000,
+       separation_label = "Lag between time slices (kyr)",
+       similarity_label = "Similarity, all taxa, absent = 0"
+     )
+     ## End(Not run)

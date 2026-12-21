@@ -1,0 +1,193 @@
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Reproducibility ceiling of fitted association matrices:
+#   refits of production fossil-pollen models with new seeds and on taxon
+#   subsets. The production stores are only read; the refits go into this
+#   profile's own store. Slices and units are the ones agreed on
+#   2026-12-20: covariance-unpenalised slices (dense and sparse), two
+#   penalised slices as a labelled contrast, and one genus model per
+#   spatial tier (local eu_r005_l006 replaces the penalised eu_r005_l010).
+project_paleo_association_ceiling:
+  target_store: Data/targets/paleo_association_ceiling
+  continent_id: "europe"
+  association_ceiling:
+    seeds: !expr c(900724L, 900725L, 900726L, 900727L, 900728L, 900729L, 900730L, 900731L, 900732L, 900733L)
+    production_seed: 900723
+    taxon_subset:
+      fractions: !expr c(0.5, 0.75)
+      seeds: !expr c(900811L, 900812L, 900813L)
+    min_n_taxa: 10
+    # Frozen on 2026-12-20, before any replicate was inspected.
+    #   The paper-level verdict is the median ceiling of the unpenalised
+    #   temporal slices per continent on the decision statistic.
+    decision_rule:
+      statistic: "union_zero"
+      threshold_sound: 0.85
+      threshold_noise: 0.65
+      matrix_size_tolerance: 0.05
+    # Identical to the temporal association analysis.
+    similarity:
+      methods: !expr c("union_zero", "shared")
+      min_shared_taxa: 10
+      n_permutations: 999
+      seed: 1234
+    # Thresholds of diagnose_jsdm_convergence() on the loss tail.
+    convergence:
+      max_linear_trend_slope: 0.01
+      max_median_diff: 1
+    models:
+      temporal_europe_6000:
+        model_family: "paleo_temporal"
+        continent_id: "europe"
+        tier: "temporal"
+        unit_id: "europe"
+        age: 6000
+        store_path: "Data/targets/paleo_temporal_europe/pipeline_paleo_temporal"
+        target_suffix: "timeslice_6000"
+        config_target_name: "config_model_fitting"
+        model_route: "main"
+        covariance_penalty: "unpenalised"
+        n_seed_replicates: 10
+        flag_taxon_subsets: true
+      temporal_europe_12000:
+        model_family: "paleo_temporal"
+        continent_id: "europe"
+        tier: "temporal"
+        unit_id: "europe"
+        age: 12000
+        store_path: "Data/targets/paleo_temporal_europe/pipeline_paleo_temporal"
+        target_suffix: "timeslice_12000"
+        config_target_name: "config_model_fitting"
+        model_route: "main"
+        covariance_penalty: "unpenalised"
+        n_seed_replicates: 10
+        flag_taxon_subsets: true
+      temporal_europe_17000:
+        model_family: "paleo_temporal"
+        continent_id: "europe"
+        tier: "temporal"
+        unit_id: "europe"
+        age: 17000
+        store_path: "Data/targets/paleo_temporal_europe/pipeline_paleo_temporal"
+        target_suffix: "timeslice_17000"
+        config_target_name: "config_model_fitting"
+        model_route: "low_coverage"
+        covariance_penalty: "unpenalised"
+        n_seed_replicates: 10
+        flag_taxon_subsets: true
+      temporal_america_6000:
+        model_family: "paleo_temporal"
+        continent_id: "america"
+        tier: "temporal"
+        unit_id: "america"
+        age: 6000
+        store_path: "Data/targets/paleo_temporal_america/pipeline_paleo_temporal"
+        target_suffix: "timeslice_6000"
+        config_target_name: "config_model_fitting"
+        model_route: "main"
+        covariance_penalty: "unpenalised"
+        n_seed_replicates: 10
+        flag_taxon_subsets: true
+      temporal_america_12000:
+        model_family: "paleo_temporal"
+        continent_id: "america"
+        tier: "temporal"
+        unit_id: "america"
+        age: 12000
+        store_path: "Data/targets/paleo_temporal_america/pipeline_paleo_temporal"
+        target_suffix: "timeslice_12000"
+        config_target_name: "config_model_fitting"
+        model_route: "main"
+        covariance_penalty: "unpenalised"
+        n_seed_replicates: 10
+        flag_taxon_subsets: true
+      temporal_europe_14000:
+        model_family: "paleo_temporal"
+        continent_id: "europe"
+        tier: "temporal"
+        unit_id: "europe"
+        age: 14000
+        store_path: "Data/targets/paleo_temporal_europe/pipeline_paleo_temporal"
+        target_suffix: "timeslice_14000"
+        config_target_name: "config_model_fitting"
+        model_route: "main"
+        covariance_penalty: "penalised"
+        n_seed_replicates: 5
+        flag_taxon_subsets: false
+      temporal_america_14000:
+        model_family: "paleo_temporal"
+        continent_id: "america"
+        tier: "temporal"
+        unit_id: "america"
+        age: 14000
+        store_path: "Data/targets/paleo_temporal_america/pipeline_paleo_temporal"
+        target_suffix: "timeslice_14000"
+        config_target_name: "config_model_fitting"
+        model_route: "main"
+        covariance_penalty: "penalised"
+        n_seed_replicates: 5
+        flag_taxon_subsets: false
+      spatial_local_eu_r005_l006:
+        model_family: "paleo_spatial"
+        continent_id: "europe"
+        tier: "local"
+        unit_id: "eu_r005_l006"
+        age: ~
+        store_path: "Data/targets/paleo_spatial_local/eu_r005_l006/pipeline_paleo_spatial_resolution"
+        target_suffix: "genus"
+        config_target_name: "config_model_fitting_genus"
+        model_route: "main"
+        covariance_penalty: "unpenalised"
+        n_seed_replicates: 10
+        flag_taxon_subsets: false
+      spatial_regional_eu_r005:
+        model_family: "paleo_spatial"
+        continent_id: "europe"
+        tier: "regional"
+        unit_id: "eu_r005"
+        age: ~
+        store_path: "Data/targets/paleo_spatial_regional/eu_r005/pipeline_paleo_spatial_resolution"
+        target_suffix: "genus"
+        config_target_name: "config_model_fitting_genus"
+        model_route: "main"
+        covariance_penalty: "unpenalised"
+        n_seed_replicates: 10
+        flag_taxon_subsets: false
+      spatial_continental_europe:
+        model_family: "paleo_spatial"
+        continent_id: "europe"
+        tier: "continental"
+        unit_id: "europe"
+        age: ~
+        store_path: "Data/targets/paleo_spatial_continental/europe/pipeline_paleo_spatial_resolution"
+        target_suffix: "genus"
+        config_target_name: "config_model_fitting_genus"
+        model_route: "main"
+        covariance_penalty: "unpenalised"
+        n_seed_replicates: 10
+        flag_taxon_subsets: false
+  # Settings of analyse_association_ceiling.R, outside the
+  #   association_ceiling block so that the refit pipeline does not depend
+  #   on them. The decay settings are those of the temporal association
+  #   analysis (synthesis component 06).
+  association_ceiling_analysis:
+    decay:
+      n_bootstrap: 999
+      seed: 1234
+      min_separation: 2000
+      min_share_bootstrap_converged: 0.9
+      min_half_lives_spanned: 2
+      long_separation_range: !expr c(13500, 20000)
+      curve_step: 100
+    figure_jitter_seed: 900723
+  _profile:
+    role: main
+    status: active
+    selectable: true
+    pipeline: paleo_association_ceiling
+    description: "Seed and taxon-subset refits of fossil-pollen models for the reproducibility ceiling of association matrices."
+    related_issue: 184
+    retirement: ~
+    supported_runners:
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ceiling/run_association_ceiling.R

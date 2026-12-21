@@ -1,0 +1,56 @@
+Summarise Whether Association Estimates Depend on Matrix Size
+
+Description:
+
+     Compares, per model, subset fraction and method, the similarity of
+     the taxon-subset refits to the full seed replicates with the
+     ceiling of the seed replicates on the same retained taxa, and
+     applies the matrix-size rule frozen before the replicate refits
+     were run.
+
+Usage:
+
+     summarise_association_matrix_size_effect(
+       data_subset_similarity,
+       tolerance = 0.05
+     )
+
+Arguments:
+
+data_subset_similarity: A data frame from
+          [compute_association_subset_similarity()].
+
+tolerance: Positive number. The estimator counts as independent of
+          matrix size when the subset similarity lies at most
+          `tolerance` below the ceiling. Default `0.05`.
+
+Details:
+
+     Under the frozen rule, a difference more than `tolerance` below
+     the ceiling makes log(minimum taxa of the pair) a mandatory
+     covariate on every axis, and restricts the nested-extent and
+     fossil-modern tests to pairs within a factor of 2 in taxon number
+     (or to the subset-corrected similarity).
+
+Value:
+
+     A tibble with one row per `source_model_id`, `subset_fraction` and
+     `method` and the columns `n_subset_fits`, `n_retained_taxa_min`,
+     `subset_similarity_median` (median over every subset refit and
+     seed replicate), `ceiling_retained_median` (median over every two
+     seed replicates on the retained taxa of every subset),
+     `difference_from_ceiling` (subset minus ceiling) and
+     `flag_within_tolerance`.
+
+See Also:
+
+     [compute_association_subset_similarity()]
+
+Examples:
+
+     ## Not run:
+
+     summarise_association_matrix_size_effect(
+       data_subset_similarity = data_association_subset_similarity
+     )
+     ## End(Not run)

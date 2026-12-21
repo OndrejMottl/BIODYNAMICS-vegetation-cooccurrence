@@ -28,8 +28,10 @@ vec_inspected_store_paths: Relative paths of every store inspected in
 Details:
 
      A ledger row covers a blocking finding when the store paths are
-     equal and its `target_pattern` matches the whole target name.
-     Non-blocking findings are never covered and stay `informational`.
+     equal and its `target_pattern` matches the whole target name. A
+     `store_missing` finding has no target name; a row whose pattern
+     matches the empty string, such as `.*`, covers it. Non-blocking
+     findings are never covered and stay `informational`.
 
 Value:
 

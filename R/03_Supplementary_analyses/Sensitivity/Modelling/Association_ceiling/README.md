@@ -1,0 +1,76 @@
+# Reproducibility ceiling of association matrices
+
+## Purpose and backstory
+
+The residual association matrices of the fitted `{sjSDM}` models are compared across time slices, spatial extents and levels of organisation. Two fits of identical data need not give the same matrix: the covariance is estimated by stochastic optimisation and can be shrunk by a penalty. This workflow measures that reproducibility ceiling ([#184]). It refits production fossil-pollen models with new seeds and on random 50 % and 75 % taxon subsets, with identical data, regularisation and fitting budget, and compares the matrices with the similarity statistics of the temporal analysis ([#183]): `union_zero` (all taxa, absent pairs set to 0) and `shared` (shared taxa only). The `rarefied` statistic is not measured here.
+
+The models were agreed on 20 Dec 2026:
+
+- **Temporal slices without a covariance penalty:** Europe 6, 12 and 17 cal ka BP (17 cal ka BP is a low-coverage model) and North America 6 and 12 cal ka BP.
+- **Penalised contrast:** Europe and North America 14 cal ka BP.
+- **Spatial genus models:** local `eu_r005_l006`, regional `eu_r005` and continental Europe.
+
+The decision bands and the matrix-size rule were frozen in [#184] before any refit was inspected.
+
+## Status and entry point
+
+Status: active sensitivity workflow for the Round 1 results skeleton.
+
+Supported entry points:
+
+- `run_association_ceiling.R` runs the refits, with the stage as its argument: `manifest` (default, fits nothing), `smoke` (one European slice) or `full` (about 130 GPU fits, about 2 h).
+- `analyse_association_ceiling.R` writes the tables and figures from the full store, and the ceiling-corrected temporal half-life.
+
+Run from the repository root with the pinned R:
+
+```powershell
+rig run -r 4.5.1 R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ceiling/run_association_ceiling.R smoke
+rig run -r 4.5.1 R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ceiling/run_association_ceiling.R full
+rig run -r 4.5.1 R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ceiling/analyse_association_ceiling.R
+```
+
+## Prerequisites and configuration
+
+The production stores of the fossil temporal (Europe, North America) and spatial genus models must exist. They are only read: the runner compares their metadata checksums before and after the run and stops on any change. The design lives in the `association_ceiling` block of the profiles `project_paleo_association_ceiling` (`Configuration/Profiles/Main/Paleo/association_ceiling.yml`) and `project_paleo_association_ceiling_smoke` (`Configuration/Profiles/Validation/association_ceiling_smoke.yml`). That block holds:
+
+- the models;
+- the seeds and the taxon-subset fractions;
+- the frozen decision rule;
+- the similarity settings;
+- the convergence thresholds.
+
+The full run needs the GPU and the `{sjSDM}` Python environment, and the go-ahead of the project lead.
+
+## Outputs and interpretation
+
+The store `Data/targets/paleo_association_ceiling/pipeline_paleo_association_ceiling` holds every refit as a record (residual correlation matrix, taxa, regularisation, convergence and fit time), the pairwise similarities, and three summaries:
+
+- **Ceiling per model and pooled:** the median similarity of two converged seed replicates of the same model, with its range. It also gives the refit with the production seed against the stored production model (a check that the refit path reproduces the production fit) and the decision band.
+- **Matrix-size summary:** the similarity of taxon-subset refits to the full seed replicates on the retained taxa, against the ceiling on the same taxa, and the 0.05 rule.
+
+The paper-level verdict is the pooled ceiling of each continent: the median of all converged seed-pair similarities, pooled across the unpenalised temporal slices of that continent, on the `union_zero` statistic (`shared` is reported alongside):
+
+| Ceiling | Band | Meaning |
+| --- | --- | --- |
+| ≥ 0.85 | `sound` | Ceiling-corrected results are the main analysis. |
+| 0.65–0.85 | `usable` | Ceiling correction is mandatory and every claim is relative to the ceiling. |
+| ≤ 0.65 | `noise_dominated` | The decay paper is not supported. |
+
+The penalised slices have near-identity matrices ([#238]). Their ceiling is a labelled contrast, not part of the verdict.
+
+`analyse_association_ceiling.R` writes `Outputs/Tables/paleo_association_ceiling_*_<date>.csv` and figures in `Outputs/Figures/Association_ceiling/`. The ceiling-corrected decay applies only to the slices without a covariance penalty, and only to the `union_zero` and `shared` statistics, which have a measured ceiling:
+
+- Each pair is divided by the square root of the product of its two ceilings.
+- Ceilings of slices that were not replicated are interpolated linearly in log(site count) between the replicated slices of the continent, and held at the nearest measured value outside that range.
+- Ceiling uncertainty is reported as a range but not propagated.
+
+## Regeneration and retirement
+
+Rerun the full stage only when the production models of the listed slices or units are refitted. The refit store does not track the production stores: the refits read them inside their commands, so a plain rerun after a production refit would skip every refit as up to date and keep the old matrices (the production-seed check would still show 1, because both sides would be old). Before such a rerun, remove the refit store with `targets::tar_destroy(store = "Data/targets/paleo_association_ceiling/pipeline_paleo_association_ceiling")`, then run the full stage. A run with unchanged production stores reuses its store. If a refit fails, the other refits go on, the runner lists the failed targets, and a rerun reuses every finished refit. Retire the workflow when the manuscript is submitted, or when the decision record of [#184] no longer depends on it. Related: [#184], [#183], [#238], [#186].
+
+<!-- Issue and pull-request links -->
+
+[#183]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/183
+[#184]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/184
+[#186]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/186
+[#238]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/238

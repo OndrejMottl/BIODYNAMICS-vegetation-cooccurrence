@@ -1,0 +1,121 @@
+<!DOCTYPE html><html><head><title>R: Plot Uncorrected and Ceiling-Corrected Association Decay</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>plot_association_ceiling_corrected_decay</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Plot Uncorrected and Ceiling-Corrected Association Decay</h2>
+
+<h3>Description</h3>
+
+<p>Draws, per continent, the similarity of time-slice pairs against their
+separation on both scales (uncorrected and divided by the
+reproducibility ceiling), told apart by colour and shape, with the
+decay curve fitted to the corrected similarity and its 95
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>plot_association_ceiling_corrected_decay(
+  data_pairs,
+  data_decay_curve,
+  vec_facet_labels = NULL,
+  separation_divisor = 1,
+  separation_label = "Separation",
+  similarity_label = "Similarity",
+  caption = NULL,
+  base_size = 9
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_pairs">data_pairs</code></td>
+<td>
+<p>A table with one row per pair and scale and the columns
+'continent_id', 'separation', 'similarity_scale' ('&quot;uncorrected&quot;' or
+'&quot;ceiling_corrected&quot;') and 'similarity'.</p>
+</td></tr>
+<tr><td><code id="data_decay_curve">data_decay_curve</code></td>
+<td>
+<p>A table with the columns 'continent_id', 'separation',
+'similarity_fitted', 'lwr_95' and 'upr_95'.</p>
+</td></tr>
+<tr><td><code id="vec_facet_labels">vec_facet_labels</code></td>
+<td>
+<p>Named character vector of facet labels (names are the values of
+'continent_id'), or 'NULL' to use the values.</p>
+</td></tr>
+<tr><td><code id="separation_divisor">separation_divisor</code></td>
+<td>
+<p>Positive number. Separations are divided by it on the axis.</p>
+</td></tr>
+<tr><td><code id="separation_label">separation_label</code></td>
+<td>
+<p>Character scalar. The axis title for the separation.</p>
+</td></tr>
+<tr><td><code id="similarity_label">similarity_label</code></td>
+<td>
+<p>Character scalar. The axis title for the similarity.</p>
+</td></tr>
+<tr><td><code id="caption">caption</code></td>
+<td>
+<p>Character scalar or 'NULL' (default). The figure caption, for example
+naming the continents whose decay is not identifiable.</p>
+</td></tr>
+<tr><td><code id="base_size">base_size</code></td>
+<td>
+<p>Positive number. The base font size in points, passed to
+[build_manuscript_theme()].</p>
+</td></tr>
+</table>
+
+
+<h3>Value</h3>
+
+<p>A 'ggplot' object (not saved), with one facet per continent, in the
+shared manuscript theme.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[plot_association_ceiling_replicates()],
+[plot_association_decay()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+plot_association_ceiling_corrected_decay(
+  data_pairs = data_pairs,
+  data_decay_curve = data_decay_curve,
+  vec_facet_labels = c(europe = "Europe"),
+  separation_divisor = 1000,
+  separation_label = "Lag between time slices (kyr)",
+  similarity_label = "Similarity, all taxa, absent = 0"
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -37,7 +37,10 @@ path_reference_changes: Optional path to the declared reference-changes
           accepted and the updated reference is written below
           `path_destination_root` with
           [save_configuration_profile_reference()]; undeclared
-          differences still abort.
+          differences still abort. A generated profile that is not in
+          the reference is accepted only when the file declares it with
+          the key path `<profile>`; a profile of the reference that is
+          no longer generated always aborts.
 
 Details:
 

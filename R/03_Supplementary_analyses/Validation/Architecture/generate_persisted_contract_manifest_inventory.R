@@ -104,7 +104,10 @@ data_pipeline_scripts <-
     "issue_138_paleo_spatial", "R/Pipelines/pipeline_paleo_spatial_resolution.R",
     "issue_138_modern_spatial", "R/Pipelines/pipeline_modern_spatial_resolution.R",
     "issue_138_paleo_temporal", "R/Pipelines/pipeline_paleo_temporal.R",
-    "issue_143_modern_spatial", "R/Pipelines/pipeline_modern_spatial_resolution.R"
+    "issue_143_modern_spatial",
+    "R/Pipelines/pipeline_modern_spatial_resolution.R",
+    "paleo_association_ceiling",
+    "R/Pipelines/pipeline_paleo_association_ceiling.R"
   )
 
 data_profile_scripts <-

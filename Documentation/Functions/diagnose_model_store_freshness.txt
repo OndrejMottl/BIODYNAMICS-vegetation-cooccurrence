@@ -17,7 +17,8 @@ Usage:
        network_function = targets::tar_network,
        outdated_function = targets::tar_outdated,
        read_target_function = targets::tar_read_raw,
-       load_metadata_function = targets::tar_meta
+       load_metadata_function = targets::tar_meta,
+       error_mode = "continue"
      )
 
 Arguments:
@@ -46,6 +47,13 @@ read_target_function: Injectable cached-target reader used for
 load_metadata_function: Injectable metadata reader returning `name` and
           `error` columns.
 
+error_mode: The pipeline's `error` option
+          (`targets::tar_option_get("error")` after the pipeline is
+          defined). Under `"null"` a failing target returns `NULL` and
+          downstream targets are built on that value by design, so
+          models downstream of a failing target are only flagged under
+          other modes.
+
 Details:
 
      The method mirrors [validate_sjsdm_cv_preparation_freshness()].
@@ -58,6 +66,35 @@ Details:
      genuinely outdated target still marks the named targets downstream
      of it. Targets downstream of errored targets that were never built
      are attributed to the error rather than reported as missing.
+
+     Under `error = "continue"` a target downstream of a failing target
+     can still be built from the last successful value of that target,
+     for example a model fitted on an eigenvector basis whose rebuild
+     now fails. Such a model, and every target built from it, rests on
+     a value that no longer holds and is reported as
+     `built_on_failed_upstream`. Built non-model targets downstream of
+     an error are not reported, as they cannot enter a result without a
+     model.
+
+     A unit is wholly infeasible when all its cached errors are
+     classified as expected, it holds no successfully built model
+     target (`mod_*`) other than models reported as
+     `built_on_failed_upstream`, and at least one registered root error
+     (an error that [classify_sjsdm_unit_pipeline_error()] accepts as
+     expected on its own) has no upstream target that is missing,
+     outdated, or a changed configuration. Cascade errors do not count
+     as roots, and an older root error with an outdated input does not
+     outweigh a root error on current inputs. In such a unit, a
+     missing, outdated or changed target whose downstream models
+     (`mod_*`) are all downstream of a root error on current inputs, or
+     have failed themselves, cannot enter any result and is reported as
+     `infeasible_unit_not_evaluated`. Other findings stay blocking: a
+     model on a branch that the failing check does not stop was simply
+     never built, and models built on a failing target stay reported.
+     When every root error has an outdated input, all findings stay
+     blocking, because the infeasibility verdict itself may be out of
+     date. A change to the code of the failing check itself is not
+     detected by this rule.
 
 Value:
 
@@ -79,8 +116,17 @@ Value:
           cached errors classified with
           [classify_sjsdm_unit_pipeline_error()].
 
+        * `built_on_failed_upstream`: a built model target (`mod_*`),
+          or a target built from one, downstream of a target that now
+          fails; `detail` names the failing upstream target(s).
+
         * `always_cued_not_evaluated` (not blocking): other always-cued
           targets, which `targets` reruns on every build by design.
+
+        * `infeasible_unit_not_evaluated` (not blocking): a
+          `missing_metadata`, `config_changed` or `outdated` target of
+          a wholly infeasible unit from which no model can be built
+          (see Details); `detail` holds the reason code.
 
 See Also:
 

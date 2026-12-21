@@ -1,0 +1,64 @@
+Plot the Reproducibility Ceiling of Association Matrices
+
+Description:
+
+     Draws, per model and similarity method, the similarity of every
+     two converged seed replicates (points, coloured by covariance
+     penalty), their median (bar), the refit with the production seed
+     against the production fit (cross), and the band thresholds of the
+     decision rule (dashed lines).
+
+Usage:
+
+     plot_association_ceiling_replicates(
+       data_replicate_pairs,
+       vec_band_thresholds,
+       vec_penalty_colours,
+       vec_method_labels = NULL,
+       jitter_seed,
+       base_size = 9
+     )
+
+Arguments:
+
+data_replicate_pairs: A table with one row per pair and the columns
+          `model_label` (character or factor; the factor order sets the
+          order of the models), `method`, `pair_type` (`"seed_pair"` or
+          `"production_check"`), `similarity` and `covariance_penalty`.
+
+vec_band_thresholds: Numeric vector. The band thresholds, drawn as
+          dashed lines.
+
+vec_penalty_colours: Named character vector of colours, with one name
+          per value of `covariance_penalty` in the data.
+
+vec_method_labels: Named character vector of facet labels (names are
+          the values of `method`), or `NULL` to use the values.
+
+jitter_seed: Integer scalar. The seed of the vertical jitter of the
+          seed-pair points, so that the figure is reproducible.
+
+base_size: Positive number. The base font size in points, passed to
+          [build_manuscript_theme()].
+
+Value:
+
+     A `ggplot` object (not saved), with one facet per method, in the
+     shared manuscript theme.
+
+See Also:
+
+     [plot_association_ceiling_corrected_decay()]
+
+Examples:
+
+     ## Not run:
+
+     plot_association_ceiling_replicates(
+       data_replicate_pairs = data_replicate_pairs,
+       vec_band_thresholds = c(0.65, 0.85),
+       vec_penalty_colours = c(unpenalised = "#332288", penalised = "#DDCC77"),
+       vec_method_labels = c(union_zero = "All taxa, absent = 0"),
+       jitter_seed = 900723L
+     )
+     ## End(Not run)

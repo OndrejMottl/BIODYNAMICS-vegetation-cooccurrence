@@ -21,7 +21,8 @@ function processMathHTML() {
 <h3>Description</h3>
 
 <p>Replaces the resolved profiles of the configuration semantic reference with
-new ones, but only when every difference was declared in advance.
+new ones, but only when every difference was declared in advance. Profiles
+that are new to the reference are added when declared as added.
 </p>
 
 
@@ -31,7 +32,8 @@ new ones, but only when every difference was declared in advance.
   list_reference,
   list_profiles_new,
   data_declared_changes,
-  path_reference
+  path_reference,
+  verbose = TRUE
 )
 </code></pre>
 
@@ -46,17 +48,24 @@ new ones, but only when every difference was declared in advance.
 <tr><td><code id="list_profiles_new">list_profiles_new</code></td>
 <td>
 <p>Named list of new resolved profiles, prepared exactly as the generator
-compares them with the reference.</p>
+compares them with the reference. It must hold every reference profile and
+may hold further, declared profiles.</p>
 </td></tr>
 <tr><td><code id="data_declared_changes">data_declared_changes</code></td>
 <td>
 <p>Data frame with columns 'change_id', 'profile_id', 'key_path', 'issue',
 and 'rationale'. 'profile_id' may be '*' to declare a change for every
-profile.</p>
+reference profile. A row whose 'key_path' is '&lt;profile&gt;' declares the
+profile named in 'profile_id' as added; '*' is not allowed with it.</p>
 </td></tr>
 <tr><td><code id="path_reference">path_reference</code></td>
 <td>
 <p>File to write the updated reference to.</p>
+</td></tr>
+<tr><td><code id="verbose">verbose</code></td>
+<td>
+<p>Logical scalar. Report the number of applied differences and added
+profiles (default 'TRUE').</p>
 </td></tr>
 </table>
 
@@ -70,6 +79,16 @@ keeps its structure: 'resolved_profiles', 'semantic_hashes' (SHA-256 of
 each profile), and 'aggregate_semantic_sha256' are recomputed as
 'create_configuration_profile_reference.R' defined them, and the applied
 differences are appended to 'revision_changes'.
+</p>
+<p>Profiles in 'list_profiles_new' but not in the reference are added after
+its profiles, in the order given, and each must be declared with a
+'&lt;profile&gt;' row (otherwise the function aborts naming it). A '&lt;profile&gt;'
+row for a profile that is already in the reference aborts, unless
+'revision_changes' records that profile as added by such a row (declared
+rows stay in the changes file after they were applied). Profiles of the
+reference that are missing from 'list_profiles_new' abort: removing a
+profile is not supported. Added profiles are not compared with any
+reference values, so only their '&lt;profile&gt;' row is needed.
 </p>
 
 
