@@ -5,7 +5,7 @@
 #   refits of production fossil-pollen models with new seeds and on taxon
 #   subsets. The production stores are only read; the refits go into this
 #   profile's own store. Slices and units are the ones agreed on
-#   20 Dec 2026: covariance-unpenalised slices (dense and sparse), two
+#   2026-12-20: covariance-unpenalised slices (dense and sparse), two
 #   penalised slices as a labelled contrast, and one genus model per
 #   spatial tier (local eu_r005_l006 replaces the penalised eu_r005_l010).
 project_paleo_association_ceiling:
@@ -18,7 +18,7 @@ project_paleo_association_ceiling:
       fractions: !expr c(0.5, 0.75)
       seeds: !expr c(900811L, 900812L, 900813L)
     min_n_taxa: 10
-    # Frozen on 20 Dec 2026, before any replicate was inspected.
+    # Frozen on 2026-12-20, before any replicate was inspected.
     #   The paper-level verdict is the median ceiling of the unpenalised
     #   temporal slices per continent on the decision statistic.
     decision_rule:

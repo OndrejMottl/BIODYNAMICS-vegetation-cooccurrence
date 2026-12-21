@@ -37,7 +37,7 @@ temporal_coverage_america,project_paleo_temporal_america,temporal_slices.coverag
 temporal_coverage_staged_america,project_paleo_temporal_issue138_america_staged,temporal_slices.coverage,#207,Inherited from project_paleo_temporal_america.
 temporal_coverage_asia,project_paleo_temporal_asia,temporal_slices.coverage,#207,Data-coverage categories of the slices and the low-coverage route; Asia borrows the American pooled regularisation.
 temporal_coverage_staged_asia,project_paleo_temporal_issue138_asia_staged,temporal_slices.coverage,#207,Inherited from project_paleo_temporal_asia.
-issue184_association_ceiling,project_paleo_association_ceiling,<profile>,#184,New profile: seed and taxon-subset refits of fossil-pollen models for the reproducibility ceiling of association matrices.
-issue184_association_ceiling_smoke,project_paleo_association_ceiling_smoke,<profile>,#184,New smoke profile: one European slice for the reproducibility-ceiling refits before the full run.
+association_ceiling_profile,project_paleo_association_ceiling,<profile>,#184,New profile: seed and taxon-subset refits of fossil-pollen models for the reproducibility ceiling of association matrices.
+association_ceiling_profile_smoke,project_paleo_association_ceiling_smoke,<profile>,#184,New smoke profile: one European slice for the reproducibility-ceiling refits before the full run.
 association_ceiling_analysis_settings,project_paleo_association_ceiling,association_ceiling_analysis,#184,Decay and figure settings of the ceiling analysis script moved from the script into the profile.
 association_ceiling_analysis_settings_smoke,project_paleo_association_ceiling_smoke,association_ceiling_analysis,#184,Decay and figure settings of the ceiling analysis script moved from the script into the profile.
