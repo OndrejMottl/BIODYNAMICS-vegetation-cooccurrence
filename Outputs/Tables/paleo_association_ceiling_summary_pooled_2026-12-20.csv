@@ -1,4 +1,4 @@
-model_family,continent_id,covariance_penalty,method,n_seed_replicates,n_seed_replicates_not_converged,n_pairs_ceiling,ceiling_median,ceiling_q25,ceiling_q75,ceiling_min,ceiling_max,similarity_seed_vs_production_median,similarity_production_seed_check,ceiling_band
+model_family,continent_id,covariance_penalty,method,n_seed_replicates,n_seed_replicates_not_converged,n_pairs_ceiling,ceiling_median,ceiling_lwr_50,ceiling_upr_50,ceiling_min,ceiling_max,similarity_seed_vs_production_median,similarity_production_seed_check,ceiling_band
 paleo_spatial,europe,unpenalised,union_zero,30,0,135,0.9969946392833401,0.9966015002484488,0.9977300343697201,0.9957386916410327,0.9984718288025742,0.996991834538704,1,sound
 paleo_temporal,america,unpenalised,union_zero,20,0,90,0.9870345324821481,0.986251632841153,0.9879878865116796,0.9817249150056755,0.9901585317135208,0.9870309469581906,1,sound
 paleo_temporal,america,penalised,union_zero,5,0,10,0.09095037088035327,0.04850140064144845,0.1291475313401902,-6.605262327057641e-4,0.21178432184946144,0.07704764877727786,1,noise_dominated

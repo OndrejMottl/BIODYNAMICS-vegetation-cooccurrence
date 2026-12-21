@@ -115,3 +115,72 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "compute_association_ceiling_correction() warns about an unused ceiling",
+  {
+    data_pairs <-
+      tibble::tibble(
+        continent_id = "europe",
+        method = "shared",
+        age_1 = 6000,
+        age_2 = 12000,
+        n_sites_1 = 600,
+        n_sites_2 = 240,
+        similarity = 0.5
+      )
+
+    data_ceiling_slices <-
+      tibble::tibble(
+        continent_id = "europe",
+        method = "shared",
+        age = base::c(6000, 17000),
+        ceiling = base::c(0.9, 0.8)
+      )
+
+    testthat::expect_warning(
+      res <-
+        compute_association_ceiling_correction(
+          data_pairs = data_pairs,
+          data_ceiling_slices = data_ceiling_slices
+        ),
+      regexp = "17000"
+    )
+
+    testthat::expect_equal(dplyr::pull(res, "ceiling_2"), 0.9)
+  }
+)
+
+testthat::test_that(
+  "compute_association_ceiling_correction() validates its inputs",
+  {
+    testthat::expect_error(
+      compute_association_ceiling_correction(
+        data_pairs = tibble::tibble(continent_id = "europe"),
+        data_ceiling_slices = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age = 6000,
+          ceiling = 0.9
+        )
+      ),
+      regexp = "data_pairs"
+    )
+
+    testthat::expect_error(
+      compute_association_ceiling_correction(
+        data_pairs = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age_1 = 6000,
+          age_2 = 12000,
+          n_sites_1 = 600,
+          n_sites_2 = 240,
+          similarity = 0.5
+        ),
+        data_ceiling_slices = tibble::tibble(continent_id = "europe")
+      ),
+      regexp = "data_ceiling_slices"
+    )
+  }
+)

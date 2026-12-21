@@ -22,7 +22,8 @@
 #' A tibble with one row per group and method and the columns
 #' `n_seed_replicates` (converged seed replicates in the ceiling),
 #' `n_seed_replicates_not_converged`, `n_pairs_ceiling`, `ceiling_median`,
-#' `ceiling_q25`, `ceiling_q75`, `ceiling_min`, `ceiling_max`,
+#' `ceiling_lwr_50`, `ceiling_upr_50` (the interquartile range),
+#' `ceiling_min`, `ceiling_max`,
 #' `similarity_seed_vs_production_median` (seed replicates against the
 #' production fit), `similarity_production_seed_check` (the refit with the
 #' production seed against the production fit; the median over the
@@ -35,7 +36,9 @@
 #' the same number of seeds; it measures whether the replicate refit
 #' reproduces the stored production fit. Groups take their values from
 #' the first record of each pair, as both records of a pair belong to the
-#' same model.
+#' same model. A group whose seed replicates give no pair of two
+#' converged replicates is kept, with 0 pairs, `NA` ceilings and an `NA`
+#' band, so that it is not lost from the summary.
 #' @seealso [resolve_association_ceiling_band()],
 #'   [compute_association_pair_similarity()]
 #' @examples
@@ -137,13 +140,13 @@ summarise_association_ceiling <- function(
       ),
       n_pairs_ceiling = dplyr::n(),
       ceiling_median = stats::median(.data[["similarity"]], na.rm = TRUE),
-      ceiling_q25 = stats::quantile(
+      ceiling_lwr_50 = stats::quantile(
         .data[["similarity"]],
         probs = 0.25,
         na.rm = TRUE,
         names = FALSE
       ),
-      ceiling_q75 = stats::quantile(
+      ceiling_upr_50 = stats::quantile(
         .data[["similarity"]],
         probs = 0.75,
         na.rm = TRUE,
@@ -182,20 +185,26 @@ summarise_association_ceiling <- function(
       .by = dplyr::all_of(base::c(vec_group_columns, "method"))
     )
 
+  # A full join keeps groups that have pairs but no converged seed pair.
   res <-
     data_ceiling |>
+    dplyr::full_join(
+      data_production_checks,
+      by = base::c(vec_group_columns, "method"),
+      relationship = "one-to-one"
+    ) |>
     dplyr::left_join(
       data_not_converged,
       by = vec_group_columns,
       relationship = "many-to-one"
     ) |>
-    dplyr::left_join(
-      data_production_checks,
-      by = base::c(vec_group_columns, "method"),
-      relationship = "one-to-one"
-    ) |>
     dplyr::mutate(
-      n_seed_replicates = base::as.integer(.data[["n_seed_replicates"]]),
+      n_seed_replicates = base::as.integer(
+        dplyr::coalesce(.data[["n_seed_replicates"]], 0L)
+      ),
+      n_pairs_ceiling = base::as.integer(
+        dplyr::coalesce(.data[["n_pairs_ceiling"]], 0L)
+      ),
       n_seed_replicates_not_converged = base::as.integer(
         dplyr::coalesce(.data[["n_seed_replicates_not_converged"]], 0L)
       ),
@@ -212,8 +221,8 @@ summarise_association_ceiling <- function(
       "n_seed_replicates_not_converged",
       "n_pairs_ceiling",
       "ceiling_median",
-      "ceiling_q25",
-      "ceiling_q75",
+      "ceiling_lwr_50",
+      "ceiling_upr_50",
       "ceiling_min",
       "ceiling_max",
       "similarity_seed_vs_production_median",

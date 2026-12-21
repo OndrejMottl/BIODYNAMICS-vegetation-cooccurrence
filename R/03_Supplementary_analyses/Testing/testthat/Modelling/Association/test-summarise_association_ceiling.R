@@ -68,6 +68,8 @@ testthat::test_that(
     testthat::expect_equal(dplyr::pull(res, "ceiling_median"), 0.8)
     testthat::expect_equal(dplyr::pull(res, "ceiling_min"), 0.7)
     testthat::expect_equal(dplyr::pull(res, "ceiling_max"), 0.9)
+    testthat::expect_equal(dplyr::pull(res, "ceiling_lwr_50"), 0.75)
+    testthat::expect_equal(dplyr::pull(res, "ceiling_upr_50"), 0.85)
     testthat::expect_equal(dplyr::pull(res, "ceiling_band"), "usable")
     testthat::expect_equal(
       dplyr::pull(res, "similarity_production_seed_check"),
@@ -112,6 +114,93 @@ testthat::test_that(
     testthat::expect_equal(dplyr::pull(res, "ceiling_median"), 0.7)
     testthat::expect_true(
       base::is.na(dplyr::pull(res, "similarity_production_seed_check"))
+    )
+  }
+)
+
+testthat::test_that(
+  "summarise_association_ceiling() keeps a model without converged pairs",
+  {
+    data_records <-
+      tibble::tibble(
+        record_id = base::c(
+          "a__seed_1",
+          "a__seed_2",
+          "b__seed_1",
+          "b__seed_2"
+        ),
+        source_model_id = base::c("a", "a", "b", "b"),
+        replicate_type = "seed",
+        flag_converged = base::c(TRUE, TRUE, TRUE, FALSE)
+      )
+
+    data_pair_similarity <-
+      tibble::tibble(
+        record_id_1 = base::c("a__seed_1", "b__seed_1"),
+        record_id_2 = base::c("a__seed_2", "b__seed_2"),
+        method = "union_zero",
+        similarity = base::c(0.9, 0.5)
+      )
+
+    res <-
+      summarise_association_ceiling(
+        data_pair_similarity = data_pair_similarity,
+        data_records = data_records
+      )
+
+    testthat::expect_equal(
+      dplyr::pull(res, "source_model_id"),
+      base::c("a", "b")
+    )
+
+    data_model_b <-
+      dplyr::filter(res, .data[["source_model_id"]] == "b")
+
+    testthat::expect_equal(dplyr::pull(data_model_b, "n_seed_replicates"), 0L)
+    testthat::expect_equal(dplyr::pull(data_model_b, "n_pairs_ceiling"), 0L)
+    testthat::expect_equal(
+      dplyr::pull(data_model_b, "n_seed_replicates_not_converged"),
+      1L
+    )
+    testthat::expect_true(
+      base::is.na(dplyr::pull(data_model_b, "ceiling_median"))
+    )
+    testthat::expect_true(
+      base::is.na(dplyr::pull(data_model_b, "ceiling_band"))
+    )
+  }
+)
+
+testthat::test_that(
+  "summarise_association_ceiling() validates its inputs",
+  {
+    data_records <-
+      tibble::tibble(
+        record_id = "a__seed_1",
+        source_model_id = "a",
+        replicate_type = "seed",
+        flag_converged = TRUE
+      )
+
+    testthat::expect_error(
+      summarise_association_ceiling(
+        data_pair_similarity = tibble::tibble(record_id_1 = "a__seed_1"),
+        data_records = data_records
+      ),
+      "data_pair_similarity"
+    )
+
+    testthat::expect_error(
+      summarise_association_ceiling(
+        data_pair_similarity = tibble::tibble(
+          record_id_1 = "a__seed_1",
+          record_id_2 = "a__seed_2",
+          method = "shared",
+          similarity = 0.9
+        ),
+        data_records = dplyr::select(data_records, -"flag_converged")
+      ),
+      "data_records"
     )
   }
 )

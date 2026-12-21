@@ -24,7 +24,9 @@
 #' measured range ([stats::approx()] with `rule = 2`). With one measured
 #' slice, every slice gets its ceiling. A corrected similarity can exceed
 #' 1 when the observed similarity is above the ceilings; it is kept as is.
-#' Ceiling uncertainty is not propagated.
+#' Ceiling uncertainty is not propagated. A measured ceiling whose slice
+#' is not in `data_pairs` (within a continent and method that is) cannot
+#' be placed in log(site count); it is left out with a warning.
 #' @seealso [summarise_association_ceiling()]
 #' @examples
 #' \dontrun{
@@ -106,6 +108,34 @@ compute_association_ceiling_correction <- function(
       by = dplyr::join_by("continent_id", "method", "age"),
       relationship = "one-to-one"
     )
+
+  data_ceilings_unused <-
+    data_ceiling_slices |>
+    dplyr::semi_join(
+      data_slices,
+      by = dplyr::join_by("continent_id", "method")
+    ) |>
+    dplyr::anti_join(
+      data_slices,
+      by = dplyr::join_by("continent_id", "method", "age")
+    )
+
+  if (
+    base::nrow(data_ceilings_unused) > 0L
+  ) {
+    cli::cli_warn(
+      c(
+        "{base::nrow(data_ceilings_unused)} measured ceiling{?s} left out:
+        the slice is not in `data_pairs`.",
+        "!" = "{stringr::str_c(
+          data_ceilings_unused[['continent_id']],
+          data_ceilings_unused[['method']],
+          data_ceilings_unused[['age']],
+          sep = ' / '
+        )}"
+      )
+    )
+  }
 
   data_groups_missing <-
     data_slices |>
