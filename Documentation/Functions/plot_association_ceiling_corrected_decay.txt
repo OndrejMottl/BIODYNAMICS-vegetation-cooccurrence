@@ -16,6 +16,7 @@ Usage:
        separation_divisor = 1,
        separation_label = "Separation",
        similarity_label = "Similarity",
+       caption = NULL,
        base_size = 9
      )
 
@@ -37,6 +38,10 @@ separation_divisor: Positive number. Separations are divided by it on
 separation_label: Character scalar. The axis title for the separation.
 
 similarity_label: Character scalar. The axis title for the similarity.
+
+ caption: Character scalar or `NULL` (default). The figure caption, for
+          example naming the continents whose decay is not
+          identifiable.
 
 base_size: Positive number. The base font size in points, passed to
           [build_manuscript_theme()].

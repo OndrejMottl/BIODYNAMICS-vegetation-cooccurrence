@@ -3191,7 +3191,7 @@ A data frame of measured ceilings with ‘continent_id’, ‘method’, ‘age�
 Details
 </h3>
 <p>
-The site count of each slice is taken from ‘data_pairs’. Within a continent and method, a slice with a measured ceiling keeps it; any other slice gets the linear interpolation of the measured ceilings in log(site count), held at the nearest measured value outside the measured range ([stats::approx()] with ‘rule = 2’). With one measured slice, every slice gets its ceiling. A corrected similarity can exceed 1 when the observed similarity is above the ceilings; it is kept as is. Ceiling uncertainty is not propagated.
+The site count of each slice is taken from ‘data_pairs’. Within a continent and method, a slice with a measured ceiling keeps it; any other slice gets the linear interpolation of the measured ceilings in log(site count), held at the nearest measured value outside the measured range ([stats::approx()] with ‘rule = 2’). With one measured slice, every slice gets its ceiling. A corrected similarity can exceed 1 when the observed similarity is above the ceilings; it is kept as is. Ceiling uncertainty is not propagated. A measured ceiling whose slice is not in ‘data_pairs’ (within a continent and method that is) cannot be placed in log(site count); it is left out with a warning.
 </p>
 <h3 class="anchored">
 Value

@@ -31,6 +31,9 @@ Details:
      With one measured slice, every slice gets its ceiling. A corrected
      similarity can exceed 1 when the observed similarity is above the
      ceilings; it is kept as is. Ceiling uncertainty is not propagated.
+     A measured ceiling whose slice is not in `data_pairs` (within a
+     continent and method that is) cannot be placed in log(site count);
+     it is left out with a warning.
 
 Value:
 

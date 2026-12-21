@@ -3217,13 +3217,13 @@ Thresholds passed to [resolve_association_ceiling_band()].
 Details
 </h3>
 <p>
-The ceiling uses only pairs of two converged seed replicates; a pair with a replicate that did not converge is left out and the replicate is counted in ‘n_seed_replicates_not_converged’. The refit with the production seed is not part of the ceiling, so every model contributes the same number of seeds; it measures whether the replicate refit reproduces the stored production fit. Groups take their values from the first record of each pair, as both records of a pair belong to the same model.
+The ceiling uses only pairs of two converged seed replicates; a pair with a replicate that did not converge is left out and the replicate is counted in ‘n_seed_replicates_not_converged’. The refit with the production seed is not part of the ceiling, so every model contributes the same number of seeds; it measures whether the replicate refit reproduces the stored production fit. Groups take their values from the first record of each pair, as both records of a pair belong to the same model. A group whose seed replicates give no pair of two converged replicates is kept, with 0 pairs, ‘NA’ ceilings and an ‘NA’ band, so that it is not lost from the summary.
 </p>
 <h3 class="anchored">
 Value
 </h3>
 <p>
-A tibble with one row per group and method and the columns ‘n_seed_replicates’ (converged seed replicates in the ceiling), ‘n_seed_replicates_not_converged’, ‘n_pairs_ceiling’, ‘ceiling_median’, ‘ceiling_q25’, ‘ceiling_q75’, ‘ceiling_min’, ‘ceiling_max’, ‘similarity_seed_vs_production_median’ (seed replicates against the production fit), ‘similarity_production_seed_check’ (the refit with the production seed against the production fit; the median over the models of a pooled group; ‘NA’ when absent) and ‘ceiling_band’.
+A tibble with one row per group and method and the columns ‘n_seed_replicates’ (converged seed replicates in the ceiling), ‘n_seed_replicates_not_converged’, ‘n_pairs_ceiling’, ‘ceiling_median’, ‘ceiling_lwr_50’, ‘ceiling_upr_50’ (the interquartile range), ‘ceiling_min’, ‘ceiling_max’, ‘similarity_seed_vs_production_median’ (seed replicates against the production fit), ‘similarity_production_seed_check’ (the refit with the production seed against the production fit; the median over the models of a pooled group; ‘NA’ when absent) and ‘ceiling_band’.
 </p>
 <h3 class="anchored">
 See Also
