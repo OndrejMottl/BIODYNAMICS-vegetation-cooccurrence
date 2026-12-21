@@ -1,0 +1,45 @@
+Validate the Penalty Labels of Association Ceiling Models
+
+Description:
+
+     Checks that the covariance-penalty label each refitted model
+     carries from the configuration agrees with the covariance penalty
+     its production model actually selected. The label decides which
+     slices enter the paper-level ceiling verdict, so a mislabel stops
+     the analysis.
+
+Usage:
+
+     validate_association_ceiling_penalty_labels(data_records)
+
+Arguments:
+
+data_records: A data frame with one row per record and the columns
+          `source_model_id`, `covariance_penalty` (`"penalised"` or
+          `"unpenalised"`) and `lambda_cov` (the selected covariance
+          penalty).
+
+Details:
+
+     A model is penalised when its `lambda_cov` is above 0 and
+     unpenalised when it is 0. A missing `lambda_cov` agrees with
+     neither label.
+
+Value:
+
+     `data_records`, invisibly, when every label agrees. Aborts
+     otherwise, naming the models whose label does not agree.
+
+See Also:
+
+     [build_association_replicate_design()],
+     [build_association_replicate_record()]
+
+Examples:
+
+     ## Not run:
+
+     validate_association_ceiling_penalty_labels(
+       data_records = data_replicate_records
+     )
+     ## End(Not run)

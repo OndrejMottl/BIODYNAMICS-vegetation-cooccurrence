@@ -2856,6 +2856,12 @@ ul.task-list li input[type="checkbox"] {
 </li>
           <li class="sidebar-item">
   <div class="sidebar-item-container">
+  <a href="../../../../Documentation/Website/Documentation/Functions/validate_association_ceiling_penalty_labels.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">validate_association_ceiling_penalty_labels()</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container">
   <a href="../../../../Documentation/Website/Documentation/Functions/validate_association_correlation_matrix.html" class="sidebar-item-text sidebar-link">
  <span class="menu-text">validate_association_correlation_matrix()</span></a>
   </div>
@@ -3160,7 +3166,11 @@ Divides the similarity of every slice pair by the geometric mean of the reproduc
 <h3 class="anchored">
 Usage
 </h3>
-<pre><code class="language-R">compute_association_ceiling_correction(data_pairs, data_ceiling_slices)
+<pre><code class="language-R">compute_association_ceiling_correction(
+  data_pairs,
+  data_ceiling_slices,
+  verbose = TRUE
+)
 </code></pre>
 <h3 class="anchored">
 Arguments
@@ -3182,7 +3192,17 @@ A data frame of slice pairs with ‘continent_id’, ‘method’, ‘age_1’, 
 </td>
 <td>
 <p>
-A data frame of measured ceilings with ‘continent_id’, ‘method’, ‘age’ and ‘ceiling’; at least one slice per ‘continent_id’ and ‘method’ of ‘data_pairs’.
+A data frame of measured ceilings with ‘continent_id’, ‘method’, ‘age’ and ‘ceiling’; at least one slice per ‘continent_id’ and ‘method’ of ‘data_pairs’. A missing ‘ceiling’ (a model without two converged seed replicates) is left out with a warning.
+</p>
+</td>
+</tr>
+<tr>
+<td>
+<code id="verbose">verbose</code>
+</td>
+<td>
+<p>
+Logical. If ‘TRUE’ (default), warns about ceilings that are left out.
 </p>
 </td>
 </tr>
@@ -3191,7 +3211,7 @@ A data frame of measured ceilings with ‘continent_id’, ‘method’, ‘age�
 Details
 </h3>
 <p>
-The site count of each slice is taken from ‘data_pairs’. Within a continent and method, a slice with a measured ceiling keeps it; any other slice gets the linear interpolation of the measured ceilings in log(site count), held at the nearest measured value outside the measured range ([stats::approx()] with ‘rule = 2’). With one measured slice, every slice gets its ceiling. A corrected similarity can exceed 1 when the observed similarity is above the ceilings; it is kept as is. Ceiling uncertainty is not propagated. A measured ceiling whose slice is not in ‘data_pairs’ (within a continent and method that is) cannot be placed in log(site count); it is left out with a warning.
+The site count of each slice is taken from ‘data_pairs’. Within a continent and method, a slice with a measured ceiling keeps it; any other slice gets the linear interpolation of the measured ceilings in log(site count), held at the nearest measured value outside the measured range ([stats::approx()] with ‘rule = 2’). With one measured slice, or several measured slices with one site count, every slice gets their (mean) ceiling. A corrected similarity can exceed 1 when the observed similarity is above the ceilings; it is kept as is. Ceiling uncertainty is not propagated. A measured ceiling whose slice is not in ‘data_pairs’ (within a continent and method that is) cannot be placed in log(site count); it is left out with a warning. A slice whose ceiling is missing is treated as unmeasured and gets an interpolated ceiling.
 </p>
 <h3 class="anchored">
 Value
