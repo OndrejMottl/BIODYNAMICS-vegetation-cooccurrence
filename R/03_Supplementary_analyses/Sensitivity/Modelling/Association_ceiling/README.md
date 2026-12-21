@@ -66,7 +66,9 @@ The penalised slices have near-identity matrices ([#238]). Their ceiling is a la
 
 ## Regeneration and retirement
 
-Rerun the full stage only when the production models of the listed slices or units are refitted. A run with the same production stores reuses its store. Retire the workflow when the manuscript is submitted, or when the decision record of [#184] no longer depends on it. Related: [#184], [#183], [#238], [#186].
+Rerun the full stage only when the production models of the listed slices or units are refitted. The refit store does not track the production stores: the refits read them inside their commands, so a plain rerun after a production refit would skip every refit as up to date and keep the old matrices (the production-seed check would still show 1, because both sides would be old). Before such a rerun, remove the refit store with `targets::tar_destroy(store = "Data/targets/paleo_association_ceiling/pipeline_paleo_association_ceiling")`, then run the full stage. A run with unchanged production stores reuses its store. If a refit fails, the other refits go on, the runner lists the failed targets, and a rerun reuses every finished refit. Retire the workflow when the manuscript is submitted, or when the decision record of [#184] no longer depends on it. Related: [#184], [#183], [#238], [#186].
+
+<!-- Issue and pull-request links -->
 
 [#183]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/183
 [#184]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/184

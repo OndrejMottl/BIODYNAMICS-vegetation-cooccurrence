@@ -175,16 +175,38 @@ if (
     )
   )
 
-
-  #----------------------------------------------------------#
-  # 4. Report the fits and the ceilings -----
-  #----------------------------------------------------------#
-
   path_store <-
     resolve_pipeline_store_path(
       pipeline_script = here::here(path_pipeline),
       target_store = load_active_config_value("target_store")
     )
+
+  # The pipeline goes on after a failed refit, so failures are listed
+  #   here; a rerun reuses every finished refit.
+  data_target_errors <-
+    targets::tar_meta(
+      fields = "error",
+      complete_only = TRUE,
+      store = path_store
+    )
+
+  if (
+    base::nrow(data_target_errors) > 0L
+  ) {
+    cli::cli_abort(
+      c(
+        "{base::nrow(data_target_errors)} target{?s} failed.",
+        "x" = "{data_target_errors[['name']]}",
+        "i" = "Rerun the stage after the cause is resolved; finished refits
+        are reused."
+      )
+    )
+  }
+
+
+  #----------------------------------------------------------#
+  # 4. Report the fits and the ceilings -----
+  #----------------------------------------------------------#
 
   data_fits <-
     targets::tar_read(

@@ -51,9 +51,12 @@ vec_function_files <-
 
 targets::tar_source(files = vec_function_files)
 
+# A failed refit is recorded and the other refits go on; the runner
+#   reports the failed targets after the run.
 targets::tar_option_set(
   seed = load_active_config_value("seed"),
-  format = "qs"
+  format = "qs",
+  error = "continue"
 )
 
 
@@ -77,8 +80,8 @@ base::list(
       list_config = config_association_ceiling
     )
   ),
-  # One branch per refit, so that a failed fit stays isolated and a run
-  #   can resume. The fits run one after another on the GPU.
+  # One branch per refit, so that a failed fit does not stop the others
+  #   and a run can resume. The fits run one after another on the GPU.
   targets::tar_target(
     name = "data_association_replicate_fit",
     command = fit_association_replicate_model(

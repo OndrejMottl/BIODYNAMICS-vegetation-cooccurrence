@@ -523,6 +523,36 @@ data_plot_decay_points <-
     )
   )
 
+# Continents whose corrected decay is not identifiable are named in the
+#   caption, as in the main decay figure.
+vec_continents_unidentifiable <-
+  data_corrected_decay_summary |>
+  dplyr::filter(
+    .data[["method"]] == statistic_decision,
+    !.data[["flag_identifiable"]]
+  ) |>
+  dplyr::pull("continent_id")
+
+text_caption_decay <-
+  stringr::str_c(
+    "Curve and band: decay fitted to the ceiling-corrected similarity ",
+    "(95 % bootstrap interval).",
+    if (
+      base::length(vec_continents_unidentifiable) > 0L
+    ) {
+      stringr::str_c(
+        " Not identifiable: ",
+        stringr::str_c(
+          vec_continent_labels[vec_continents_unidentifiable],
+          collapse = ", "
+        ),
+        "."
+      )
+    } else {
+      ""
+    }
+  )
+
 plot_corrected_decay <-
   plot_association_ceiling_corrected_decay(
     data_pairs = data_plot_decay_points,
@@ -540,7 +570,8 @@ plot_corrected_decay <-
     similarity_label = stringr::str_glue(
       "Similarity, ",
       "{stringr::str_to_lower(vec_method_labels[[statistic_decision]])}"
-    )
+    ),
+    caption = text_caption_decay
   )
 
 vec_figure_files <-

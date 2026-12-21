@@ -30,7 +30,8 @@ testthat::test_that(
         vec_facet_labels = base::c(europe = "Europe"),
         separation_divisor = 1000,
         separation_label = "Lag between time slices (kyr)",
-        similarity_label = "Similarity, all taxa, absent = 0"
+        similarity_label = "Similarity, all taxa, absent = 0",
+        caption = "Not identifiable: Europe."
       )
 
     testthat::expect_s3_class(res, "ggplot")
@@ -38,6 +39,10 @@ testthat::test_that(
     testthat::expect_equal(
       ggplot2::get_labs(res)[["y"]],
       "Similarity, all taxa, absent = 0"
+    )
+    testthat::expect_equal(
+      ggplot2::get_labs(res)[["caption"]],
+      "Not identifiable: Europe."
     )
 
     data_band <-

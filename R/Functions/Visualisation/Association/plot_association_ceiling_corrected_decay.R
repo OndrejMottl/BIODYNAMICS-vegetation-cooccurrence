@@ -20,6 +20,9 @@
 #' Character scalar. The axis title for the separation.
 #' @param similarity_label
 #' Character scalar. The axis title for the similarity.
+#' @param caption
+#' Character scalar or `NULL` (default). The figure caption, for example
+#' naming the continents whose decay is not identifiable.
 #' @param base_size
 #' Positive number. The base font size in points, passed to
 #' [build_manuscript_theme()].
@@ -47,6 +50,7 @@ plot_association_ceiling_corrected_decay <- function(
   separation_divisor = 1,
   separation_label = "Separation",
   similarity_label = "Similarity",
+  caption = NULL,
   base_size = 9
 ) {
   vec_missing_columns <-
@@ -90,6 +94,11 @@ plot_association_ceiling_corrected_decay <- function(
       "`similarity_scale` must be \"uncorrected\" or ",
       "\"ceiling_corrected\"."
     )
+  )
+
+  assertthat::assert_that(
+    base::is.null(caption) || assertthat::is.string(caption),
+    msg = "`caption` must be one string or NULL."
   )
 
   assertthat::assert_that(
@@ -147,7 +156,8 @@ plot_association_ceiling_corrected_decay <- function(
     ) +
     ggplot2::labs(
       x = separation_label,
-      y = similarity_label
+      y = similarity_label,
+      caption = caption
     ) +
     build_manuscript_theme(base_size = base_size) +
     ggplot2::geom_ribbon(
