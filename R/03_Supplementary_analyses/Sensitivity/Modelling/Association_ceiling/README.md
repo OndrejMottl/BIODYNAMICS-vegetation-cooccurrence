@@ -6,8 +6,8 @@ The residual association matrices of the fitted `{sjSDM}` models are compared ac
 
 The models were agreed on 20 Dec 2026:
 
-- **Temporal slices without a covariance penalty:** Europe 6, 12 and 17 ka (17 ka is a low-coverage model) and North America 6 and 12 ka.
-- **Penalised contrast:** Europe and North America 14 ka.
+- **Temporal slices without a covariance penalty:** Europe 6, 12 and 17 cal ka BP (17 cal ka BP is a low-coverage model) and North America 6 and 12 cal ka BP.
+- **Penalised contrast:** Europe and North America 14 cal ka BP.
 - **Spatial genus models:** local `eu_r005_l006`, regional `eu_r005` and continental Europe.
 
 The decision bands and the matrix-size rule were frozen in [#184] before any refit was inspected.

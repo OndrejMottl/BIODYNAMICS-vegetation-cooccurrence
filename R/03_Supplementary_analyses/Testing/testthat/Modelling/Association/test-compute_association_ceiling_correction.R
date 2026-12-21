@@ -184,3 +184,177 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "compute_association_ceiling_correction() is silent when not verbose",
+  {
+    testthat::expect_no_warning(
+      compute_association_ceiling_correction(
+        data_pairs = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age_1 = 6000,
+          age_2 = 12000,
+          n_sites_1 = 600,
+          n_sites_2 = 240,
+          similarity = 0.5
+        ),
+        data_ceiling_slices = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age = base::c(6000, 17000),
+          ceiling = base::c(0.9, NA)
+        ),
+        verbose = FALSE
+      )
+    )
+  }
+)
+
+testthat::test_that(
+  "compute_association_ceiling_correction() drops missing ceilings",
+  {
+    # The 9000 slice has no converged seed pair: its ceiling is
+    #   missing, so it is placed between 6000 and 12000 like any other
+    #   unmeasured slice
+    data_pairs <-
+      tibble::tibble(
+        continent_id = "europe",
+        method = "union_zero",
+        age_1 = base::c(6000, 9000),
+        age_2 = base::c(9000, 12000),
+        n_sites_1 = base::c(600, 380),
+        n_sites_2 = base::c(380, 240),
+        similarity = 0.5
+      )
+
+    data_ceiling_slices <-
+      tibble::tibble(
+        continent_id = "europe",
+        method = "union_zero",
+        age = base::c(6000, 9000, 12000),
+        ceiling = base::c(0.9, NA, 0.7)
+      )
+
+    testthat::expect_warning(
+      res <-
+        compute_association_ceiling_correction(
+          data_pairs = data_pairs,
+          data_ceiling_slices = data_ceiling_slices
+        ),
+      regexp = "9000"
+    )
+
+    testthat::expect_equal(
+      dplyr::pull(res, "ceiling_source_2"),
+      base::c("interpolated", "measured")
+    )
+  }
+)
+
+testthat::test_that(
+  "compute_association_ceiling_correction() aborts on all-missing ceilings",
+  {
+    testthat::expect_error(
+      compute_association_ceiling_correction(
+        data_pairs = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age_1 = 6000,
+          age_2 = 12000,
+          n_sites_1 = 600,
+          n_sites_2 = 240,
+          similarity = 0.5
+        ),
+        data_ceiling_slices = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age = base::c(6000, 12000),
+          ceiling = NA_real_
+        ),
+        verbose = FALSE
+      ),
+      regexp = "No measured ceiling"
+    )
+  }
+)
+
+testthat::test_that(
+  "compute_association_ceiling_correction() averages tied site counts",
+  {
+    # Two measured slices share one site count: every unmeasured slice
+    #   gets their mean
+    res <-
+      compute_association_ceiling_correction(
+        data_pairs = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age_1 = base::c(6000, 6000),
+          age_2 = base::c(9000, 12000),
+          n_sites_1 = 300,
+          n_sites_2 = base::c(500, 300),
+          similarity = 0.5
+        ),
+        data_ceiling_slices = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age = base::c(6000, 12000),
+          ceiling = base::c(0.9, 0.7)
+        )
+      )
+
+    testthat::expect_equal(dplyr::pull(res, "ceiling_2"), base::c(0.8, 0.7))
+    testthat::expect_equal(
+      dplyr::pull(res, "ceiling_source_2"),
+      base::c("held_constant", "measured")
+    )
+  }
+)
+
+testthat::test_that(
+  "compute_association_ceiling_correction() checks site counts and verbose",
+  {
+    testthat::expect_error(
+      compute_association_ceiling_correction(
+        data_pairs = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age_1 = base::c(6000, 6000),
+          age_2 = base::c(9000, 12000),
+          n_sites_1 = base::c(600, 500),
+          n_sites_2 = base::c(380, 240),
+          similarity = 0.5
+        ),
+        data_ceiling_slices = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age = 6000,
+          ceiling = 0.9
+        )
+      ),
+      regexp = "more than one site count"
+    )
+
+    testthat::expect_error(
+      compute_association_ceiling_correction(
+        data_pairs = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age_1 = 6000,
+          age_2 = 12000,
+          n_sites_1 = 600,
+          n_sites_2 = 240,
+          similarity = 0.5
+        ),
+        data_ceiling_slices = tibble::tibble(
+          continent_id = "europe",
+          method = "shared",
+          age = 6000,
+          ceiling = 0.9
+        ),
+        verbose = "yes"
+      ),
+      regexp = "verbose"
+    )
+  }
+)

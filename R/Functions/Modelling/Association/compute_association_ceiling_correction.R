@@ -10,7 +10,10 @@
 #' @param data_ceiling_slices
 #' A data frame of measured ceilings with `continent_id`, `method`, `age`
 #' and `ceiling`; at least one slice per `continent_id` and `method` of
-#' `data_pairs`.
+#' `data_pairs`. A missing `ceiling` (a model without two converged
+#' seed replicates) is left out with a warning.
+#' @param verbose
+#' Logical. If `TRUE` (default), warns about ceilings that are left out.
 #' @return
 #' `data_pairs` with the added columns `ceiling_1`, `ceiling_2`,
 #' `ceiling_source_1`, `ceiling_source_2` (`"measured"`, `"interpolated"`
@@ -22,11 +25,14 @@
 #' other slice gets the linear interpolation of the measured ceilings in
 #' log(site count), held at the nearest measured value outside the
 #' measured range ([stats::approx()] with `rule = 2`). With one measured
-#' slice, every slice gets its ceiling. A corrected similarity can exceed
+#' slice, or several measured slices with one site count, every slice gets
+#' their (mean) ceiling. A corrected similarity can exceed
 #' 1 when the observed similarity is above the ceilings; it is kept as is.
 #' Ceiling uncertainty is not propagated. A measured ceiling whose slice
 #' is not in `data_pairs` (within a continent and method that is) cannot
-#' be placed in log(site count); it is left out with a warning.
+#' be placed in log(site count); it is left out with a warning. A slice
+#' whose ceiling is missing is treated as unmeasured and gets an
+#' interpolated ceiling.
 #' @seealso [summarise_association_ceiling()]
 #' @examples
 #' \dontrun{
@@ -38,7 +44,8 @@
 #' @export
 compute_association_ceiling_correction <- function(
   data_pairs,
-  data_ceiling_slices
+  data_ceiling_slices,
+  verbose = TRUE
 ) {
   vec_pair_columns <-
     base::c(
@@ -73,6 +80,37 @@ compute_association_ceiling_correction <- function(
     )
   )
 
+  assertthat::assert_that(
+    assertthat::is.flag(verbose) && !base::is.na(verbose),
+    msg = "`verbose` must be TRUE or FALSE."
+  )
+
+  data_ceilings_missing <-
+    data_ceiling_slices |>
+    dplyr::filter(base::is.na(.data[["ceiling"]]))
+
+  if (
+    base::nrow(data_ceilings_missing) > 0L &&
+      base::isTRUE(verbose)
+  ) {
+    cli::cli_warn(
+      c(
+        "{base::nrow(data_ceilings_missing)} missing ceiling{?s} left out:
+        no converged seed pair.",
+        "!" = "{stringr::str_c(
+          data_ceilings_missing[['continent_id']],
+          data_ceilings_missing[['method']],
+          data_ceilings_missing[['age']],
+          sep = ' / '
+        )}"
+      )
+    )
+  }
+
+  data_ceilings_kept <-
+    data_ceiling_slices |>
+    dplyr::filter(!base::is.na(.data[["ceiling"]]))
+
   data_slices <-
     dplyr::bind_rows(
       data_pairs |>
@@ -103,14 +141,14 @@ compute_association_ceiling_correction <- function(
   data_slices_measured <-
     data_slices |>
     dplyr::inner_join(
-      data_ceiling_slices |>
+      data_ceilings_kept |>
         dplyr::select("continent_id", "method", "age", "ceiling"),
       by = dplyr::join_by("continent_id", "method", "age"),
       relationship = "one-to-one"
     )
 
   data_ceilings_unused <-
-    data_ceiling_slices |>
+    data_ceilings_kept |>
     dplyr::semi_join(
       data_slices,
       by = dplyr::join_by("continent_id", "method")
@@ -121,7 +159,8 @@ compute_association_ceiling_correction <- function(
     )
 
   if (
-    base::nrow(data_ceilings_unused) > 0L
+    base::nrow(data_ceilings_unused) > 0L &&
+      base::isTRUE(verbose)
   ) {
     cli::cli_warn(
       c(
@@ -181,11 +220,18 @@ compute_association_ceiling_correction <- function(
       ceiling_resolved = dplyr::if_else(
         condition = !base::is.na(.data[["ceiling"]]),
         true = .data[["ceiling"]],
+        # stats::approx() needs two distinct site counts; with one, the
+        #   measured ceilings are averaged as approx(ties = mean) would
         false = if (
-          base::sum(!base::is.na(.data[["ceiling"]])) == 1L
+          dplyr::n_distinct(
+            .data[["log_sites"]][!base::is.na(.data[["ceiling"]])]
+          ) ==
+            1L
         ) {
           base::rep(
-            .data[["ceiling"]][!base::is.na(.data[["ceiling"]])],
+            base::mean(
+              .data[["ceiling"]][!base::is.na(.data[["ceiling"]])]
+            ),
             dplyr::n()
           )
         } else {

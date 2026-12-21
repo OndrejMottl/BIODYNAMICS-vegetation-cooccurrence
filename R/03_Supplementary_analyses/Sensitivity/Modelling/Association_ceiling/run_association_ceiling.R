@@ -148,6 +148,8 @@ if (
       vec_store_paths = vec_production_store_paths
     )
 
+  # Every column of the checksum table is a key, so `by` takes its names
+  #   rather than a dplyr::join_by() listing them.
   data_checksums_changed <-
     dplyr::anti_join(
       data_checksums_before,

@@ -186,6 +186,8 @@ summarise_association_ceiling <- function(
     )
 
   # A full join keeps groups that have pairs but no converged seed pair.
+  #   The join columns come from the caller, so `by` is a character
+  #   vector rather than dplyr::join_by().
   res <-
     data_ceiling |>
     dplyr::full_join(

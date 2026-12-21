@@ -16,7 +16,7 @@
 #   The profile is the first command-line argument (default
 #   project_paleo_association_ceiling; the smoke profile checks the code).
 #
-# Settings agreed on 20 Dec 2026:
+# Settings agreed on 2026-12-20:
 #   - the correction is similarity / sqrt(ceiling_1 * ceiling_2), on the
 #     unpenalised slice set only (the penalised slices wait for the
 #     January 2027 methods meeting);
@@ -140,7 +140,10 @@ data_replicate_records <-
   ) |>
   dplyr::select(
     -dplyr::any_of(base::c("vec_taxon_names", "mat_residual_correlation"))
-  )
+  ) |>
+  # The penalty label from the configuration decides which slices enter
+  #   the verdict; it must agree with the penalty each model selected.
+  validate_association_ceiling_penalty_labels()
 
 data_replicate_pairs_typed <-
   purrr::chuck(list_store_tables, "replicate_pairs") |>
@@ -292,7 +295,21 @@ data_corrected_decay_summary <-
   data_corrected_decay |>
   dplyr::select("continent_id", "method", "data_decay_summary") |>
   tidyr::unnest(cols = "data_decay_summary") |>
-  dplyr::mutate(similarity_scale = "ceiling_corrected", .after = "method")
+  dplyr::mutate(similarity_scale = "ceiling_corrected", .after = "method") |>
+  # The decay settings, as in the uncorrected rows; no rarefied mode is
+  #   corrected, so `n_rarefied_taxa` stays empty.
+  dplyr::mutate(
+    min_separation = purrr::chuck(list_decay_settings, "min_separation"),
+    n_rarefied_taxa = NA_real_,
+    min_share_bootstrap_converged = purrr::chuck(
+      list_decay_settings,
+      "min_share_bootstrap_converged"
+    ),
+    min_half_lives_spanned = purrr::chuck(
+      list_decay_settings,
+      "min_half_lives_spanned"
+    )
+  )
 
 data_uncorrected_decay_summary <-
   resolve_latest_dated_file_path(
@@ -428,7 +445,7 @@ data_model_labels <-
     ),
     model_label = dplyr::case_when(
       .data[["model_family"]] == "paleo_temporal" ~ stringr::str_glue(
-        "{continent_label} {age / 1000} ka"
+        "{continent_label} {age / 1000} cal ka BP"
       ),
       .data[["tier"]] == "continental" ~ stringr::str_glue(
         "Continental {continent_label}"
