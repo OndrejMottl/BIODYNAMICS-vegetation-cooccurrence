@@ -304,7 +304,7 @@ save_configuration_profile_reference <- function(
   )
 
   if (
-    verbose
+    base::isTRUE(verbose)
   ) {
     cli::cli_inform(
       base::c(

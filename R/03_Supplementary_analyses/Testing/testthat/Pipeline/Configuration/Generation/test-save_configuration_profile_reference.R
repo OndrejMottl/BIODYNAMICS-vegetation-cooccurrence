@@ -342,5 +342,16 @@ testthat::test_that(
         verbose = FALSE
       )
     )
+
+    testthat::expect_error(
+      save_configuration_profile_reference(
+        list_reference = list_reference,
+        list_profiles_new = list_profiles_new,
+        data_declared_changes = data_declared_changes,
+        path_reference = base::tempfile(fileext = ".rds"),
+        verbose = "yes"
+      ),
+      "verbose"
+    )
   }
 )
