@@ -123,3 +123,81 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "build_association_replicate_record() validates its other inputs",
+  {
+    list_store <-
+      build_association_replicate_store_fixture()
+
+    mod_sjsdm <-
+      list_store[["mod_jsdm_selected_timeslice_6000"]]
+
+    data_design_row <-
+      tibble::tibble(
+        replicate_id = "temporal_europe_6000__seed_11",
+        source_model_id = "temporal_europe_6000",
+        replicate_type = "seed",
+        seed = 11L
+      )
+
+    data_selection <-
+      list_store[[
+        "data_sjsdm_regularization_selection_for_fit_timeslice_6000"
+      ]]
+
+    data_sample_ids <-
+      list_store[["data_sample_ids_timeslice_6000"]]
+
+    testthat::expect_error(
+      build_association_replicate_record(
+        mod_sjsdm = mod_sjsdm,
+        data_design_row = base::as.list(data_design_row),
+        data_selection = data_selection,
+        data_sample_ids = data_sample_ids
+      ),
+      regexp = "must be a data frame"
+    )
+
+    testthat::expect_error(
+      build_association_replicate_record(
+        mod_sjsdm = mod_sjsdm,
+        data_design_row = dplyr::select(data_design_row, -"seed"),
+        data_selection = data_selection,
+        data_sample_ids = data_sample_ids
+      ),
+      regexp = "replicate_type. and .seed"
+    )
+
+    testthat::expect_error(
+      build_association_replicate_record(
+        mod_sjsdm = mod_sjsdm,
+        data_design_row = data_design_row,
+        data_selection = dplyr::select(data_selection, -"lambda_cov"),
+        data_sample_ids = data_sample_ids
+      ),
+      regexp = "data_selection"
+    )
+
+    testthat::expect_error(
+      build_association_replicate_record(
+        mod_sjsdm = mod_sjsdm,
+        data_design_row = data_design_row,
+        data_selection = data_selection,
+        data_sample_ids = tibble::tibble(sample_name = "a")
+      ),
+      regexp = "dataset_name"
+    )
+
+    testthat::expect_error(
+      build_association_replicate_record(
+        mod_sjsdm = mod_sjsdm,
+        data_design_row = data_design_row,
+        data_selection = data_selection,
+        data_sample_ids = data_sample_ids,
+        fit_seconds = "2.5"
+      ),
+      regexp = "fit_seconds"
+    )
+  }
+)

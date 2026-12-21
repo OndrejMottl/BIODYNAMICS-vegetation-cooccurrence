@@ -225,3 +225,30 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "compute_association_subset_similarity() validates its inputs",
+  {
+    testthat::expect_error(
+      compute_association_subset_similarity(
+        data_records = tibble::tibble(record_id = "a__seed_1")
+      ),
+      regexp = "data_records"
+    )
+
+    testthat::expect_error(
+      compute_association_subset_similarity(
+        data_records = tibble::tibble(
+          record_id = "a__seed_1",
+          source_model_id = "a",
+          replicate_type = "seed",
+          subset_fraction = NA_real_,
+          vec_taxon_names = base::list("taxon_a"),
+          mat_residual_correlation = base::list(base::diag(1))
+        ),
+        vec_methods = "rarefied"
+      ),
+      regexp = "vec_methods"
+    )
+  }
+)

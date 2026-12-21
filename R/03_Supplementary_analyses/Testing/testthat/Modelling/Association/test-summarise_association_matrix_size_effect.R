@@ -56,3 +56,31 @@ testthat::test_that(
     testthat::expect_equal(dplyr::pull(res, "n_subset_fits"), base::c(1L, 1L))
   }
 )
+
+testthat::test_that(
+  "summarise_association_matrix_size_effect() validates its inputs",
+  {
+    testthat::expect_error(
+      summarise_association_matrix_size_effect(
+        data_subset_similarity = tibble::tibble(source_model_id = "a")
+      ),
+      regexp = "data_subset_similarity"
+    )
+
+    testthat::expect_error(
+      summarise_association_matrix_size_effect(
+        data_subset_similarity = tibble::tibble(
+          source_model_id = "a",
+          subset_record_id = "a__subset_50_1",
+          subset_fraction = 0.5,
+          n_retained_taxa = 12L,
+          comparison_type = "subset_vs_seed",
+          method = "shared",
+          similarity = 0.9
+        ),
+        tolerance = -0.05
+      ),
+      regexp = "tolerance"
+    )
+  }
+)
