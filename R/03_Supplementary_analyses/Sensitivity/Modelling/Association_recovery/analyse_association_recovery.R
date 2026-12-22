@@ -32,10 +32,10 @@
 #     the production seed converged; that refit stands for the model;
 #   - each variant is applied to the whole axis; no per-model choice;
 #   - the ceiling correction and the decay fit are those of the ceiling
-#     analysis; unpenalised slices keep the ceilings measured there, and
-#     slices without a measured ceiling get one interpolated in log(site
-#     count) from all measured slices of their continent, recovered ones
-#     included.
+#     analysis; unpenalised slices keep the ceilings of the ceiling
+#     store, measured or interpolated in log(site count) among the
+#     unpenalised slices only, in every slice set; recovered slices take
+#     their own measured ceiling.
 
 
 #----------------------------------------------------------#
@@ -464,6 +464,48 @@ list_record_sets <-
     }
   )
 
+# The recovery flag of the ceiling table and the record-set rule must
+#   select the same models, because the tables report the one and the
+#   what-if analyses use the other.
+data_recovered_by_rule <-
+  list_record_sets |>
+  purrr::map(
+    .f = ~ .x |>
+      purrr::keep_at(vec_variants) |>
+      purrr::list_rbind(names_to = "regularization_variant")
+  ) |>
+  purrr::list_rbind() |>
+  dplyr::filter(.data[["recovery_status"]] == "recovered") |>
+  dplyr::select(
+    "regularization_variant",
+    source_model_id = "record_id"
+  ) |>
+  dplyr::distinct()
+
+data_recovered_by_flag <-
+  data_ceiling_table |>
+  dplyr::filter(.data[["flag_recovered"]]) |>
+  dplyr::select("regularization_variant", "source_model_id") |>
+  dplyr::distinct()
+
+assertthat::assert_that(
+  base::nrow(
+    dplyr::anti_join(
+      data_recovered_by_rule,
+      data_recovered_by_flag,
+      by = dplyr::join_by("regularization_variant", "source_model_id")
+    )
+  ) == 0L,
+  base::nrow(
+    dplyr::anti_join(
+      data_recovered_by_flag,
+      data_recovered_by_rule,
+      by = dplyr::join_by("regularization_variant", "source_model_id")
+    )
+  ) == 0L,
+  msg = "The recovery flag and the record-set rule select different models."
+)
+
 
 #----------------------------------------------------------#
 # 5. Temporal decay what-if -----
@@ -576,34 +618,20 @@ data_whatif_pairs <-
     )
   )
 
-# Ceilings: the unpenalised slices from the ceiling store, the recovered
-#   slices from their own refits under the set's variant.
-data_ceiling_slices <-
-  dplyr::bind_rows(
-    data_ceiling_production |>
+# The unpenalised-only set is corrected with the ceilings of the ceiling
+#   store alone, measured or interpolated among unpenalised slices.
+data_corrected_unpenalised <-
+  compute_association_ceiling_correction(
+    data_pairs = data_whatif_pairs |>
+      dplyr::filter(.data[["slice_set"]] == "unpenalised_only") |>
+      dplyr::select(-"slice_set"),
+    data_ceiling_slices = data_ceiling_production |>
       dplyr::filter(
         .data[["model_family"]] == "paleo_temporal",
-        .data[["covariance_penalty"]] == "unpenalised"
+        .data[["covariance_penalty"]] == "unpenalised",
+        .data[["method"]] %in% vec_methods_decay
       ) |>
       dplyr::select(
-        "continent_id",
-        "method",
-        "age",
-        ceiling = "ceiling_median"
-      ) |>
-      tidyr::crossing(slice_set = base::c("unpenalised_only", vec_variants)),
-    data_ceiling_table |>
-      dplyr::filter(
-        .data[["stage"]] == "temporal",
-        .data[["regularization_variant"]] %in% vec_variants
-      ) |>
-      dplyr::semi_join(
-        data_ceiling_table |>
-          dplyr::filter(.data[["flag_recovered"]]),
-        by = dplyr::join_by("source_model_id", "regularization_variant")
-      ) |>
-      dplyr::select(
-        slice_set = "regularization_variant",
         "continent_id",
         "method",
         "age",
@@ -611,25 +639,143 @@ data_ceiling_slices <-
       )
   )
 
-data_whatif_corrected <-
-  data_whatif_pairs |>
-  tidyr::nest(data_pairs = -"slice_set") |>
-  dplyr::mutate(
-    data_pairs = purrr::map2(
-      .x = .data[["data_pairs"]],
-      .y = .data[["slice_set"]],
-      .f = ~ compute_association_ceiling_correction(
-        data_pairs = .x,
-        data_ceiling_slices = data_ceiling_slices |>
-          dplyr::filter(
-            .data[["slice_set"]] == .y,
-            .data[["method"]] %in% vec_methods_decay
-          ) |>
-          dplyr::select(-"slice_set")
-      )
+# The ceiling of every unpenalised slice as resolved there. The variant
+#   sets reuse these values, so the recovered slices do not enter the
+#   interpolation of unpenalised slices and every set corrects the
+#   unpenalised pairs identically.
+data_ceiling_unpenalised <-
+  dplyr::bind_rows(
+    dplyr::select(
+      data_corrected_unpenalised,
+      "continent_id",
+      "method",
+      age = "age_1",
+      ceiling = "ceiling_1",
+      ceiling_source = "ceiling_source_1"
+    ),
+    dplyr::select(
+      data_corrected_unpenalised,
+      "continent_id",
+      "method",
+      age = "age_2",
+      ceiling = "ceiling_2",
+      ceiling_source = "ceiling_source_2"
     )
   ) |>
-  tidyr::unnest(cols = "data_pairs")
+  dplyr::distinct()
+
+assertthat::assert_that(
+  !base::anyDuplicated(
+    dplyr::select(data_ceiling_unpenalised, "continent_id", "method", "age")
+  ),
+  msg = "An unpenalised slice has more than one resolved ceiling."
+)
+
+# Each variant set: the resolved unpenalised ceilings plus the measured
+#   ceilings of the slices recovered under that variant.
+data_corrected_variants <-
+  vec_variants |>
+  rlang::set_names() |>
+  purrr::map(
+    .f = ~ {
+      variant <- .x
+
+      data_ceiling_variant <-
+        dplyr::bind_rows(
+          dplyr::select(data_ceiling_unpenalised, -"ceiling_source"),
+          data_ceiling_table |>
+            dplyr::filter(
+              .data[["stage"]] == "temporal",
+              .data[["regularization_variant"]] == variant,
+              .data[["method"]] %in% vec_methods_decay
+            ) |>
+            dplyr::semi_join(
+              data_ceiling_table |>
+                dplyr::filter(.data[["flag_recovered"]]),
+              by = dplyr::join_by("source_model_id", "regularization_variant")
+            ) |>
+            dplyr::select(
+              "continent_id",
+              "method",
+              "age",
+              ceiling = "ceiling_median"
+            )
+        )
+
+      compute_association_ceiling_correction(
+        data_pairs = data_whatif_pairs |>
+          dplyr::filter(.data[["slice_set"]] == variant) |>
+          dplyr::select(-"slice_set"),
+        data_ceiling_slices = data_ceiling_variant
+      )
+    }
+  ) |>
+  purrr::list_rbind(names_to = "slice_set")
+
+# Within a variant set every slice ceiling is passed as measured; the
+#   source of an unpenalised slice is the one resolved above.
+data_ceiling_source_lookup <-
+  dplyr::select(
+    data_ceiling_unpenalised,
+    "continent_id",
+    "method",
+    "age",
+    ceiling_source_lookup = "ceiling_source"
+  )
+
+data_whatif_corrected <-
+  dplyr::bind_rows(
+    dplyr::mutate(data_corrected_unpenalised, slice_set = "unpenalised_only"),
+    data_corrected_variants |>
+      dplyr::left_join(
+        dplyr::rename(
+          data_ceiling_source_lookup,
+          age_1 = "age",
+          ceiling_source_lookup_1 = "ceiling_source_lookup"
+        ),
+        by = dplyr::join_by("continent_id", "method", "age_1"),
+        relationship = "many-to-one"
+      ) |>
+      dplyr::left_join(
+        dplyr::rename(
+          data_ceiling_source_lookup,
+          age_2 = "age",
+          ceiling_source_lookup_2 = "ceiling_source_lookup"
+        ),
+        by = dplyr::join_by("continent_id", "method", "age_2"),
+        relationship = "many-to-one"
+      ) |>
+      dplyr::mutate(
+        ceiling_source_1 = dplyr::coalesce(
+          .data[["ceiling_source_lookup_1"]],
+          .data[["ceiling_source_1"]]
+        ),
+        ceiling_source_2 = dplyr::coalesce(
+          .data[["ceiling_source_lookup_2"]],
+          .data[["ceiling_source_2"]]
+        )
+      ) |>
+      dplyr::select(
+        -"ceiling_source_lookup_1",
+        -"ceiling_source_lookup_2"
+      )
+  ) |>
+  dplyr::relocate("slice_set")
+
+# A pair of two unpenalised slices must be corrected identically in
+#   every set.
+data_check_unpenalised_pairs <-
+  data_whatif_corrected |>
+  dplyr::filter(!.data[["flag_recovered_in_pair"]]) |>
+  dplyr::summarise(
+    n_values = dplyr::n_distinct(.data[["similarity_corrected"]]),
+    .by = base::c("record_id_1", "record_id_2", "method")
+  )
+
+assertthat::assert_that(
+  base::all(dplyr::pull(data_check_unpenalised_pairs, "n_values") == 1L),
+  msg = "Unpenalised pairs are corrected differently between slice sets."
+)
 
 # The decay of each set, uncorrected and ceiling-corrected, fitted as in
 #   the ceiling analysis.
@@ -902,6 +1048,31 @@ plot_ceiling_sites <-
       colour = .data[["regularization_variant"]]
     )
   ) +
+  ggplot2::facet_wrap(
+    facets = ggplot2::vars(.data[["stage"]]),
+    labeller = ggplot2::as_labeller(vec_stage_labels)
+  ) +
+  ggplot2::scale_x_log10() +
+  ggplot2::scale_colour_manual(
+    values = vec_set_colours,
+    labels = vec_variant_labels,
+    name = NULL
+  ) +
+  ggplot2::scale_shape_manual(
+    values = base::c(`TRUE` = 16, `FALSE` = 1),
+    labels = base::c(`TRUE` = "Recovered", `FALSE` = "Not recovered"),
+    name = NULL
+  ) +
+  ggplot2::coord_cartesian(ylim = base::c(0, 1)) +
+  ggplot2::labs(
+    x = "Sites (log scale)",
+    y = "Reproducibility ceiling (median, IQR)",
+    caption = stringr::str_glue(
+      "Ceiling on the {statistic_decision} similarity of seed replicates; ",
+      "dashed lines: band thresholds."
+    )
+  ) +
+  ggplot2::theme(legend.position = "bottom", legend.box = "vertical") +
   ggplot2::geom_hline(
     yintercept = vec_band_thresholds,
     linetype = "dashed",
@@ -917,32 +1088,7 @@ plot_ceiling_sites <-
   ggplot2::geom_point(
     mapping = ggplot2::aes(shape = .data[["flag_recovered"]]),
     size = 2
-  ) +
-  ggplot2::scale_x_log10() +
-  ggplot2::scale_colour_manual(
-    values = vec_set_colours,
-    labels = vec_variant_labels,
-    name = NULL
-  ) +
-  ggplot2::scale_shape_manual(
-    values = base::c(`TRUE` = 16, `FALSE` = 1),
-    labels = base::c(`TRUE` = "Recovered", `FALSE` = "Not recovered"),
-    name = NULL
-  ) +
-  ggplot2::facet_wrap(
-    facets = ggplot2::vars(.data[["stage"]]),
-    labeller = ggplot2::as_labeller(vec_stage_labels)
-  ) +
-  ggplot2::coord_cartesian(ylim = base::c(0, 1)) +
-  ggplot2::labs(
-    x = "Sites (log scale)",
-    y = "Reproducibility ceiling (median, IQR)",
-    caption = stringr::str_glue(
-      "Ceiling on the {statistic_decision} similarity of seed replicates; ",
-      "dashed lines: band thresholds."
-    )
-  ) +
-  ggplot2::theme(legend.position = "bottom", legend.box = "vertical")
+  )
 
 # Ceiling-corrected decay of each slice set on the decision statistic.
 plot_whatif_decay <-
@@ -965,24 +1111,15 @@ plot_whatif_decay <-
       fill = .data[["slice_set"]]
     )
   ) +
-  ggplot2::geom_ribbon(
-    mapping = ggplot2::aes(
-      ymin = .data[["lwr_95"]],
-      ymax = .data[["upr_95"]]
-    ),
-    colour = NA,
-    alpha = 0.2
+  ggplot2::facet_wrap(
+    facets = ggplot2::vars(.data[["continent_id"]]),
+    labeller = ggplot2::as_labeller(vec_continent_labels)
   ) +
-  ggplot2::geom_line() +
   ggplot2::scale_colour_manual(
     values = vec_set_colours,
     labels = vec_set_labels,
     name = NULL,
     aesthetics = base::c("colour", "fill")
-  ) +
-  ggplot2::facet_wrap(
-    facets = ggplot2::vars(.data[["continent_id"]]),
-    labeller = ggplot2::as_labeller(vec_continent_labels)
   ) +
   ggplot2::labs(
     x = "Lag between time slices (kyr)",
@@ -995,7 +1132,16 @@ plot_whatif_decay <-
     colour = ggplot2::guide_legend(ncol = 1),
     fill = ggplot2::guide_legend(ncol = 1)
   ) +
-  ggplot2::theme(legend.position = "bottom")
+  ggplot2::theme(legend.position = "bottom") +
+  ggplot2::geom_ribbon(
+    mapping = ggplot2::aes(
+      ymin = .data[["lwr_95"]],
+      ymax = .data[["upr_95"]]
+    ),
+    colour = NA,
+    alpha = 0.2
+  ) +
+  ggplot2::geom_line()
 
 vec_figure_files <-
   base::list(

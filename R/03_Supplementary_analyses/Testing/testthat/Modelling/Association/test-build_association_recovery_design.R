@@ -278,7 +278,8 @@ testthat::test_that(
       build_association_recovery_config_fixture()
 
     list_config[["stages"]] <- "regional"
-    list_config[["control_record_ids"]] <- base::character()
+    list_config[["control_record_ids"]] <-
+      base::character()
 
     res <-
       build_association_recovery_design(

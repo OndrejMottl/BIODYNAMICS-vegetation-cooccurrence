@@ -6,7 +6,8 @@ testthat::test_that(
 
     list_fit_arguments <- NULL
 
-    vec_targets_read <- base::character()
+    vec_targets_read <-
+      base::character()
 
     data_design_row <-
       tibble::tibble(
@@ -32,11 +33,13 @@ testthat::test_that(
         data_design_row = data_design_row,
         device = "cpu",
         read_target_fn = function(name, store) {
-          vec_targets_read <<- base::c(vec_targets_read, name)
+          vec_targets_read <<-
+            base::c(vec_targets_read, name)
           purrr::chuck(list_store, name)
         },
         fit_fn = function(...) {
-          list_fit_arguments <<- base::list(...)
+          list_fit_arguments <<-
+            base::list(...)
           list_store[["mod_jsdm_selected_timeslice_6000"]]
         }
       )
@@ -107,7 +110,8 @@ testthat::test_that(
         device = "cpu",
         read_target_fn = function(name, store) purrr::chuck(list_store, name),
         fit_fn = function(...) {
-          list_fit_arguments <<- base::list(...)
+          list_fit_arguments <<-
+            base::list(...)
           list_store[["mod_jsdm_selected_timeslice_6000"]]
         }
       )

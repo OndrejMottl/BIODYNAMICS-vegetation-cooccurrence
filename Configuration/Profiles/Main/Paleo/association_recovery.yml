@@ -83,7 +83,6 @@ project_paleo_association_recovery:
       max_taxa_ratio: 2
     ceiling_record_store: "Data/targets/paleo_association_ceiling/pipeline_paleo_association_ceiling"
     spatial_grid_file: "Data/Input/spatial_grid.csv"
-    figure_jitter_seed: 900723
   _profile:
     role: main
     status: active

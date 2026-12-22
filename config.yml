@@ -679,7 +679,6 @@ project_paleo_association_recovery:
       max_taxa_ratio: 2
     ceiling_record_store: "Data/targets/paleo_association_ceiling/pipeline_paleo_association_ceiling"
     spatial_grid_file: "Data/Input/spatial_grid.csv"
-    figure_jitter_seed: 900723
   _profile:
     role: main
     status: active
@@ -999,7 +998,7 @@ project_paleo_association_ceiling_smoke:
 # Human-authored configuration source.
 # Regenerate config.yml; do not copy this fragment manually.
 
-# Smoke run of the recovery refits: the European 14 ka slice and the
+# Smoke run of the recovery refits: the European 14 cal ka BP slice and the
 #   local unit eu_r005_l010, both variants, two seed replicates and the
 #   production seed, plus the two pass-through controls, in a separate
 #   store. It checks the recovery route and its time before the full run.

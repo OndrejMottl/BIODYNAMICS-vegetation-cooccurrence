@@ -89,6 +89,8 @@ base::list(
     ),
     format = "file"
   ),
+  # The pinned production records read into memory, so that the design
+  #   reruns when the pinned file changes.
   targets::tar_target(
     name = "data_association_recovery_source_records",
     command = qs2::qs_read(file = file_association_recovery_source_records)
