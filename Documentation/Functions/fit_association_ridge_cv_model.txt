@@ -1,0 +1,83 @@
+Fit the Cross-Validation Folds of One Ridge Check Run
+
+Description:
+
+     Reruns the cross-validation of one production model for one
+     candidate: the selected production candidate with the covariance
+     alpha of the run, on the stored folds, with the stored formula,
+     fitting settings and fit seeds, and returns the fold scores.
+
+Usage:
+
+     fit_association_ridge_cv_model(
+       data_design_row,
+       device = NULL,
+       read_target_fn = targets::tar_read_raw,
+       run_work_item_fn = run_sjsdm_tuning_work_item,
+       fit_candidate_fn = fit_sjsdm_cross_validation_candidate,
+       predict_fn = predict_sjsdm_probability_matrix,
+       score_fn = score_sjsdm_joint_tuning_predictions
+     )
+
+Arguments:
+
+data_design_row: A one-row data frame from
+          [build_association_ridge_cv_design()] with `source_model_id`,
+          `store_path`, `target_suffix`, `cv_config_target_name`,
+          `candidate_id_production`, `candidate_role`,
+          `candidate_id_run` and `alpha_cov_override`.
+
+  device: Character scalar, the device of the fits, or `NULL` (default)
+          for the `fit_device` of the stored cross-validation settings.
+
+read_target_fn: Function with the arguments `name` and `store` that
+          reads one target. Default [targets::tar_read_raw()]; injected
+          in tests.
+
+run_work_item_fn: Function that runs one work item. Default
+          [run_sjsdm_tuning_work_item()]; injected in tests.
+
+fit_candidate_fn: Function that fits one candidate on one training
+          fold. Default [fit_sjsdm_cross_validation_candidate()];
+          injected in tests.
+
+predict_fn, score_fn: Prediction and scoring functions of the
+          production cross-validation. Defaults
+          [predict_sjsdm_probability_matrix()] and
+          [score_sjsdm_joint_tuning_predictions()].
+
+Details:
+
+     The work items come from [build_association_ridge_cv_work_items()]
+     on the stored `data_sjsdm_tuning_work_items_<suffix>`, and each
+     runs with the arguments of the production cross-validation: the
+     stored prepared folds
+     (`list_sjsdm_prepared_tuning_folds_<suffix>`), the formula
+     (`formula_jsdm_environment_<suffix>`) and the stored
+     cross-validation settings (`cv_config_target_name`). Only the
+     candidate differs. The production store is only read.
+
+Value:
+
+     A tibble of fold scores, one row per fold, with the columns of the
+     production fold metrics (`repeat_id`, `fold_id`, `candidate_id`,
+     the six regularisation columns, `negative_log_likelihood_test`,
+     `negative_log_likelihood_per_response`, `fit_status`, ...),
+     preceded by `source_model_id`, `candidate_role` and
+     `candidate_id_production`, and followed by `fit_seconds`, the wall
+     time of each fold.
+
+See Also:
+
+     [build_association_ridge_cv_design()],
+     [build_association_ridge_cv_work_items()],
+     [run_sjsdm_tuning_work_item()]
+
+Examples:
+
+     ## Not run:
+
+     fit_association_ridge_cv_model(
+       data_design_row = data_association_ridge_cv_design[1, ]
+     )
+     ## End(Not run)

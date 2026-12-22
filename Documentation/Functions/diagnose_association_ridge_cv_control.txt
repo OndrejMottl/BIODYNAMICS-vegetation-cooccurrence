@@ -1,0 +1,58 @@
+Diagnose Whether the Ridge Check Reproduces the Stored Fold Scores
+
+Description:
+
+     Compares, fold by fold, the control reruns of the selected
+     production candidates with the fold scores stored by the
+     production cross-validation.
+
+Usage:
+
+     diagnose_association_ridge_cv_control(
+       data_fold_metrics_run,
+       data_fold_metrics_production,
+       tolerance = 1e-06
+     )
+
+Arguments:
+
+data_fold_metrics_run: A data frame of fold scores from
+          [fit_association_ridge_cv_model()]; only rows with
+          `candidate_role == "control"` are used.
+
+data_fold_metrics_production: A data frame of stored fold scores from
+          [load_association_cv_fold_metrics()].
+
+tolerance: Non-negative number, the largest absolute difference in the
+          negative log-likelihood per response value that still counts
+          as reproduced. Default `1e-6`.
+
+Details:
+
+     The control reruns the selected candidate through the route of the
+     ridge check, with the stored folds and fit seeds, so it must give
+     the stored scores. A difference means the ridge scores are not
+     comparable with the stored ones.
+
+Value:
+
+     A tibble with one row per control model: `source_model_id`,
+     `candidate_id`, `n_folds` (control folds), `n_folds_matched`
+     (folds with a stored score), `max_abs_difference` and
+     `flag_reproduced`, which is `TRUE` when every control fold has a
+     stored score within `tolerance`.
+
+See Also:
+
+     [fit_association_ridge_cv_model()],
+     [summarise_association_ridge_cv_comparison()]
+
+Examples:
+
+     ## Not run:
+
+     diagnose_association_ridge_cv_control(
+       data_fold_metrics_run = data_association_ridge_cv_fit,
+       data_fold_metrics_production = data_association_ridge_cv_production
+     )
+     ## End(Not run)

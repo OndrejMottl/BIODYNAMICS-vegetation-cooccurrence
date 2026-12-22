@@ -1,0 +1,72 @@
+Summarise the Cross-Validation Score of the Ridge Candidate
+
+Description:
+
+     Compares, per production model, the out-of-sample score of the
+     ridge candidate with those of the selected production candidate
+     and of the production candidate without a covariance penalty,
+     repeat by repeat on the same folds, and applies the support rule
+     of the ridge check.
+
+Usage:
+
+     summarise_association_ridge_cv_comparison(
+       data_fold_metrics_run,
+       data_fold_metrics_production,
+       max_difference_in_repeat_sd = 1
+     )
+
+Arguments:
+
+data_fold_metrics_run: A data frame of fold scores from
+          [fit_association_ridge_cv_model()]; only rows with
+          `candidate_role == "ridge"` are used.
+
+data_fold_metrics_production: A data frame of stored fold scores from
+          [load_association_cv_fold_metrics()].
+
+max_difference_in_repeat_sd: Non-negative number: the ridge candidate
+          counts as supported when its mean paired difference from the
+          selected candidate is at most this many standard deviations
+          of the selected candidate's repeat scores. Default `1`.
+
+Details:
+
+     The repeat scores come from [summarise_sjsdm_tuning_candidates()]
+     on the stored and the ridge fold scores together, so they are
+     computed as in the production selection: a repeat counts only when
+     all its folds were fitted, scored and converged. Only repeats with
+     `summary_status == "ok"` enter. The no-penalty candidate is the
+     production candidate with `lambda_cov` 0 and the other
+     regularisation settings of the selected one; its difference uses
+     the repeats it shares with the selected candidate. A model with
+     fewer than two paired repeats has no standard deviation, so
+     `flag_ridge_supported` is `NA`.
+
+Value:
+
+     A tibble with one row per model: `source_model_id`,
+     `candidate_id_production`, `candidate_id_ridge`,
+     `candidate_id_no_penalty`, `n_repeats_paired`, the mean scores
+     `nll_selected`, `nll_ridge` and `nll_no_penalty` (negative
+     log-likelihood per response value, averaged over the paired
+     repeats), `sd_nll_selected` (standard deviation across those
+     repeats), `difference_ridge`, `difference_no_penalty` (mean paired
+     differences from the selected candidate; positive is worse), their
+     ratios to `nll_selected` (`relative_difference_ridge`,
+     `relative_difference_no_penalty`) and `flag_ridge_supported`.
+
+See Also:
+
+     [fit_association_ridge_cv_model()],
+     [load_association_cv_fold_metrics()]
+
+Examples:
+
+     ## Not run:
+
+     summarise_association_ridge_cv_comparison(
+       data_fold_metrics_run = data_association_ridge_cv_fit,
+       data_fold_metrics_production = data_association_ridge_cv_production
+     )
+     ## End(Not run)

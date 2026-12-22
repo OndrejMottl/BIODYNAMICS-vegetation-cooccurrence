@@ -1,0 +1,67 @@
+Build the Cross-Validation Work Items of One Ridge Check Run
+
+Description:
+
+     Takes the stored cross-validation work items of a production model
+     and returns those of its selected candidate, with the covariance
+     alpha of the run and the candidate identifier of the run.
+
+Usage:
+
+     build_association_ridge_cv_work_items(
+       data_work_items,
+       candidate_id_production,
+       candidate_id_run,
+       alpha_cov_override
+     )
+
+Arguments:
+
+data_work_items: A data frame of the production tuning work items of
+          one model, with at least `fold_key`, `tuning_seed`,
+          `repeat_id`, `fold_id`, `candidate_id` and the six
+          regularisation columns (`alpha_cov`, `alpha_coef`,
+          `alpha_spatial`, `lambda_cov`, `lambda_coef`,
+          `lambda_spatial`).
+
+candidate_id_production: Character scalar, the candidate the production
+          cross-validation selected.
+
+candidate_id_run: Character scalar, the candidate identifier of the
+          run.
+
+alpha_cov_override: Numeric scalar in `[0, 1]`, the covariance alpha of
+          the run, or `NA` to keep that of the selected candidate (a
+          control).
+
+Details:
+
+     The folds, repeats and fit seeds (`tuning_seed`) are those of the
+     selected candidate, so the run is paired with it fold by fold.
+     Every other regularisation setting stays as selected. A selected
+     candidate that occurs twice for the same fold stops the function
+     with an error.
+
+Value:
+
+     A tibble with one row per fold of the selected candidate, in the
+     order of the stored work items. It keeps every stored column, sets
+     `candidate_id` to `candidate_id_run` and `alpha_cov` to
+     `alpha_cov_override` (unless `NA`), and gives each row a new
+     `work_item_id` built from the run candidate and the fold key.
+
+See Also:
+
+     [fit_association_ridge_cv_model()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_ridge_cv_work_items(
+       data_work_items = data_sjsdm_tuning_work_items,
+       candidate_id_production = "candidate_008",
+       candidate_id_run = "candidate_ridge",
+       alpha_cov_override = 1
+     )
+     ## End(Not run)

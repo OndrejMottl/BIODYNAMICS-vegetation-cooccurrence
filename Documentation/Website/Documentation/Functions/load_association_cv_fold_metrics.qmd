@@ -1,0 +1,92 @@
+---
+format: html
+title: load_association_cv_fold_metrics()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>load_association_cv_fold_metrics</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Load the Stored Cross-Validation Fold Scores of Production Models</h2>
+
+<h3>Description</h3>
+
+<p>Reads the fold scores of every candidate that the production
+cross-validation fitted, for each model of a ridge check design.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>load_association_cv_fold_metrics(
+  data_design,
+  read_target_fn = targets::tar_read_raw
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_design">data_design</code></td>
+<td>
+<p>A data frame from [build_association_ridge_cv_design()] with
+'source_model_id', 'store_path' and 'target_suffix'; a model that
+occurs in several rows is read once.</p>
+</td></tr>
+<tr><td><code id="read_target_fn">read_target_fn</code></td>
+<td>
+<p>Function with the arguments 'name' and 'store' that reads one target.
+Default [targets::tar_read_raw()]; injected in tests.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The production store is only read.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble of the stored 'data_sjsdm_candidate_fold_metrics_&lt;suffix&gt;' of
+every model, one row per candidate and fold, preceded by
+'source_model_id'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_ridge_cv_design()],
+[summarise_association_ridge_cv_comparison()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+load_association_cv_fold_metrics(
+  data_design = data_association_ridge_cv_design
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

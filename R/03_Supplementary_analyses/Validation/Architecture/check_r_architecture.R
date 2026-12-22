@@ -2307,7 +2307,11 @@ vec_workflow_readme_paths <-
     ),
     stringr::str_c(
       "R/03_Supplementary_analyses/Sensitivity/Modelling/",
-      base::c("Association_ceiling/README.md", "Association_recovery/README.md")
+      base::c(
+        "Association_ceiling/README.md",
+        "Association_recovery/README.md",
+        "Association_ridge_cv/README.md"
+      )
     ),
     "R/03_Supplementary_analyses/Testing/README.md",
     "R/03_Supplementary_analyses/Testing/Smoke/README.md",
