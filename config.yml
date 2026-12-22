@@ -593,6 +593,138 @@ project_paleo_association_ceiling:
     supported_runners:
       - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ceiling/run_association_ceiling.R
 
+# Source: Configuration/Profiles/Main/Paleo/association_recovery.yml
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Recovery of covariance-penalised association models: refits of the
+#   fossil-pollen genus models whose cross-validation chose a covariance
+#   penalty (lambda_cov > 0), with no penalty and with a ridge penalty,
+#   and the reproducibility ceiling of each variant from seed replicates.
+#   The production stores are only read; the refits go into this
+#   profile's own store. Agreed on 2026-12-21: genus models with at least
+#   10 taxa (25 temporal slices, 9 regional and 20 local units), 10
+#   replicate seeds plus the production seed, two pass-through controls.
+#   In sjSDM the L1 weight of the covariance penalty is
+#   (1 - alpha_cov) * lambda_cov and the L2 weight alpha_cov * lambda_cov,
+#   so alpha_cov = 1 is a pure ridge penalty.
+project_paleo_association_recovery:
+  target_store: Data/targets/paleo_association_recovery
+  continent_id: "europe"
+  association_recovery:
+    source_records_file: "Outputs/Data/data_association_matrix_records_2026-12-19__488ad7669edccbb74892f7c288eb4453__.qs"
+    design:
+      stages: !expr c("temporal", "regional", "local")
+      selection:
+        resolution_id: "genus"
+        min_n_taxa: 10
+      variants:
+        no_penalty:
+          lambda_cov: 0
+          alpha_cov: 0.5
+        ridge:
+          lambda_cov: 0.1
+          alpha_cov: 1
+      control_record_ids: !expr c("paleo_temporal__europe__genus__timeslice_14000", "paleo_spatial__eu_r005_l010__genus")
+      seeds: !expr c(900724L, 900725L, 900726L, 900727L, 900728L, 900729L, 900730L, 900731L, 900732L, 900733L)
+      production_seed: 900723
+      config_target_names:
+        paleo_temporal: "config_model_fitting"
+        paleo_spatial: "config_model_fitting_genus"
+    # Settings of the refits; identical in every stage profile, so that a
+    #   later stage keeps the refits of the earlier ones.
+    fitting:
+      min_n_taxa: 10
+      # Thresholds of diagnose_jsdm_convergence() on the loss tail.
+      convergence:
+        max_linear_trend_slope: 0.01
+        max_median_diff: 1
+    # Frozen before the full run. A model counts as recovered under a
+    #   variant when its median seed-replicate ceiling on the decision
+    #   statistic reaches threshold_sound and at least
+    #   min_seeds_converged of its seed replicates converged.
+    decision_rule:
+      statistic: "union_zero"
+      threshold_sound: 0.85
+      threshold_noise: 0.65
+      min_seeds_converged: 8
+      threshold_abs_correlation: 0.1
+    # The statistic of the temporal association analysis. The ceiling does
+    #   not use the permutation null, so 99 permutations suffice.
+    similarity:
+      methods: !expr c("union_zero", "shared")
+      min_shared_taxa: 10
+      n_permutations: 99
+      seed: 1234
+  # Settings of analyse_association_recovery.R, outside the
+  #   association_recovery block so that the refit pipeline does not depend
+  #   on them. The decay and similarity settings are those of the temporal
+  #   association analysis (synthesis component 06).
+  association_recovery_analysis:
+    temporal_pairs:
+      min_shared_taxa: 10
+      n_permutations: 999
+      seed: 1234
+      max_workers: 24
+    decay:
+      n_bootstrap: 999
+      seed: 1234
+      min_separation: 2000
+      min_share_bootstrap_converged: 0.9
+      min_half_lives_spanned: 2
+      long_separation_range: !expr c(13500, 20000)
+      curve_step: 100
+    nested_coverage:
+      min_shared_taxa: 10
+      max_taxa_ratio: 2
+    ceiling_record_store: "Data/targets/paleo_association_ceiling/pipeline_paleo_association_ceiling"
+    spatial_grid_file: "Data/Input/spatial_grid.csv"
+    figure_jitter_seed: 900723
+  _profile:
+    role: main
+    status: active
+    selectable: true
+    pipeline: paleo_association_recovery
+    description: "Recovery refits of covariance-penalised fossil-pollen models, without and with a ridge covariance penalty, and their reproducibility ceiling."
+    related_issue: 248
+    retirement: ~
+    supported_runners:
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_recovery/run_association_recovery.R
+
+# The temporal stage alone, in the same store.
+project_paleo_association_recovery_temporal:
+  inherits: project_paleo_association_recovery
+  association_recovery:
+    design:
+      stages: !expr c("temporal")
+  _profile:
+    role: main
+    status: active
+    selectable: true
+    pipeline: paleo_association_recovery
+    description: "Temporal stage of the recovery refits of covariance-penalised fossil-pollen models."
+    related_issue: 248
+    retirement: ~
+    supported_runners:
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_recovery/run_association_recovery.R
+
+# The temporal and regional stages, in the same store.
+project_paleo_association_recovery_regional:
+  inherits: project_paleo_association_recovery
+  association_recovery:
+    design:
+      stages: !expr c("temporal", "regional")
+  _profile:
+    role: main
+    status: active
+    selectable: true
+    pipeline: paleo_association_recovery
+    description: "Temporal and regional stages of the recovery refits of covariance-penalised fossil-pollen models."
+    related_issue: 248
+    retirement: ~
+    supported_runners:
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_recovery/run_association_recovery.R
+
 # Source: Configuration/Profiles/Main/Modern/spatial.yml
 # Human-authored configuration source.
 # Regenerate config.yml; do not copy this fragment manually.
@@ -862,6 +994,44 @@ project_paleo_association_ceiling_smoke:
     retirement: ~
     supported_runners:
       - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ceiling/run_association_ceiling.R
+
+# Source: Configuration/Profiles/Validation/association_recovery_smoke.yml
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Smoke run of the recovery refits: the European 14 ka slice and the
+#   local unit eu_r005_l010, both variants, two seed replicates and the
+#   production seed, plus the two pass-through controls, in a separate
+#   store. It checks the recovery route and its time before the full run.
+project_paleo_association_recovery_smoke:
+  inherits: project_paleo_association_recovery
+  target_store: Data/targets/paleo_association_recovery_smoke
+  association_recovery:
+    design:
+      selection:
+        record_ids: !expr c("paleo_temporal__europe__genus__timeslice_14000", "paleo_spatial__eu_r005_l010__genus")
+      seeds: !expr c(900724L, 900725L)
+    similarity:
+      n_permutations: 19
+    # Two seeds only, so the smoke can exercise the recovered-record route
+    #   of the analysis script.
+    decision_rule:
+      min_seeds_converged: 2
+  association_recovery_analysis:
+    temporal_pairs:
+      n_permutations: 19
+    decay:
+      n_bootstrap: 19
+  _profile:
+    role: smoke
+    status: active
+    selectable: true
+    pipeline: paleo_association_recovery
+    description: "Smoke run of the recovery refits on one European slice and one local unit."
+    related_issue: 248
+    retirement: ~
+    supported_runners:
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_recovery/run_association_recovery.R
 
 # Source: Configuration/Profiles/References/cross_validation.yml
 # Human-authored configuration source.

@@ -1,0 +1,72 @@
+Resolve the Regularisation of an Association Recovery Refit
+
+Description:
+
+     Returns the regularisation selection a recovery refit uses: the
+     production selection with the covariance penalty (`lambda_cov`)
+     and its elastic-net mixing (`alpha_cov`) replaced by those of a
+     recovery variant, or the production selection unchanged for a
+     pass-through control.
+
+Usage:
+
+     resolve_association_recovery_regularization(
+       data_selection,
+       regularization_variant,
+       lambda_cov = NA_real_,
+       alpha_cov = NA_real_
+     )
+
+Arguments:
+
+data_selection: The one-row regularisation selection of the production
+          model, with at least `candidate_id`, `alpha_cov`,
+          `lambda_cov` and `regularization_source`.
+
+regularization_variant: Character scalar, the name of the recovery
+          variant (for example `"ridge"`).
+
+lambda_cov: Numeric scalar, the covariance penalty of the variant (at
+          least 0), or `NA` to keep the production selection. Default
+          `NA_real_`.
+
+alpha_cov: Numeric scalar between 0 and 1, the elastic-net mixing of
+          the covariance penalty of the variant, or `NA` to keep the
+          production selection. Default `NA_real_`.
+
+Details:
+
+     In `sjSDM::bioticStruct()` the L1 weight of the covariance penalty
+     is `(1 - alpha_cov) * lambda_cov` and the L2 weight is `alpha_cov
+     * lambda_cov`, so `alpha_cov = 1` is a pure ridge penalty and
+     `alpha_cov = 0` a pure lasso penalty. Giving only one of
+     `lambda_cov` and `alpha_cov` aborts, because a variant must state
+     both.
+
+Value:
+
+     A one-row tibble with the columns of `data_selection`. When
+     `lambda_cov` and `alpha_cov` are given, they replace the
+     production values, `candidate_id` becomes
+     `recovery_<regularization_variant>` and `regularization_source`
+     becomes `"recovery_override"`; every other column is kept. When
+     both are `NA`, `data_selection` is returned unchanged.
+
+See Also:
+
+     [fit_association_recovery_model()],
+     [build_association_recovery_design()]
+
+Examples:
+
+     resolve_association_recovery_regularization(
+       data_selection = tibble::tibble(
+         candidate_id = "candidate_008",
+         alpha_cov = 0.5,
+         lambda_cov = 0.1,
+         regularization_source = "unit_cv"
+       ),
+       regularization_variant = "ridge",
+       lambda_cov = 0.1,
+       alpha_cov = 1
+     )

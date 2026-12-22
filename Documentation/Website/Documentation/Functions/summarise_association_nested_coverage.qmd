@@ -1,0 +1,117 @@
+---
+format: html
+title: summarise_association_nested_coverage()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>summarise_association_nested_coverage</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Summarise the Coverage of Nested-Extent Association Comparisons</h2>
+
+<h3>Description</h3>
+
+<p>Counts, per continent and tier transition, how many spatial units could
+enter the nested-extent comparison of residual association matrices:
+a local unit against its own region and the other regions of its
+continent, and a regional unit against its own continent and the other
+continent. A unit is testable when it can be compared with its parent
+and with at least one non-parent.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>summarise_association_nested_coverage(
+  data_records,
+  data_grid,
+  min_shared_taxa = 10L,
+  max_taxa_ratio = 2
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_records">data_records</code></td>
+<td>
+<p>A data frame with one row per available model and the columns
+'unit_id', 'tier' ('&quot;local&quot;', '&quot;regional&quot;' or '&quot;continental&quot;'),
+'continent_id', 'vec_taxon_names' (a list column) and 'n_taxa'.</p>
+</td></tr>
+<tr><td><code id="data_grid">data_grid</code></td>
+<td>
+<p>A data frame of the spatial grid with 'scale_id' (the unit) and
+'parent_id' (its parent unit; for a regional unit, its continent).</p>
+</td></tr>
+<tr><td><code id="min_shared_taxa">min_shared_taxa</code></td>
+<td>
+<p>Positive integer. Two matrices are comparable when they share at least
+this many taxa. Default '10L'.</p>
+</td></tr>
+<tr><td><code id="max_taxa_ratio">max_taxa_ratio</code></td>
+<td>
+<p>Number of at least 1. A comparable pair is also within the size ratio
+when the larger matrix has at most this many times the taxa of the
+smaller. Default '2'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The non-parents of a local unit are the other regional units of its
+continent; those of a regional unit are the continental units of the
+other continents. Only units in 'data_records' count, so the coverage
+reflects which models are available. A unit whose parent is not in
+'data_records' counts in 'n_units' only.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per continent and transition and the columns
+'continent_id', 'transition' ('&quot;local_to_regional&quot;' or
+'&quot;regional_to_continental&quot;'), 'n_units', 'n_units_parent_available',
+'n_units_parent_comparable', 'n_units_testable', 'n_pairs_comparable',
+and the same three counts restricted to pairs within the size ratio
+('n_units_parent_comparable_ratio', 'n_units_testable_ratio',
+'n_pairs_comparable_ratio').
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_recovery_record_set()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+summarise_association_nested_coverage(
+  data_records = data_spatial_records,
+  data_grid = readr::read_csv("Data/Input/spatial_grid.csv")
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

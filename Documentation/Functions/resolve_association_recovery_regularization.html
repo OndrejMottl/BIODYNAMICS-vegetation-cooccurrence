@@ -1,0 +1,116 @@
+<!DOCTYPE html><html><head><title>R: Resolve the Regularisation of an Association Recovery Refit</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>resolve_association_recovery_regularization</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Resolve the Regularisation of an Association Recovery Refit</h2>
+
+<h3>Description</h3>
+
+<p>Returns the regularisation selection a recovery refit uses: the
+production selection with the covariance penalty ('lambda_cov') and its
+elastic-net mixing ('alpha_cov') replaced by those of a recovery
+variant, or the production selection unchanged for a pass-through
+control.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>resolve_association_recovery_regularization(
+  data_selection,
+  regularization_variant,
+  lambda_cov = NA_real_,
+  alpha_cov = NA_real_
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_selection">data_selection</code></td>
+<td>
+<p>The one-row regularisation selection of the production model, with at
+least 'candidate_id', 'alpha_cov', 'lambda_cov' and
+'regularization_source'.</p>
+</td></tr>
+<tr><td><code id="regularization_variant">regularization_variant</code></td>
+<td>
+<p>Character scalar, the name of the recovery variant (for example
+'&quot;ridge&quot;').</p>
+</td></tr>
+<tr><td><code id="lambda_cov">lambda_cov</code></td>
+<td>
+<p>Numeric scalar, the covariance penalty of the variant (at least 0), or
+'NA' to keep the production selection. Default 'NA_real_'.</p>
+</td></tr>
+<tr><td><code id="alpha_cov">alpha_cov</code></td>
+<td>
+<p>Numeric scalar between 0 and 1, the elastic-net mixing of the
+covariance penalty of the variant, or 'NA' to keep the production
+selection. Default 'NA_real_'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>In 'sjSDM::bioticStruct()' the L1 weight of the covariance penalty is
+'(1 - alpha_cov) * lambda_cov' and the L2 weight is
+'alpha_cov * lambda_cov', so 'alpha_cov = 1' is a pure ridge penalty
+and 'alpha_cov = 0' a pure lasso penalty. Giving only one of
+'lambda_cov' and 'alpha_cov' aborts, because a variant must state both.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A one-row tibble with the columns of 'data_selection'. When
+'lambda_cov' and 'alpha_cov' are given, they replace the production
+values, 'candidate_id' becomes 'recovery_&lt;regularization_variant&gt;' and
+'regularization_source' becomes '&quot;recovery_override&quot;'; every other
+column is kept. When both are 'NA', 'data_selection' is returned
+unchanged.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[fit_association_recovery_model()],
+[build_association_recovery_design()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>resolve_association_recovery_regularization(
+  data_selection = tibble::tibble(
+    candidate_id = "candidate_008",
+    alpha_cov = 0.5,
+    lambda_cov = 0.1,
+    regularization_source = "unit_cv"
+  ),
+  regularization_variant = "ridge",
+  lambda_cov = 0.1,
+  alpha_cov = 1
+)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

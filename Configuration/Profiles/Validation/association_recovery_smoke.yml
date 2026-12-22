@@ -1,0 +1,36 @@
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Smoke run of the recovery refits: the European 14 ka slice and the
+#   local unit eu_r005_l010, both variants, two seed replicates and the
+#   production seed, plus the two pass-through controls, in a separate
+#   store. It checks the recovery route and its time before the full run.
+project_paleo_association_recovery_smoke:
+  inherits: project_paleo_association_recovery
+  target_store: Data/targets/paleo_association_recovery_smoke
+  association_recovery:
+    design:
+      selection:
+        record_ids: !expr c("paleo_temporal__europe__genus__timeslice_14000", "paleo_spatial__eu_r005_l010__genus")
+      seeds: !expr c(900724L, 900725L)
+    similarity:
+      n_permutations: 19
+    # Two seeds only, so the smoke can exercise the recovered-record route
+    #   of the analysis script.
+    decision_rule:
+      min_seeds_converged: 2
+  association_recovery_analysis:
+    temporal_pairs:
+      n_permutations: 19
+    decay:
+      n_bootstrap: 19
+  _profile:
+    role: smoke
+    status: active
+    selectable: true
+    pipeline: paleo_association_recovery
+    description: "Smoke run of the recovery refits on one European slice and one local unit."
+    related_issue: 248
+    retirement: ~
+    supported_runners:
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_recovery/run_association_recovery.R

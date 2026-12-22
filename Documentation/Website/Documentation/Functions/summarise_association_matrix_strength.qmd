@@ -1,0 +1,97 @@
+---
+format: html
+title: summarise_association_matrix_strength()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>summarise_association_matrix_strength</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Summarise the Strength of Residual Association Matrices</h2>
+
+<h3>Description</h3>
+
+<p>Reduces the residual correlation matrix of each association record to
+three numbers that show whether it holds any association: the mean and
+the largest absolute off-diagonal correlation, and the share of taxon
+pairs whose absolute correlation exceeds a threshold.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>summarise_association_matrix_strength(
+  data_records,
+  threshold_abs_correlation = 0.1
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_records">data_records</code></td>
+<td>
+<p>A data frame with one row per record and the columns 'record_id' and
+'mat_residual_correlation' (a list column of square taxon x taxon
+correlation matrices).</p>
+</td></tr>
+<tr><td><code id="threshold_abs_correlation">threshold_abs_correlation</code></td>
+<td>
+<p>Numeric scalar between 0 and 1. A taxon pair counts as associated when
+its absolute correlation is above this value. Default '0.1'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Each taxon pair is counted once (the upper triangle). A matrix with
+fewer than two taxa has no pair, so its three statistics are 'NA'. A
+matrix that is not square, or holds missing values, aborts.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per record and the columns 'record_id',
+'n_taxon_pairs', 'mean_abs_correlation', 'max_abs_correlation' and
+'share_abs_correlation_above'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_replicate_record()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>summarise_association_matrix_strength(
+  data_records = tibble::tibble(
+    record_id = "a",
+    mat_residual_correlation = base::list(
+      base::matrix(base::c(1, 0.3, 0.3, 1), nrow = 2L)
+    )
+  )
+)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>
