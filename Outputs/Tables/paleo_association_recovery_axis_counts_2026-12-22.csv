@@ -1,0 +1,13 @@
+regularization_variant,stage,continent_id,n_models,n_sound,n_usable,n_noise_dominated,n_no_ceiling,n_recovered
+no_penalty,local,america,8,8,0,0,0,8
+no_penalty,local,europe,12,12,0,0,0,12
+no_penalty,regional,america,5,5,0,0,0,5
+no_penalty,regional,europe,4,4,0,0,0,4
+no_penalty,temporal,america,16,16,0,0,0,16
+no_penalty,temporal,europe,9,9,0,0,0,9
+ridge,local,america,8,8,0,0,0,8
+ridge,local,europe,12,12,0,0,0,12
+ridge,regional,america,5,5,0,0,0,5
+ridge,regional,europe,4,4,0,0,0,4
+ridge,temporal,america,16,16,0,0,0,16
+ridge,temporal,europe,9,9,0,0,0,9

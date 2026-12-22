@@ -29,13 +29,13 @@ flowchart TD
 | issue_reproduction | 6 |
 | main_analysis | 40 |
 | one_time | 4 |
-| pipeline_definition | 52 |
+| pipeline_definition | 53 |
 | project_setup | 3 |
 | reference | 14 |
 | scientific_reference | 2 |
-| sensitivity | 3 |
+| sensitivity | 5 |
 | supplementary_or_processing | 59 |
-| test | 573 |
+| test | 583 |
 
 ## Function capabilities
 
@@ -49,7 +49,7 @@ flowchart TD
 | Data/Traits | 58 |
 | Data_access/Files | 1 |
 | Data_access/Vegvault | 7 |
-| Modelling/Association | 31 |
+| Modelling/Association | 37 |
 | Modelling/Cross_validation | 156 |
 | Modelling/Decomposition | 19 |
 | Modelling/Evaluation | 19 |
@@ -193,7 +193,7 @@ flowchart TD
 
 | Contract type | Scope | Contracts |
 |---|---|---:|
-| literal_target | persisted_internal | 438 |
+| literal_target | persisted_internal | 452 |
 | literal_target | public_or_frozen_cv_review | 73 |
 
 ## Architecture exceptions

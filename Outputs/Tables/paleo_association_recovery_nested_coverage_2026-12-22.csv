@@ -1,0 +1,13 @@
+continent_id,transition,record_set,n_units,n_units_parent_available,n_units_parent_comparable,n_units_testable,n_pairs_comparable,n_units_parent_comparable_ratio,n_units_testable_ratio,n_pairs_comparable_ratio
+america,local_to_regional,no_penalty,19,19,15,14,66,11,10,53
+america,local_to_regional,ridge,19,19,15,14,66,11,10,53
+america,local_to_regional,unpenalised_only,11,4,4,4,12,3,3,8
+america,regional_to_continental,no_penalty,7,7,7,6,13,1,1,2
+america,regional_to_continental,ridge,7,7,7,6,13,1,1,2
+america,regional_to_continental,unpenalised_only,2,2,2,2,4,1,1,2
+europe,local_to_regional,no_penalty,33,33,26,26,117,8,5,69
+europe,local_to_regional,ridge,33,33,26,26,117,8,5,69
+europe,local_to_regional,unpenalised_only,21,15,13,13,43,6,4,22
+europe,regional_to_continental,no_penalty,8,8,8,7,15,2,2,4
+europe,regional_to_continental,ridge,8,8,8,7,15,2,2,4
+europe,regional_to_continental,unpenalised_only,4,4,4,4,8,2,2,4

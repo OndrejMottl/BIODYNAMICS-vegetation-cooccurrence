@@ -7,7 +7,7 @@ testthat::test_that(
     data_profiles <-
       run_configuration_generation_on_fixture(path_fixture_root)
 
-    testthat::expect_identical(base::nrow(data_profiles), 28L)
+    testthat::expect_identical(base::nrow(data_profiles), 32L)
     testthat::expect_true(
       base::file.exists(
         base::file.path(
@@ -457,7 +457,7 @@ testthat::test_that(
         )
       )
 
-    testthat::expect_identical(base::nrow(data_profiles), 28L)
+    testthat::expect_identical(base::nrow(data_profiles), 32L)
     testthat::expect_true(
       "continent_id" %in%
         list_reference_updated[["revision_changes"]][["key_path"]]
@@ -562,7 +562,7 @@ testthat::test_that(
         )
       )
 
-    testthat::expect_identical(base::nrow(data_profiles), 29L)
+    testthat::expect_identical(base::nrow(data_profiles), 33L)
     testthat::expect_true(
       "project_cz_modern_added" %in% list_reference_updated[["profile_ids"]]
     )

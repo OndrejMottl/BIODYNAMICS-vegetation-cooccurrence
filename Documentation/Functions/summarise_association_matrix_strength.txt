@@ -1,0 +1,54 @@
+Summarise the Strength of Residual Association Matrices
+
+Description:
+
+     Reduces the residual correlation matrix of each association record
+     to three numbers that show whether it holds any association: the
+     mean and the largest absolute off-diagonal correlation, and the
+     share of taxon pairs whose absolute correlation exceeds a
+     threshold.
+
+Usage:
+
+     summarise_association_matrix_strength(
+       data_records,
+       threshold_abs_correlation = 0.1
+     )
+
+Arguments:
+
+data_records: A data frame with one row per record and the columns
+          `record_id` and `mat_residual_correlation` (a list column of
+          square taxon x taxon correlation matrices).
+
+threshold_abs_correlation: Numeric scalar between 0 and 1. A taxon pair
+          counts as associated when its absolute correlation is above
+          this value. Default `0.1`.
+
+Details:
+
+     Each taxon pair is counted once (the upper triangle). A matrix
+     with fewer than two taxa has no pair, so its three statistics are
+     `NA`. A matrix that is not square, or holds missing values,
+     aborts.
+
+Value:
+
+     A tibble with one row per record and the columns `record_id`,
+     `n_taxon_pairs`, `mean_abs_correlation`, `max_abs_correlation` and
+     `share_abs_correlation_above`.
+
+See Also:
+
+     [build_association_replicate_record()]
+
+Examples:
+
+     summarise_association_matrix_strength(
+       data_records = tibble::tibble(
+         record_id = "a",
+         mat_residual_correlation = base::list(
+           base::matrix(base::c(1, 0.3, 0.3, 1), nrow = 2L)
+         )
+       )
+     )

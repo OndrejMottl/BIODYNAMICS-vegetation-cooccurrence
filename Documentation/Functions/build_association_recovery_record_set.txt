@@ -1,0 +1,93 @@
+Build the Record Set of One Recovery Variant
+
+Description:
+
+     Returns the association records an analysis would use if the
+     covariance-penalised production models were replaced by their
+     recovery refits under one variant: every unpenalised production
+     record unchanged, every penalised record whose refit is recovered
+     with its matrix replaced by the matrix of that refit, and no other
+     penalised record.
+
+Usage:
+
+     build_association_recovery_record_set(
+       data_production_records,
+       data_recovery_records,
+       data_ceiling_summary,
+       regularization_variant,
+       statistic = "union_zero",
+       threshold_sound = 0.85,
+       min_seeds_converged = 8L
+     )
+
+Arguments:
+
+data_production_records: A data frame of production association
+          records, one row per model, with at least `record_id`,
+          `lambda_cov`, `vec_taxon_names`, `mat_residual_correlation`
+          and `n_taxa`, plus whatever columns the analysis needs.
+
+data_recovery_records: A data frame of recovery refit records with at
+          least `source_model_id` (the `record_id` of the production
+          model), `regularization_variant`, `replicate_type`,
+          `flag_converged`, `vec_taxon_names`,
+          `mat_residual_correlation`, `n_taxa`, `candidate_id`,
+          `alpha_cov`, `lambda_cov` and `regularization_source`.
+
+data_ceiling_summary: A data frame with one row per model, variant and
+          method, with `source_model_id`, `regularization_variant`,
+          `method`, `ceiling_median` and `n_seed_replicates` (the
+          converged seed replicates in the ceiling).
+
+regularization_variant: Character scalar, the recovery variant to use.
+
+statistic: Character scalar, the similarity method whose ceiling
+          decides. Default `"union_zero"`.
+
+threshold_sound: Numeric scalar, the ceiling a refit must reach.
+          Default `0.85`.
+
+min_seeds_converged: Positive integer, the converged seed replicates a
+          refit must have. Default `8L`.
+
+Details:
+
+     A penalised record (`lambda_cov > 0`) is recovered under the
+     variant when its ceiling on `statistic` is at least
+     `threshold_sound`, at least `min_seeds_converged` seed replicates
+     entered the ceiling, and the refit with the production seed
+     converged. The refit with the production seed stands for the model
+     because a production refit with that regularisation would use the
+     same seed. A penalised record that fails any condition, or was not
+     refitted, is dropped.
+
+Value:
+
+     A tibble with the columns of `data_production_records` and
+     `recovery_status`: `"production_unpenalised"` for an unpenalised
+     production record, `"recovered"` for a penalised record replaced
+     by its refit. A recovered record keeps the `record_id` and every
+     descriptive column of its production record; its
+     `vec_taxon_names`, `mat_residual_correlation`, `n_taxa`,
+     `candidate_id`, `alpha_cov`, `lambda_cov` and
+     `regularization_source` are those of the refit with the production
+     seed, and `ceiling_median` holds its ceiling (`NA` for unpenalised
+     records).
+
+See Also:
+
+     [build_association_recovery_design()],
+     [summarise_association_ceiling()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_recovery_record_set(
+       data_production_records = data_temporal_records,
+       data_recovery_records = data_association_recovery_records,
+       data_ceiling_summary = data_association_recovery_ceiling_summary,
+       regularization_variant = "ridge"
+     )
+     ## End(Not run)

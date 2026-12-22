@@ -1,0 +1,84 @@
+Build the Design of the Association Recovery Refits
+
+Description:
+
+     Selects the fitted production models whose residual covariance was
+     penalised and turns them into one row per recovery refit: for
+     every recovery variant, one refit with the production seed and one
+     per seed replicate. Pass-through controls add one refit with the
+     production regularisation and the production seed.
+
+Usage:
+
+     build_association_recovery_design(data_source_records, list_config)
+
+Arguments:
+
+data_source_records: A data frame of association records, one row per
+          production model, with at least `record_id`, `model_family`,
+          `continent_id`, `tier`, `unit_id`, `age`, `resolution_id`,
+          `model_source` (`"main"` or `"low_coverage"`),
+          `record_status`, `store_path`, `related_target_suffix`,
+          `regularization_target_name`, `model_target_name`, `n_taxa`
+          and `lambda_cov`.
+
+list_config: A list with the elements: * `stages`: character vector,
+          the stages to include, from `"temporal"`, `"regional"` and
+          `"local"`; * `selection`: a list with `resolution_id`
+          (character scalar), `min_n_taxa` (number) and, optionally,
+          `record_ids` (character vector; when given, only these
+          records are selected); * `variants`: a named list, one
+          element per recovery variant, each with `lambda_cov` (at
+          least 0) and `alpha_cov` (0 to 1); the name `"production"` is
+          reserved for the controls; * `control_record_ids`: character
+          vector of fitted records refitted as pass-through controls
+          (may be empty); * `seeds`: integer vector of replicate seeds;
+          * `production_seed`: the seed of the production fits; *
+          `config_target_names`: a named list giving, per model family,
+          the name of the fitting-configuration target of its store.
+
+Details:
+
+     A record is selected when it is fitted, has the configured
+     resolution, a `lambda_cov` above 0 and at least `min_n_taxa` taxa,
+     and belongs to an included stage. The stage is `"temporal"` for
+     the model family `paleo_temporal` and the tier (`"regional"` or
+     `"local"`) for the family `paleo_spatial`; other records belong to
+     no stage.
+
+     The replicate identifier is
+     `<source_model_id>__<variant>__seed_<seed>` or
+     `<source_model_id>__<variant>__production_seed_<seed>`. A control
+     has the variant `"production"`, `NA` overrides and only the
+     production-seed refit; it is built whatever its penalty or stage.
+
+     The function aborts when no record is selected, when a control
+     record is not among the fitted records, or when the selection or
+     model target derived from the route differs from the one the
+     record names, because the refit would then read a different target
+     than the production model.
+
+Value:
+
+     A tibble with one row per refit and the columns of
+     [build_association_replicate_design()] (`source_model_id` is the
+     `record_id` of the production model and `covariance_penalty` is
+     `"penalised"` for every selected model), plus `stage`,
+     `regularization_variant`, `lambda_cov_override` and
+     `alpha_cov_override`. Rows are ordered by stage, then model,
+     variant, refit type and seed.
+
+See Also:
+
+     [build_association_replicate_design()],
+     [fit_association_recovery_model()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_recovery_design(
+       data_source_records = data_association_matrix_records,
+       list_config = load_active_config_value("association_recovery")
+     )
+     ## End(Not run)
