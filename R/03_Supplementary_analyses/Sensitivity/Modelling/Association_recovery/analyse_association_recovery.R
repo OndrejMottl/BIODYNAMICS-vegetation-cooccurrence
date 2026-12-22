@@ -386,6 +386,25 @@ data_ceiling_table <-
     .data[["method"]]
   )
 
+# The pass-through controls refit the production regularisation through
+#   the recovery wrapper and must reproduce the stored production matrix
+#   exactly; otherwise the override changes more than the penalty.
+vec_control_similarity <-
+  purrr::chuck(list_store_tables, "ceiling_summary") |>
+  dplyr::filter(.data[["regularization_variant"]] == "production") |>
+  dplyr::pull("similarity_production_seed_check")
+
+assertthat::assert_that(
+  base::length(vec_control_similarity) > 0L,
+  base::isTRUE(
+    base::all.equal(
+      vec_control_similarity,
+      base::rep(1, base::length(vec_control_similarity))
+    )
+  ),
+  msg = "A pass-through control does not reproduce its production matrix."
+)
+
 data_axis_counts <-
   data_ceiling_table |>
   dplyr::filter(

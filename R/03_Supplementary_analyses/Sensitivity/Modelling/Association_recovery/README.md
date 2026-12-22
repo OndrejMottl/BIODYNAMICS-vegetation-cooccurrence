@@ -37,7 +37,7 @@ rig run -r 4.5.1 R/03_Supplementary_analyses/Sensitivity/Modelling/Association_r
 
 ## Prerequisites and configuration
 
-The production stores of the fossil temporal and spatial genus models, the pinned association records in `Outputs/Data/`, the ceiling store of [#184] and the published temporal association tables must exist. Production stores are only read: the runner compares their metadata checksums before and after the run and stops on any change.
+The production stores of the fossil temporal and spatial genus models, the pinned association records in `Outputs/Data/`, the ceiling store of [#184] and the spatial grid (`Data/Input/spatial_grid.csv`) must exist. Production stores are only read: the runner compares their metadata checksums before and after the run and stops on any change.
 
 The design lives in the `association_recovery` block of `project_paleo_association_recovery` (`Configuration/Profiles/Main/Paleo/association_recovery.yml`). The stage profiles `_temporal` and `_regional` inherit it, and the smoke profile is `project_paleo_association_recovery_smoke` (`Configuration/Profiles/Validation/association_recovery_smoke.yml`). The block holds the pinned record file, the selection rule, the variants, the seeds, the controls, the fitting and convergence settings, the frozen decision rule and the similarity settings. The settings of the analysis script are in `association_recovery_analysis`.
 

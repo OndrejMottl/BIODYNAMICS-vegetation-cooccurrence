@@ -51,7 +51,6 @@ association_recovery_smoke_pairs_order,project_paleo_association_recovery_smoke,
 association_recovery_smoke_pairs_permutations,project_paleo_association_recovery_smoke,association_recovery_analysis.temporal_pairs.n_permutations,#248,Smoke uses 19 permutations and 19 bootstrap draws in the analysis script to check the code quickly.
 association_recovery_smoke_decay_order,project_paleo_association_recovery_smoke,association_recovery_analysis.decay[order],#248,Smoke uses 19 permutations and 19 bootstrap draws in the analysis script to check the code quickly.
 association_recovery_smoke_decay_bootstrap,project_paleo_association_recovery_smoke,association_recovery_analysis.decay.n_bootstrap,#248,Smoke uses 19 permutations and 19 bootstrap draws in the analysis script to check the code quickly.
-
 association_recovery_remove_jitter_seed,project_paleo_association_recovery,association_recovery_analysis.figure_jitter_seed,#248,The recovery figures draw no jittered points; the unused seed key is removed.
 association_recovery_remove_jitter_seed_temporal,project_paleo_association_recovery_temporal,association_recovery_analysis.figure_jitter_seed,#248,The recovery figures draw no jittered points; the unused seed key is removed.
 association_recovery_remove_jitter_seed_regional,project_paleo_association_recovery_regional,association_recovery_analysis.figure_jitter_seed,#248,The recovery figures draw no jittered points; the unused seed key is removed.

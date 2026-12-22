@@ -655,6 +655,8 @@ project_paleo_association_recovery:
       methods: !expr c("union_zero", "shared")
       min_shared_taxa: 10
       n_permutations: 99
+      # The seed of the published temporal association analysis, kept so
+      #   that its pairs and decay are reproduced exactly.
       seed: 1234
   # Settings of analyse_association_recovery.R, outside the
   #   association_recovery block so that the refit pipeline does not depend

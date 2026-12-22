@@ -32,7 +32,10 @@ testthat::test_that(
       fit_association_recovery_model(
         data_design_row = data_design_row,
         device = "cpu",
-        read_target_fn = function(name, store) {
+        read_target_fn = function(
+          name,
+          store
+        ) {
           vec_targets_read <<-
             base::c(vec_targets_read, name)
           purrr::chuck(list_store, name)
@@ -108,7 +111,12 @@ testthat::test_that(
           alpha_cov_override = NA_real_
         ),
         device = "cpu",
-        read_target_fn = function(name, store) purrr::chuck(list_store, name),
+        read_target_fn = function(
+          name,
+          store
+        ) {
+          purrr::chuck(list_store, name)
+        },
         fit_fn = function(...) {
           list_fit_arguments <<-
             base::list(...)
@@ -154,7 +162,12 @@ testthat::test_that(
           model_target_name = "mod_jsdm_selected_timeslice_6000"
         ),
         device = "cpu",
-        read_target_fn = function(name, store) purrr::chuck(list_store, name),
+        read_target_fn = function(
+          name,
+          store
+        ) {
+          purrr::chuck(list_store, name)
+        },
         fit_fn = function(...) {
           testthat::fail("The model must not be fitted.")
         }
@@ -211,7 +224,12 @@ testthat::test_that(
           alpha_cov_override = 1
         ),
         device = "cpu",
-        read_target_fn = function(name, store) purrr::chuck(list_store, name),
+        read_target_fn = function(
+          name,
+          store
+        ) {
+          purrr::chuck(list_store, name)
+        },
         fit_fn = function(...) {
           testthat::fail("The model must not be fitted.")
         }
