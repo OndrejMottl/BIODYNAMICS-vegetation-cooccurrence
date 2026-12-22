@@ -33,8 +33,9 @@
 #' were fitted, scored and converged. Only repeats with `summary_status ==
 #' "ok"` enter. The no-penalty candidate is the production candidate with
 #' `lambda_cov` 0 and the other regularisation settings of the selected
-#' one; its difference uses the repeats it shares with the selected
-#' candidate. A model with fewer than two paired repeats has no standard
+#' one; its difference uses the paired repeats of the selected and ridge
+#' candidates in which it is also complete. A model with fewer than two
+#' paired repeats has no standard
 #' deviation, so `flag_ridge_supported` is `NA`.
 #' @seealso [fit_association_ridge_cv_model()],
 #'   [load_association_cv_fold_metrics()]

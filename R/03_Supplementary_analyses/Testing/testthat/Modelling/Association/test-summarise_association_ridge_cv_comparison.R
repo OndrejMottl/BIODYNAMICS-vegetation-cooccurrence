@@ -126,6 +126,112 @@ testthat::test_that(
 )
 
 testthat::test_that(
+  "summarise_association_ridge_cv_comparison() supports a tie at the limit",
+  {
+    list_fold_metrics <-
+      build_association_ridge_cv_fold_metrics_fixture()
+
+    # Three repeats of model_d whose scores are exact in binary: selected
+    #   0.25, 0.5 and 0.75 (standard deviation exactly 0.25), ridge 0.25
+    #   above in every repeat, so the difference equals one standard
+    #   deviation.
+    data_repeat_folds <-
+      tidyr::expand_grid(
+        repeat_id = 1:3,
+        fold_id = 1:2
+      )
+
+    data_production <-
+      purrr::chuck(list_fold_metrics, "data_production") |>
+      dplyr::filter(
+        .data[["source_model_id"]] == "model_c",
+        .data[["fold_id"]] == 1L
+      ) |>
+      dplyr::select(-"repeat_id", -"fold_id") |>
+      tidyr::crossing(data_repeat_folds) |>
+      dplyr::mutate(
+        source_model_id = "model_d",
+        negative_log_likelihood_test = 25 * .data[["repeat_id"]],
+        negative_log_likelihood_per_response =
+          .data[["negative_log_likelihood_test"]] / 100
+      )
+
+    data_run <-
+      purrr::chuck(list_fold_metrics, "data_run") |>
+      dplyr::filter(
+        .data[["source_model_id"]] == "model_c",
+        .data[["candidate_role"]] == "ridge",
+        .data[["fold_id"]] == 1L
+      ) |>
+      dplyr::select(-"repeat_id", -"fold_id") |>
+      tidyr::crossing(data_repeat_folds) |>
+      dplyr::mutate(
+        source_model_id = "model_d",
+        negative_log_likelihood_test = 25 * .data[["repeat_id"]] + 25,
+        negative_log_likelihood_per_response =
+          .data[["negative_log_likelihood_test"]] / 100
+      )
+
+    res <-
+      summarise_association_ridge_cv_comparison(
+        data_fold_metrics_run = data_run,
+        data_fold_metrics_production = data_production
+      )
+
+    testthat::expect_identical(dplyr::pull(res, "difference_ridge"), 0.25)
+    testthat::expect_identical(dplyr::pull(res, "sd_nll_selected"), 0.25)
+    testthat::expect_true(dplyr::pull(res, "flag_ridge_supported"))
+  }
+)
+
+testthat::test_that(
+  "summarise_association_ridge_cv_comparison() pairs an incomplete no-penalty",
+  {
+    list_fold_metrics <-
+      build_association_ridge_cv_fold_metrics_fixture()
+
+    # The no-penalty candidate of model_a scores 0.31 in repeat 1 and
+    #   fails one fold of repeat 2, so only repeat 1 enters its difference.
+    data_production <-
+      purrr::chuck(list_fold_metrics, "data_production") |>
+      dplyr::mutate(
+        flag_no_penalty_model_a = .data[["source_model_id"]] == "model_a" &
+          .data[["candidate_id"]] == "candidate_004",
+        negative_log_likelihood_test = dplyr::if_else(
+          condition = .data[["flag_no_penalty_model_a"]] &
+            .data[["repeat_id"]] == 1L &
+            .data[["fold_id"]] == 1L,
+          true = 32,
+          false = .data[["negative_log_likelihood_test"]]
+        ),
+        negative_log_likelihood_per_response =
+          .data[["negative_log_likelihood_test"]] / 100,
+        converged = !(
+          .data[["flag_no_penalty_model_a"]] &
+            .data[["repeat_id"]] == 2L &
+            .data[["fold_id"]] == 1L
+        )
+      ) |>
+      dplyr::select(-"flag_no_penalty_model_a")
+
+    res <-
+      summarise_association_ridge_cv_comparison(
+        data_fold_metrics_run = purrr::chuck(list_fold_metrics, "data_run"),
+        data_fold_metrics_production = data_production
+      ) |>
+      dplyr::filter(.data[["source_model_id"]] == "model_a")
+
+    testthat::expect_equal(dplyr::pull(res, "n_repeats_paired"), 2L)
+    testthat::expect_equal(dplyr::pull(res, "nll_selected"), 0.265)
+    testthat::expect_equal(dplyr::pull(res, "nll_no_penalty"), 0.31)
+    testthat::expect_equal(
+      dplyr::pull(res, "difference_no_penalty"),
+      0.05
+    )
+  }
+)
+
+testthat::test_that(
   "summarise_association_ridge_cv_comparison() rejects invalid input",
   {
     list_fold_metrics <-

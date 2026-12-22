@@ -115,6 +115,10 @@ build_association_ridge_cv_design <- function(
     msg = "The ridge `alpha_cov` must be one number in [0, 1]."
   )
 
+  # Without `record_ids`, every model that meets the rule is selected.
+  vec_record_ids <-
+    purrr::pluck(list_selection, "record_ids")
+
   data_selected <-
     data_source_records |>
     dplyr::filter(
@@ -126,18 +130,10 @@ build_association_ridge_cv_design <- function(
       .data[["regularization_source"]] ==
         purrr::chuck(list_selection, "regularization_source"),
       .data[["model_family"]] %in%
-        purrr::chuck(list_selection, "model_families")
+        purrr::chuck(list_selection, "model_families"),
+      base::is.null(vec_record_ids) |
+        .data[["record_id"]] %in% vec_record_ids
     )
-
-  vec_record_ids <-
-    purrr::pluck(list_selection, "record_ids")
-
-  if (
-    !base::is.null(vec_record_ids)
-  ) {
-    data_selected <-
-      dplyr::filter(data_selected, .data[["record_id"]] %in% vec_record_ids)
-  }
 
   if (
     base::nrow(data_selected) == 0L

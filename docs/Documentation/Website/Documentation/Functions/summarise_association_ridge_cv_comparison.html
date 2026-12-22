@@ -3283,7 +3283,7 @@ Non-negative number: the ridge candidate counts as supported when its mean paire
 Details
 </h3>
 <p>
-The repeat scores come from [summarise_sjsdm_tuning_candidates()] on the stored and the ridge fold scores together, so they are computed as in the production selection: a repeat counts only when all its folds were fitted, scored and converged. Only repeats with ‘summary_status == "ok"’ enter. The no-penalty candidate is the production candidate with ‘lambda_cov’ 0 and the other regularisation settings of the selected one; its difference uses the repeats it shares with the selected candidate. A model with fewer than two paired repeats has no standard deviation, so ‘flag_ridge_supported’ is ‘NA’.
+The repeat scores come from [summarise_sjsdm_tuning_candidates()] on the stored and the ridge fold scores together, so they are computed as in the production selection: a repeat counts only when all its folds were fitted, scored and converged. Only repeats with ‘summary_status == "ok"’ enter. The no-penalty candidate is the production candidate with ‘lambda_cov’ 0 and the other regularisation settings of the selected one; its difference uses the paired repeats of the selected and ridge candidates in which it is also complete. A model with fewer than two paired repeats has no standard deviation, so ‘flag_ridge_supported’ is ‘NA’.
 </p>
 <h3 class="anchored">
 Value
