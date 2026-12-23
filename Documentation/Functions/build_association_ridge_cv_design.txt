@@ -1,0 +1,65 @@
+Build the Design of the Ridge Cross-Validation Check
+
+Description:
+
+     Selects the covariance-penalised production models whose penalty
+     was chosen by their own cross-validation and returns one row per
+     model and cross-validation run: the ridge candidate for every
+     model, plus a rerun of the selected production candidate for each
+     control model.
+
+Usage:
+
+     build_association_ridge_cv_design(data_source_records, list_config)
+
+Arguments:
+
+data_source_records: A data frame of production association records
+          with at least `record_id`, `model_family`, `continent_id`,
+          `tier`, `unit_id`, `age`, `resolution_id`, `record_status`,
+          `n_taxa`, `n_sites`, `lambda_cov`, `candidate_id`,
+          `regularization_source`, `store_path` and
+          `related_target_suffix`.
+
+list_config: A list with `selection` (`resolution_id`, `min_n_taxa`,
+          `regularization_source`, `model_families` and, optionally,
+          `record_ids`), `ridge_candidate` (`candidate_id`,
+          `alpha_cov`), `control_record_ids` and
+          `cv_config_target_names` (one cross-validation configuration
+          target name per model family).
+
+Details:
+
+     A model is selected when it is fitted, has the configured
+     resolution, at least `min_n_taxa` taxa, `lambda_cov` above 0 and
+     the configured `regularization_source`, and belongs to one of
+     `model_families`. With `record_ids` the selection is further
+     limited to those records. Every control record must be selected. A
+     control reruns the selected production candidate under its own
+     `candidate_id`, so that its fold scores can be compared with the
+     stored ones.
+
+Value:
+
+     A tibble with one row per model and run: the descriptive columns
+     of the record (`source_model_id` is its `record_id`),
+     `store_path`, `target_suffix`, `cv_config_target_name`,
+     `candidate_id_production`, `candidate_role` (`"ridge"` or
+     `"control"`), `candidate_id_run` and `alpha_cov_override` (`NA`
+     for a control).
+
+See Also:
+
+     [fit_association_ridge_cv_model()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_ridge_cv_design(
+       data_source_records = data_association_records,
+       list_config = load_active_config_value(
+         c("association_ridge_cv", "design")
+       )
+     )
+     ## End(Not run)

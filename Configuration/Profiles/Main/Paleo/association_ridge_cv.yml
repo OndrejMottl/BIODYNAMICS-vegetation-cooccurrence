@@ -1,0 +1,53 @@
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Cross-validation check of the ridge covariance penalty: every fossil-pollen
+#   genus model whose own cross-validation chose a covariance penalty
+#   (lambda_cov > 0, at least 10 taxa) is scored once more on its stored
+#   folds with the selected candidate changed to a pure ridge covariance
+#   penalty. The production stores are only read; the new fold scores go
+#   into this profile's own store. In sjSDM the L1 weight of the covariance
+#   penalty is (1 - alpha_cov) * lambda_cov and the L2 weight
+#   alpha_cov * lambda_cov, so alpha_cov = 1 is a pure ridge penalty at the
+#   selected penalty strength. Models whose penalty was borrowed from a
+#   pooled tier are left out, because they have no folds of their own.
+project_paleo_association_ridge_cv:
+  target_store: Data/targets/paleo_association_ridge_cv
+  continent_id: "europe"
+  association_ridge_cv:
+    source_records_file: "Outputs/Data/data_association_matrix_records_2026-12-19__488ad7669edccbb74892f7c288eb4453__.qs"
+    design:
+      selection:
+        resolution_id: "genus"
+        min_n_taxa: 10
+        regularization_source: "unit_cv"
+        model_families: !expr c("paleo_temporal", "paleo_spatial")
+      ridge_candidate:
+        candidate_id: "candidate_ridge"
+        alpha_cov: 1
+      # Rerun with the selected candidate unchanged; each must reproduce
+      #   its stored fold scores.
+      control_record_ids: !expr c("paleo_temporal__europe__genus__timeslice_14000", "paleo_spatial__eu_r005_l010__genus")
+      cv_config_target_names:
+        paleo_temporal: "config_sjsdm_cv_fitting"
+        paleo_spatial: "config_sjsdm_cv_fitting_genus"
+    # Frozen before the full run. The ridge penalty counts as supported
+    #   by cross-validation when its score exceeds that of the selected
+    #   candidate by no more than max_difference_in_repeat_sd times the
+    #   spread of the selected candidate's score across CV repeats.
+    decision_rule:
+      max_difference_in_repeat_sd: 1
+    # Largest absolute difference in negative log-likelihood per fold at
+    #   which a control counts as reproduced.
+    control:
+      tolerance: 0.000001
+  _profile:
+    role: main
+    status: active
+    selectable: true
+    pipeline: paleo_association_ridge_cv
+    description: "Cross-validation scores of a ridge covariance penalty for the fossil-pollen models whose own cross-validation chose a covariance penalty."
+    related_issue: 248
+    retirement: ~
+    supported_runners:
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ridge_cv/run_association_ridge_cv.R

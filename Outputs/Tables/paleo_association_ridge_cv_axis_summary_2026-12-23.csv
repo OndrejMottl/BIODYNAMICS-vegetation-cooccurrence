@@ -1,0 +1,4 @@
+axis,n_models,n_with_verdict,n_ridge_supported,n_ridge_better_than_selected,n_with_no_penalty,n_ridge_better_than_no_penalty,relative_difference_ridge_median,relative_difference_ridge_min,relative_difference_ridge_max,relative_difference_no_penalty_median
+temporal,21,21,21,20,21,21,-0.013988500218802572,-0.021442190969697687,0.0012519469417320056,0.08820014537324809
+regional,9,9,9,8,9,9,-0.010546197855567981,-0.03056697100175205,0.00182276259943097,0.02229263256230819
+local,20,19,19,18,20,20,-0.007114898128462783,-0.025627795116597688,0.0025306135250320223,0.0274317797596205

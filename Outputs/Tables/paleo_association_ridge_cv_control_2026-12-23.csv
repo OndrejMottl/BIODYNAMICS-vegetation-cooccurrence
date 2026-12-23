@@ -1,0 +1,3 @@
+source_model_id,candidate_id,n_folds,n_folds_matched,max_abs_difference,flag_reproduced
+paleo_spatial__eu_r005_l010__genus,candidate_008,15,15,0,TRUE
+paleo_temporal__europe__genus__timeslice_14000,candidate_008,15,15,0,TRUE

@@ -1,0 +1,131 @@
+---
+format: html
+title: fit_association_ridge_cv_model()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>fit_association_ridge_cv_model</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Fit the Cross-Validation Folds of One Ridge Check Run</h2>
+
+<h3>Description</h3>
+
+<p>Reruns the cross-validation of one production model for one candidate:
+the selected production candidate with the covariance alpha of the run,
+on the stored folds, with the stored formula, fitting settings and fit
+seeds, and returns the fold scores.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>fit_association_ridge_cv_model(
+  data_design_row,
+  device = NULL,
+  read_target_fn = targets::tar_read_raw,
+  run_work_item_fn = run_sjsdm_tuning_work_item,
+  fit_candidate_fn = fit_sjsdm_cross_validation_candidate,
+  predict_fn = predict_sjsdm_probability_matrix,
+  score_fn = score_sjsdm_joint_tuning_predictions
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_design_row">data_design_row</code></td>
+<td>
+<p>A one-row data frame from [build_association_ridge_cv_design()] with
+'source_model_id', 'store_path', 'target_suffix',
+'cv_config_target_name', 'candidate_id_production', 'candidate_role',
+'candidate_id_run' and 'alpha_cov_override'.</p>
+</td></tr>
+<tr><td><code id="device">device</code></td>
+<td>
+<p>Character scalar, the device of the fits, or 'NULL' (default) for the
+'fit_device' of the stored cross-validation settings.</p>
+</td></tr>
+<tr><td><code id="read_target_fn">read_target_fn</code></td>
+<td>
+<p>Function with the arguments 'name' and 'store' that reads one target.
+Default [targets::tar_read_raw()]; injected in tests.</p>
+</td></tr>
+<tr><td><code id="run_work_item_fn">run_work_item_fn</code></td>
+<td>
+<p>Function that runs one work item. Default
+[run_sjsdm_tuning_work_item()]; injected in tests.</p>
+</td></tr>
+<tr><td><code id="fit_candidate_fn">fit_candidate_fn</code></td>
+<td>
+<p>Function that fits one candidate on one training fold. Default
+[fit_sjsdm_cross_validation_candidate()]; injected in tests.</p>
+</td></tr>
+<tr><td><code id="predict_fn">predict_fn</code>, <code id="score_fn">score_fn</code></td>
+<td>
+<p>Prediction and scoring functions of the production cross-validation.
+Defaults [predict_sjsdm_probability_matrix()] and
+[score_sjsdm_joint_tuning_predictions()].</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The work items come from [build_association_ridge_cv_work_items()] on
+the stored 'data_sjsdm_tuning_work_items_&lt;suffix&gt;', and each runs with
+the arguments of the production cross-validation: the stored prepared
+folds ('list_sjsdm_prepared_tuning_folds_&lt;suffix&gt;'), the formula
+('formula_jsdm_environment_&lt;suffix&gt;') and the stored cross-validation
+settings ('cv_config_target_name'). Only the candidate differs. The
+production store is only read.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble of fold scores, one row per fold, with the columns of the
+production fold metrics ('repeat_id', 'fold_id', 'candidate_id', the
+six regularisation columns, 'negative_log_likelihood_test',
+'negative_log_likelihood_per_response', 'fit_status', ...), preceded by
+'source_model_id', 'candidate_role' and 'candidate_id_production', and
+followed by 'fit_seconds', the wall time of each fold.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_ridge_cv_design()],
+[build_association_ridge_cv_work_items()],
+[run_sjsdm_tuning_work_item()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+fit_association_ridge_cv_model(
+  data_design_row = data_association_ridge_cv_design[1, ]
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

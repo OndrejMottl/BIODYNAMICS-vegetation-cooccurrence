@@ -1,0 +1,47 @@
+Load the Stored Cross-Validation Fold Scores of Production Models
+
+Description:
+
+     Reads the fold scores of every candidate that the production
+     cross-validation fitted, for each model of a ridge check design.
+
+Usage:
+
+     load_association_cv_fold_metrics(
+       data_design,
+       read_target_fn = targets::tar_read_raw
+     )
+
+Arguments:
+
+data_design: A data frame from [build_association_ridge_cv_design()]
+          with `source_model_id`, `store_path` and `target_suffix`; a
+          model that occurs in several rows is read once.
+
+read_target_fn: Function with the arguments `name` and `store` that
+          reads one target. Default [targets::tar_read_raw()]; injected
+          in tests.
+
+Details:
+
+     The production store is only read.
+
+Value:
+
+     A tibble of the stored
+     `data_sjsdm_candidate_fold_metrics_<suffix>` of every model, one
+     row per candidate and fold, preceded by `source_model_id`.
+
+See Also:
+
+     [build_association_ridge_cv_design()],
+     [summarise_association_ridge_cv_comparison()]
+
+Examples:
+
+     ## Not run:
+
+     load_association_cv_fold_metrics(
+       data_design = data_association_ridge_cv_design
+     )
+     ## End(Not run)
