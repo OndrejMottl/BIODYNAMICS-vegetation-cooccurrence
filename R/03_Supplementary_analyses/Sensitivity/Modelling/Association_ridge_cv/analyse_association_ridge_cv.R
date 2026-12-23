@@ -169,23 +169,28 @@ data_axis_summary <-
       na.rm = TRUE
     ),
     n_ridge_better_than_selected = base::sum(
-      .data[["difference_ridge"]] < 0
+      .data[["difference_ridge"]] < 0,
+      na.rm = TRUE
     ),
     n_with_no_penalty = base::sum(
       !base::is.na(.data[["nll_no_penalty"]])
     ),
+    # Paired over the repeats in which all three candidates are complete.
     n_ridge_better_than_no_penalty = base::sum(
-      .data[["nll_ridge"]] < .data[["nll_no_penalty"]],
+      .data[["difference_ridge_vs_no_penalty"]] < 0,
       na.rm = TRUE
     ),
     relative_difference_ridge_median = stats::median(
-      .data[["relative_difference_ridge"]]
+      .data[["relative_difference_ridge"]],
+      na.rm = TRUE
     ),
     relative_difference_ridge_min = base::min(
-      .data[["relative_difference_ridge"]]
+      .data[["relative_difference_ridge"]],
+      na.rm = TRUE
     ),
     relative_difference_ridge_max = base::max(
-      .data[["relative_difference_ridge"]]
+      .data[["relative_difference_ridge"]],
+      na.rm = TRUE
     ),
     relative_difference_no_penalty_median = stats::median(
       .data[["relative_difference_no_penalty"]],
@@ -210,8 +215,8 @@ list_tables <-
   )
 
 vec_paths_written <-
+  list_tables |>
   purrr::imap_chr(
-    .x = list_tables,
     .f = ~ {
       path_file <-
         base::file.path(

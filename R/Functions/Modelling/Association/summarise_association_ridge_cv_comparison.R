@@ -18,14 +18,19 @@
 #' @return
 #' A tibble with one row per model: `source_model_id`,
 #' `candidate_id_production`, `candidate_id_ridge`,
-#' `candidate_id_no_penalty`, `n_repeats_paired`, the mean scores
-#' `nll_selected`, `nll_ridge` and `nll_no_penalty` (negative
-#' log-likelihood per response value, averaged over the paired repeats),
-#' `sd_nll_selected` (standard deviation across those repeats),
-#' `difference_ridge`, `difference_no_penalty` (mean paired differences
-#' from the selected candidate; positive is worse), their ratios to
-#' `nll_selected` (`relative_difference_ridge`,
-#' `relative_difference_no_penalty`) and `flag_ridge_supported`.
+#' `candidate_id_no_penalty`, `n_repeats_paired`,
+#' `n_repeats_no_penalty` (paired repeats in which the no-penalty
+#' candidate is also complete), the mean scores `nll_selected`,
+#' `nll_ridge` and `nll_no_penalty` (negative log-likelihood per response
+#' value, averaged over the paired repeats; for `nll_no_penalty` over its
+#' own repeats), `sd_nll_selected` (standard deviation across the paired
+#' repeats), `difference_ridge`, `difference_no_penalty` (mean paired
+#' differences from the selected candidate; positive is worse),
+#' `difference_ridge_vs_no_penalty` (mean paired difference of the ridge
+#' from the no-penalty candidate; negative means ridge is better),
+#' `relative_difference_ridge` and `relative_difference_no_penalty` (each
+#' difference divided by the mean selected score over the same repeats)
+#' and `flag_ridge_supported`.
 #' @details
 #' The repeat scores come from [summarise_sjsdm_tuning_candidates()] on
 #' the stored and the ridge fold scores together, so they are computed as
@@ -33,10 +38,10 @@
 #' were fitted, scored and converged. Only repeats with `summary_status ==
 #' "ok"` enter. The no-penalty candidate is the production candidate with
 #' `lambda_cov` 0 and the other regularisation settings of the selected
-#' one; its difference uses the paired repeats of the selected and ridge
+#' one; its differences use the paired repeats of the selected and ridge
 #' candidates in which it is also complete. A model with fewer than two
-#' paired repeats has no standard
-#' deviation, so `flag_ridge_supported` is `NA`.
+#' paired repeats has no standard deviation, so `flag_ridge_supported`
+#' is `NA`.
 #' @seealso [fit_association_ridge_cv_model()],
 #'   [load_association_cv_fold_metrics()]
 #' @examples
@@ -283,9 +288,19 @@ summarise_association_ridge_cv_comparison <- function(
       } else {
         NA_real_
       },
+      n_repeats_no_penalty = base::sum(
+        !base::is.na(.data[["nll_no_penalty"]])
+      ),
       difference_no_penalty = base::mean(
         .data[["nll_no_penalty"]] - .data[["nll_selected"]],
         na.rm = TRUE
+      ),
+      difference_ridge_vs_no_penalty = base::mean(
+        .data[["nll_ridge"]] - .data[["nll_no_penalty"]],
+        na.rm = TRUE
+      ),
+      nll_selected_no_penalty_paired = base::mean(
+        .data[["nll_selected"]][!base::is.na(.data[["nll_no_penalty"]])]
       ),
       nll_no_penalty = base::mean(.data[["nll_no_penalty"]], na.rm = TRUE),
       difference_ridge = base::mean(
@@ -297,20 +312,26 @@ summarise_association_ridge_cv_comparison <- function(
     ) |>
     dplyr::mutate(
       dplyr::across(
-        .cols = base::c("difference_no_penalty", "nll_no_penalty"),
+        .cols = base::c(
+          "difference_no_penalty",
+          "difference_ridge_vs_no_penalty",
+          "nll_selected_no_penalty_paired",
+          "nll_no_penalty"
+        ),
         .fns = ~ dplyr::if_else(base::is.nan(.x), NA_real_, .x)
       ),
       relative_difference_ridge = .data[["difference_ridge"]] /
         .data[["nll_selected"]],
       relative_difference_no_penalty = .data[["difference_no_penalty"]] /
-        .data[["nll_selected"]],
+        .data[["nll_selected_no_penalty_paired"]],
       flag_ridge_supported = dplyr::if_else(
         condition = base::is.na(.data[["sd_nll_selected"]]),
         true = NA,
         false = .data[["difference_ridge"]] <=
           max_difference_in_repeat_sd * .data[["sd_nll_selected"]]
       )
-    )
+    ) |>
+    dplyr::select(-"nll_selected_no_penalty_paired")
 
   res <-
     data_candidate_ids |>
@@ -320,7 +341,11 @@ summarise_association_ridge_cv_comparison <- function(
       relationship = "one-to-one"
     ) |>
     dplyr::mutate(
-      n_repeats_paired = dplyr::coalesce(.data[["n_repeats_paired"]], 0L)
+      n_repeats_paired = dplyr::coalesce(.data[["n_repeats_paired"]], 0L),
+      n_repeats_no_penalty = dplyr::coalesce(
+        .data[["n_repeats_no_penalty"]],
+        0L
+      )
     ) |>
     dplyr::relocate(
       "source_model_id",
@@ -328,12 +353,14 @@ summarise_association_ridge_cv_comparison <- function(
       "candidate_id_ridge",
       "candidate_id_no_penalty",
       "n_repeats_paired",
+      "n_repeats_no_penalty",
       "nll_selected",
       "nll_ridge",
       "nll_no_penalty",
       "sd_nll_selected",
       "difference_ridge",
       "difference_no_penalty",
+      "difference_ridge_vs_no_penalty",
       "relative_difference_ridge",
       "relative_difference_no_penalty",
       "flag_ridge_supported"

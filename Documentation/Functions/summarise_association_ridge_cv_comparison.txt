@@ -38,7 +38,7 @@ Details:
      all its folds were fitted, scored and converged. Only repeats with
      `summary_status == "ok"` enter. The no-penalty candidate is the
      production candidate with `lambda_cov` 0 and the other
-     regularisation settings of the selected one; its difference uses
+     regularisation settings of the selected one; its differences use
      the paired repeats of the selected and ridge candidates in which
      it is also complete. A model with fewer than two paired repeats
      has no standard deviation, so `flag_ridge_supported` is `NA`.
@@ -47,14 +47,21 @@ Value:
 
      A tibble with one row per model: `source_model_id`,
      `candidate_id_production`, `candidate_id_ridge`,
-     `candidate_id_no_penalty`, `n_repeats_paired`, the mean scores
-     `nll_selected`, `nll_ridge` and `nll_no_penalty` (negative
-     log-likelihood per response value, averaged over the paired
-     repeats), `sd_nll_selected` (standard deviation across those
-     repeats), `difference_ridge`, `difference_no_penalty` (mean paired
-     differences from the selected candidate; positive is worse), their
-     ratios to `nll_selected` (`relative_difference_ridge`,
-     `relative_difference_no_penalty`) and `flag_ridge_supported`.
+     `candidate_id_no_penalty`, `n_repeats_paired`,
+     `n_repeats_no_penalty` (paired repeats in which the no-penalty
+     candidate is also complete), the mean scores `nll_selected`,
+     `nll_ridge` and `nll_no_penalty` (negative log-likelihood per
+     response value, averaged over the paired repeats; for
+     `nll_no_penalty` over its own repeats), `sd_nll_selected`
+     (standard deviation across the paired repeats),
+     `difference_ridge`, `difference_no_penalty` (mean paired
+     differences from the selected candidate; positive is worse),
+     `difference_ridge_vs_no_penalty` (mean paired difference of the
+     ridge from the no-penalty candidate; negative means ridge is
+     better), `relative_difference_ridge` and
+     `relative_difference_no_penalty` (each difference divided by the
+     mean selected score over the same repeats) and
+     `flag_ridge_supported`.
 
 See Also:
 

@@ -27,6 +27,13 @@ testthat::test_that(
       dplyr::pull(res, "candidate_id_no_penalty"),
       base::c("candidate_004", "candidate_004", NA_character_)
     )
+    testthat::expect_equal(
+      dplyr::pull(res, "n_repeats_no_penalty"),
+      base::c(2L, 2L, 0L)
+    )
+    testthat::expect_true(
+      base::is.na(dplyr::pull(res, "difference_ridge_vs_no_penalty")[3])
+    )
 
     data_model_a <-
       dplyr::filter(res, .data[["source_model_id"]] == "model_a")
@@ -49,6 +56,18 @@ testthat::test_that(
     testthat::expect_equal(
       dplyr::pull(data_model_a, "relative_difference_ridge"),
       0.005 / 0.265
+    )
+    testthat::expect_equal(
+      dplyr::pull(data_model_a, "n_repeats_no_penalty"),
+      2L
+    )
+    testthat::expect_equal(
+      dplyr::pull(data_model_a, "difference_ridge_vs_no_penalty"),
+      -0.025
+    )
+    testthat::expect_equal(
+      dplyr::pull(data_model_a, "relative_difference_no_penalty"),
+      0.03 / 0.265
     )
   }
 )
@@ -227,6 +246,17 @@ testthat::test_that(
     testthat::expect_equal(
       dplyr::pull(res, "difference_no_penalty"),
       0.05
+    )
+    testthat::expect_equal(dplyr::pull(res, "n_repeats_no_penalty"), 1L)
+
+    # Both no-penalty comparisons use repeat 1 only.
+    testthat::expect_equal(
+      dplyr::pull(res, "difference_ridge_vs_no_penalty"),
+      -0.045
+    )
+    testthat::expect_equal(
+      dplyr::pull(res, "relative_difference_no_penalty"),
+      0.05 / 0.26
     )
   }
 )
