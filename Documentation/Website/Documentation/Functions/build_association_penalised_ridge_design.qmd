@@ -35,7 +35,11 @@ regularisation and the production seed.
 
 <h3>Usage</h3>
 
-<pre><code class='language-R'>build_association_penalised_ridge_design(data_source_records, list_config)
+<pre><code class='language-R'>build_association_penalised_ridge_design(
+  data_source_records,
+  list_config,
+  verbose = TRUE
+)
 </code></pre>
 
 
@@ -67,6 +71,11 @@ records are selected;
 each with 'config_target_names' (one fitting-configuration target
 name per model family) and 'control_record_ids' (may be empty).</p>
 </td></tr>
+<tr><td><code id="verbose">verbose</code></td>
+<td>
+<p>Logical. If 'TRUE' (default), a warning names the models that are left
+out because of their selection status.</p>
+</td></tr>
 </table>
 
 
@@ -85,7 +94,7 @@ models with at least 'min_n_taxa_seed_replicates' taxa;
 'min_n_taxa' taxa and an included stage. A model with another selection
 status (for example '&quot;selected_after_incomplete_unit_cv&quot;') cannot be
 replicated by [fit_association_replicate_model()], so it is left out
-and keeps its production fit.
+and keeps its production fit; a warning names it.
 A variant with a penalty ('lambda_cov' above 0) keeps the selected
 penalty strength, so the function aborts when a selected model's
 'lambda_cov' differs from it. It also aborts when no record is

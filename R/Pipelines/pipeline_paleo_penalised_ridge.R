@@ -85,8 +85,9 @@ list_targets_setup <-
     ),
     # The settings of the refits alone, shared by the smoke and the full
     #   profile. A refit is reused after a switch of profile when its
-    #   design row is the same; the rows of a model with seed replicates
-    #   hold their number, so those refits run again.
+    #   design row is the same. Only the ridge refits of models with seed
+    #   replicates run again, because their rows hold the number of
+    #   replicates.
     targets::tar_target(
       name = "config_penalised_ridge_fitting",
       command = purrr::chuck(config_penalised_ridge, "fitting")

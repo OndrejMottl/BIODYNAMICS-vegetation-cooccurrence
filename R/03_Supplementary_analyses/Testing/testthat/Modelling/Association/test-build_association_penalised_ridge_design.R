@@ -293,11 +293,25 @@ testthat::test_that(
         )
       )
 
-    res <-
-      build_association_penalised_ridge_design(
-        data_source_records = data_records,
-        list_config = build_association_penalised_ridge_config_fixture()
-      )
+    testthat::expect_warning(
+      res <-
+        build_association_penalised_ridge_design(
+          data_source_records = data_records,
+          list_config = build_association_penalised_ridge_config_fixture()
+        ),
+      regexp = "paleo_spatial__eu_r009_l003__genus"
+    )
+
+    testthat::expect_no_warning(
+      res_silent <-
+        build_association_penalised_ridge_design(
+          data_source_records = data_records,
+          list_config = build_association_penalised_ridge_config_fixture(),
+          verbose = FALSE
+        )
+    )
+
+    testthat::expect_identical(res_silent, res)
 
     testthat::expect_false(
       "paleo_spatial__eu_r009_l003__genus" %in%
@@ -352,5 +366,116 @@ testthat::test_that(
             )
         }
       )
+  }
+)
+
+testthat::test_that(
+  "build_association_penalised_ridge_design() validates its settings",
+  {
+    list_config <-
+      build_association_penalised_ridge_config_fixture()
+
+    data_records <-
+      build_association_recovery_source_records_fixture()
+
+    list_config_stages <- list_config
+
+    list_config_stages[["stages"]] <- "temporl"
+
+    list_config_variant_stages <- list_config
+
+    list_config_variant_stages[["variants"]][["no_penalty"]][["stages"]] <-
+      "temporl"
+
+    base::list(list_config_stages, list_config_variant_stages) |>
+      purrr::walk(
+        .f = ~ testthat::expect_error(
+          build_association_penalised_ridge_design(
+            data_source_records = data_records,
+            list_config = .x
+          ),
+          regexp = "stages"
+        )
+      )
+
+    base::c("min_n_taxa", "min_n_taxa_seed_replicates") |>
+      purrr::walk(
+        .f = ~ {
+          element <- .x
+
+          base::list("10", base::c(5, 10), NA_real_) |>
+            purrr::walk(
+              .f = ~ {
+                list_config_number <- list_config
+
+                list_config_number[[element]] <- .x
+
+                testthat::expect_error(
+                  build_association_penalised_ridge_design(
+                    data_source_records = data_records,
+                    list_config = list_config_number
+                  ),
+                  regexp = stringr::str_c(element, "` must be one number")
+                )
+              }
+            )
+        }
+      )
+
+    testthat::expect_error(
+      build_association_penalised_ridge_design(
+        data_source_records = data_records,
+        list_config = list_config,
+        verbose = "yes"
+      ),
+      regexp = "verbose"
+    )
+  }
+)
+
+testthat::test_that(
+  "build_association_penalised_ridge_design() splits the resolutions",
+  {
+    list_record_ids <-
+      base::list()
+
+    # The ridge design looks the recovery design up in its own environment,
+    #   so a stub placed there records the selection of each resolution.
+    environment_stub <-
+      rlang::env(
+        base::globalenv(),
+        build_association_recovery_design = function(
+          data_source_records,
+          list_config
+        ) {
+          list_selection <-
+            purrr::chuck(list_config, "selection")
+
+          list_record_ids[[purrr::chuck(list_selection, "resolution_id")]] <<-
+            purrr::chuck(list_selection, "record_ids")
+
+          build_association_recovery_design(
+            data_source_records = data_source_records,
+            list_config = list_config
+          )
+        }
+      )
+
+    rlang::exec(
+      rlang::set_env(
+        build_association_penalised_ridge_design,
+        environment_stub
+      ),
+      data_source_records =
+        build_association_recovery_source_records_fixture(),
+      list_config = build_association_penalised_ridge_config_fixture()
+    )
+
+    testthat::expect_equal(
+      purrr::chuck(list_record_ids, "family"),
+      "paleo_spatial__eu_r004__family"
+    )
+
+    testthat::expect_length(purrr::chuck(list_record_ids, "genus"), 6L)
   }
 )

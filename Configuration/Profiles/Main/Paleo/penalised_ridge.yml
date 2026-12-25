@@ -92,9 +92,9 @@ project_paleo_penalised_ridge:
             paleo_spatial: "config_model_fitting_family"
           control_record_ids: !expr character(0)
     # Settings of the refits, identical in the smoke profile. The full run
-    #   reuses a refit of the smoke run when its design row is the same;
-    #   the rows of a model with seed replicates hold their number, so
-    #   those refits run again.
+    #   reuses a refit of the smoke run when its design row is the same.
+    #   Only the ridge refits of models with seed replicates run again,
+    #   because their rows hold the number of replicates.
     fitting:
       min_n_taxa: 10
       # Thresholds of diagnose_jsdm_convergence() on the loss tail.
@@ -105,7 +105,10 @@ project_paleo_penalised_ridge:
     # - max_difference_in_repeat_sd: the ridge penalty counts as supported
     #   by cross-validation when its score exceeds that of the selected
     #   candidate by no more than this many times the spread of the
-    #   selected candidate's score across CV repeats.
+    #   selected candidate's score across CV repeats. A model with one
+    #   complete repeat has no spread, so the store leaves its verdict NA.
+    #   Its rule, applied when the refits enter the association records:
+    #   ridge is supported when its score on that repeat is no worse.
     # - threshold_sound, threshold_noise: decision bands of the median
     #   seed-replicate ceiling, as in the recovery refits.
     # - threshold_abs_correlation: the absolute residual correlation above

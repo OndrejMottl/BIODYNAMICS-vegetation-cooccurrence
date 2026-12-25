@@ -27,6 +27,9 @@
 #' * `resolutions`: a named list, one element per taxonomic resolution,
 #'   each with `config_target_names` (one fitting-configuration target
 #'   name per model family) and `control_record_ids` (may be empty).
+#' @param verbose
+#' Logical. If `TRUE` (default), a warning names the models that are left
+#' out because of their selection status.
 #' @return
 #' A tibble with one row per refit and the columns of
 #' [build_association_recovery_design()], with `n_seed_replicates` set to
@@ -48,7 +51,7 @@
 #' `min_n_taxa` taxa and an included stage. A model with another selection
 #' status (for example `"selected_after_incomplete_unit_cv"`) cannot be
 #' replicated by [fit_association_replicate_model()], so it is left out
-#' and keeps its production fit.
+#' and keeps its production fit; a warning names it.
 #' A variant with a penalty (`lambda_cov` above 0) keeps the selected
 #' penalty strength, so the function aborts when a selected model's
 #' `lambda_cov` differs from it. It also aborts when no record is
@@ -67,8 +70,15 @@
 #' @export
 build_association_penalised_ridge_design <- function(
   data_source_records,
-  list_config
+  list_config,
+  verbose = TRUE
 ) {
+  assertthat::assert_that(
+    assertthat::is.flag(verbose),
+    !base::is.na(verbose),
+    msg = "`verbose` must be TRUE or FALSE."
+  )
+
   vec_required_columns <-
     base::c(
       "record_id",
@@ -136,11 +146,42 @@ build_association_penalised_ridge_design <- function(
   vec_stages <-
     purrr::chuck(list_config, "stages")
 
+  vec_stages_known <-
+    base::c("temporal", "regional", "local")
+
+  # A misspelt stage would drop refits without an error.
+  vec_stages_configured <-
+    list_variants |>
+    purrr::map(.f = ~ purrr::chuck(.x, "stages")) |>
+    base::unlist(use.names = FALSE) |>
+    base::c(vec_stages)
+
+  assertthat::assert_that(
+    base::all(vec_stages_configured %in% vec_stages_known),
+    msg = stringr::str_c(
+      "The `stages` of the design and of every variant must be among ",
+      stringr::str_c(vec_stages_known, collapse = ", "),
+      "."
+    )
+  )
+
   min_n_taxa <-
     purrr::chuck(list_config, "min_n_taxa")
 
   min_n_taxa_seed_replicates <-
     purrr::chuck(list_config, "min_n_taxa_seed_replicates")
+
+  assertthat::assert_that(
+    assertthat::is.number(min_n_taxa),
+    !base::is.na(min_n_taxa),
+    msg = "`min_n_taxa` must be one number."
+  )
+
+  assertthat::assert_that(
+    assertthat::is.number(min_n_taxa_seed_replicates),
+    !base::is.na(min_n_taxa_seed_replicates),
+    msg = "`min_n_taxa_seed_replicates` must be one number."
+  )
 
   vec_record_ids_listed <-
     purrr::pluck(list_config, "record_ids", .default = NULL)
@@ -163,7 +204,7 @@ build_association_penalised_ridge_design <- function(
 
   # The stages of the recovery design: temporal slices, and regional and
   #   local spatial units.
-  data_records_selected <-
+  data_records_penalised <-
     data_source_records |>
     tibble::as_tibble() |>
     dplyr::mutate(
@@ -177,7 +218,6 @@ build_association_penalised_ridge_design <- function(
     ) |>
     dplyr::filter(
       .data[["record_status"]] == "fitted",
-      .data[["selection_status"]] == "selected",
       .data[["lambda_cov"]] > 0,
       .data[["n_taxa"]] >= min_n_taxa,
       .data[["stage"]] %in% vec_stages,
@@ -185,6 +225,37 @@ build_association_penalised_ridge_design <- function(
       base::is.null(vec_record_ids_listed) |
         .data[["record_id"]] %in% vec_record_ids_listed
     )
+
+  data_records_left_out <-
+    data_records_penalised |>
+    dplyr::filter(!.data[["selection_status"]] %in% "selected")
+
+  if (
+    verbose && base::nrow(data_records_left_out) > 0L
+  ) {
+    vec_labels_left_out <-
+      stringr::str_c(
+        dplyr::pull(data_records_left_out, "record_id"),
+        " (",
+        tidyr::replace_na(
+          dplyr::pull(data_records_left_out, "selection_status"),
+          "no selection status"
+        ),
+        ")"
+      )
+
+    cli::cli_warn(
+      c(
+        "{base::length(vec_labels_left_out)} penalised model{?s} {?is/are}
+        not refitted and keep{?s/} the production fit.",
+        "x" = "{vec_labels_left_out}"
+      )
+    )
+  }
+
+  data_records_selected <-
+    data_records_penalised |>
+    dplyr::filter(.data[["selection_status"]] == "selected")
 
   if (
     base::nrow(data_records_selected) == 0L
@@ -273,20 +344,22 @@ build_association_penalised_ridge_design <- function(
     vec_resolutions_selected |>
     purrr::map(
       .f = ~ {
-        resolution_id <- .x
+        sel_resolution_id <- .x
 
         list_resolution <-
-          purrr::chuck(list_resolutions, resolution_id)
+          purrr::chuck(list_resolutions, sel_resolution_id)
 
         build_association_recovery_design(
           data_source_records = data_source_records,
           list_config = base::list(
             stages = vec_stages,
             selection = base::list(
-              resolution_id = resolution_id,
+              resolution_id = sel_resolution_id,
               min_n_taxa = min_n_taxa,
               record_ids = data_records_selected |>
-                dplyr::filter(.data[["resolution_id"]] == resolution_id) |>
+                dplyr::filter(
+                  .data[["resolution_id"]] == sel_resolution_id
+                ) |>
                 dplyr::pull("record_id")
             ),
             variants = list_variants_recovery,
@@ -301,7 +374,7 @@ build_association_penalised_ridge_design <- function(
             )
           )
         ) |>
-          dplyr::mutate(resolution_id = resolution_id)
+          dplyr::mutate(resolution_id = sel_resolution_id)
       }
     ) |>
     purrr::list_rbind()

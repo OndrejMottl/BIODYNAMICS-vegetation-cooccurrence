@@ -21,10 +21,11 @@
 #     store of the full run; refused once that store holds the full
 #     design, because it would replace the summaries of all models;
 #   - "full": every penalised model whose production cross-validation is
-#     complete; reuses the fold scores of the smoke run and its refits of
-#     models without seed replicates.
+#     complete; reuses the fold scores of the smoke run and its refits,
+#     except the ridge refits of models with seed replicates.
 #   The production stores are only read: their metadata checksums are
-#   taken before and after the run, and any change stops the script.
+#   taken before and after the run, also when a target fails, and any
+#   change stops the script.
 # Workflow contract:
 #   Requires the fitted fossil stores of this stage and the pinned
 #   association records of 19 December 2026 in Outputs/Data/ (written by
@@ -249,10 +250,16 @@ if (
   time_start <-
     base::Sys.time()
 
-  run_pipeline(
-    sel_script = path_pipeline,
-    plot_progress = FALSE
-  )
+  # run_pipeline() stops when a target failed. Its error is kept until the
+  #   production stores are compared and the failed targets are listed.
+  error_pipeline <-
+    rlang::catch_cnd(
+      run_pipeline(
+        sel_script = path_pipeline,
+        plot_progress = FALSE
+      ),
+      classes = "error"
+    )
 
   time_elapsed <-
     base::difftime(base::Sys.time(), time_start, units = "mins")
@@ -278,7 +285,8 @@ if (
       c(
         "A production store changed during the run.",
         "x" = "{data_checksums_changed[['store_path']]}"
-      )
+      ),
+      parent = error_pipeline
     )
   }
 
@@ -291,29 +299,46 @@ if (
     )
   )
 
+  if (
+    !base::is.null(error_pipeline) &&
+      !targets::tar_exist_meta(store = path_store)
+  ) {
+    cli::cli_abort(
+      "The pipeline stopped before it built any target.",
+      parent = error_pipeline
+    )
+  }
+
   # The pipeline goes on after a failed model, so failures are listed
   #   here; a rerun reuses every finished model. Only targets and branches
   #   of the current pipeline count: the metadata keeps the error records
-  #   of branches that a later design no longer has.
+  #   of targets and branches that the pipeline no longer has.
+  vec_manifest_targets <-
+    targets::tar_manifest(
+      fields = "name",
+      script = here::here(path_pipeline),
+      callr_function = NULL
+    ) |>
+    dplyr::pull("name")
+
   data_store_meta <-
     targets::tar_meta(
       fields = base::c("type", "error", "children"),
       store = path_store
     )
 
-  # The current branches are the children of the patterns; every other
-  #   branch record is left over from an earlier design.
+  # The current branches are the children of the current patterns.
   vec_current_branches <-
     data_store_meta |>
-    dplyr::filter(.data[["type"]] == "pattern") |>
+    dplyr::filter(
+      .data[["type"]] == "pattern",
+      .data[["name"]] %in% vec_manifest_targets
+    ) |>
     dplyr::pull("children") |>
     base::unlist(use.names = FALSE)
 
   vec_current_targets <-
-    data_store_meta |>
-    dplyr::filter(.data[["type"]] != "branch") |>
-    dplyr::pull("name") |>
-    base::c(vec_current_branches)
+    base::c(vec_manifest_targets, vec_current_branches)
 
   data_target_errors <-
     data_store_meta |>
@@ -331,7 +356,17 @@ if (
         "x" = "{data_target_errors[['name']]}",
         "i" = "Rerun the stage after the cause is resolved; finished
         models are reused."
-      )
+      ),
+      parent = error_pipeline
+    )
+  }
+
+  if (
+    !base::is.null(error_pipeline)
+  ) {
+    cli::cli_abort(
+      "The pipeline stopped before it finished.",
+      parent = error_pipeline
     )
   }
 

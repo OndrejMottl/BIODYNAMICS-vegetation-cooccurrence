@@ -12,7 +12,11 @@ Description:
 
 Usage:
 
-     build_association_penalised_ridge_design(data_source_records, list_config)
+     build_association_penalised_ridge_design(
+       data_source_records,
+       list_config,
+       verbose = TRUE
+     )
 
 Arguments:
 
@@ -36,6 +40,9 @@ list_config: A list with the elements: * `stages`: character vector,
           (one fitting-configuration target name per model family) and
           `control_record_ids` (may be empty).
 
+ verbose: Logical. If `TRUE` (default), a warning names the models that
+          are left out because of their selection status.
+
 Details:
 
      For each resolution with at least one selected record, the
@@ -51,10 +58,10 @@ Details:
      selection status (for example
      `"selected_after_incomplete_unit_cv"`) cannot be replicated by
      [fit_association_replicate_model()], so it is left out and keeps
-     its production fit. A variant with a penalty (`lambda_cov` above
-     0) keeps the selected penalty strength, so the function aborts
-     when a selected model's `lambda_cov` differs from it. It also
-     aborts when no record is selected at any resolution.
+     its production fit; a warning names it. A variant with a penalty
+     (`lambda_cov` above 0) keeps the selected penalty strength, so the
+     function aborts when a selected model's `lambda_cov` differs from
+     it. It also aborts when no record is selected at any resolution.
 
 Value:
 
