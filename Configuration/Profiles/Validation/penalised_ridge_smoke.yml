@@ -1,8 +1,10 @@
 # Human-authored configuration source.
 # Regenerate config.yml; do not copy this fragment manually.
 
-# Smoke run of the ridge refits, in the store of the full run so that the
-#   full run keeps its refits: the two control models (the European
+# Smoke run of the ridge refits, in the store of the full run; the runner
+#   refuses it once that store holds the full design. The full run reuses
+#   the fold scores and the refits of models without seed replicates. The
+#   models are the two control models (the European
 #   14 cal ka BP slice and the local unit eu_r005_l010), one Northern Asian
 #   slice on the low-coverage route with a borrowed penalty, and the
 #   smallest penalised family model, with two seed replicates. It checks

@@ -30,6 +30,19 @@ testthat::test_that(
       ),
       regexp = "route"
     )
+
+    testthat::expect_error(
+      load_association_production_partitions(
+        data_design = tibble::tibble(
+          source_model_id = "a",
+          store_path = "store",
+          target_suffix = "genus",
+          model_route = "main"
+        ),
+        read_target_fn = "read"
+      ),
+      regexp = "read_target_fn"
+    )
   }
 )
 

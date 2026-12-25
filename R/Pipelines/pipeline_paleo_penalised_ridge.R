@@ -12,7 +12,9 @@
 #----------------------------------------------------------#
 # Refits every fossil-pollen sjSDM model whose covariance penalty is above
 #   0 with the same penalty strength as a pure ridge penalty, and otherwise
-#   identical data, regularisation and fitting budget. In one store:
+#   identical data, regularisation and fitting budget. A model whose
+#   selection status is not "selected" (incomplete production
+#   cross-validation) is left out. In one store:
 #   - the ridge penalty scored on the stored cross-validation folds of
 #     every model whose own cross-validation chose the penalty, with the
 #     decision rule of the ridge cross-validation check;
@@ -81,8 +83,10 @@ list_targets_setup <-
       command = load_active_config_value("penalised_ridge"),
       cue = targets::tar_cue(mode = "always")
     ),
-    # The settings of the refits alone. The smoke and the full profile
-    #   share them, so a switch of profile keeps the finished refits.
+    # The settings of the refits alone, shared by the smoke and the full
+    #   profile. A refit is reused after a switch of profile when its
+    #   design row is the same; the rows of a model with seed replicates
+    #   hold their number, so those refits run again.
     targets::tar_target(
       name = "config_penalised_ridge_fitting",
       command = purrr::chuck(config_penalised_ridge, "fitting")
@@ -185,8 +189,9 @@ list_targets_rescore <-
 
 list_targets_refit <-
   base::list(
-    # One row per refit: every penalised model, per variant the production
-    #   seed and the seed replicates, plus the pass-through controls.
+    # One row per refit: every penalised model with a complete production
+    #   cross-validation, per variant the production seed and the seed
+    #   replicates, plus the pass-through controls.
     targets::tar_target(
       name = "data_penalised_ridge_design",
       command = build_association_penalised_ridge_design(

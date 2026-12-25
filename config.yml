@@ -789,7 +789,9 @@ project_paleo_association_ridge_cv:
 #   fitted genus and family model whose covariance penalty is above 0 is
 #   refitted with the same penalty strength as a pure ridge penalty, with
 #   otherwise identical data, regularisation and fitting budget, and gets
-#   the variance partition of the production fits. In sjSDM the L1 weight
+#   the variance partition of the production fits. A model whose
+#   production cross-validation is incomplete is left out and keeps its
+#   production fit. In sjSDM the L1 weight
 #   of the covariance penalty is (1 - alpha_cov) * lambda_cov and the L2
 #   weight alpha_cov * lambda_cov, so alpha_cov = 1 is a pure ridge
 #   penalty. Agreed on 2026-12-23. The store holds, in one place:
@@ -873,8 +875,10 @@ project_paleo_penalised_ridge:
           config_target_names:
             paleo_spatial: "config_model_fitting_family"
           control_record_ids: !expr character(0)
-    # Settings of the refits; identical in the smoke profile, so that the
-    #   full run keeps the refits of the smoke run.
+    # Settings of the refits, identical in the smoke profile. The full run
+    #   reuses a refit of the smoke run when its design row is the same;
+    #   the rows of a model with seed replicates hold their number, so
+    #   those refits run again.
     fitting:
       min_n_taxa: 10
       # Thresholds of diagnose_jsdm_convergence() on the loss tail.
@@ -1260,8 +1264,10 @@ project_paleo_association_ridge_cv_smoke:
 # Human-authored configuration source.
 # Regenerate config.yml; do not copy this fragment manually.
 
-# Smoke run of the ridge refits, in the store of the full run so that the
-#   full run keeps its refits: the two control models (the European
+# Smoke run of the ridge refits, in the store of the full run; the runner
+#   refuses it once that store holds the full design. The full run reuses
+#   the fold scores and the refits of models without seed replicates. The
+#   models are the two control models (the European
 #   14 cal ka BP slice and the local unit eu_r005_l010), one Northern Asian
 #   slice on the low-coverage route with a borrowed penalty, and the
 #   smallest penalised family model, with two seed replicates. It checks

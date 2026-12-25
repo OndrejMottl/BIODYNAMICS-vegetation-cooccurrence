@@ -18,8 +18,11 @@
 #   - "manifest" (default): lists the targets and the design, fits nothing;
 #   - "smoke": runs project_paleo_penalised_ridge_smoke (two controls, one
 #     Northern Asian slice, one family model, two seed replicates) in the
-#     store of the full run;
-#   - "full": every penalised model; reuses the refits of the smoke run.
+#     store of the full run; refused once that store holds the full
+#     design, because it would replace the summaries of all models;
+#   - "full": every penalised model whose production cross-validation is
+#     complete; reuses the fold scores of the smoke run and its refits of
+#     models without seed replicates.
 #   The production stores are only read: their metadata checksums are
 #   taken before and after the run, and any change stops the script.
 # Workflow contract:
@@ -163,6 +166,53 @@ print(
 )
 
 
+path_store <-
+  resolve_pipeline_store_path(
+    pipeline_script = here::here(path_pipeline),
+    target_store = load_active_config_value("target_store")
+  )
+
+# The smoke run shares the store of the full run. After a full run it would
+#   rebuild every summary from its few models, so it stops here.
+if (
+  stage == "smoke" && targets::tar_exist_meta(store = path_store)
+) {
+  vec_targets_stored <-
+    targets::tar_meta(
+      fields = "name",
+      store = path_store
+    ) |>
+    dplyr::pull("name")
+
+  n_refits_stored <-
+    if (
+      "data_penalised_ridge_design" %in% vec_targets_stored
+    ) {
+      targets::tar_read(
+        name = "data_penalised_ridge_design",
+        store = path_store
+      ) |>
+        base::nrow()
+    } else {
+      0L
+    }
+
+  if (
+    n_refits_stored > base::nrow(data_design)
+  ) {
+    cli::cli_abort(
+      c(
+        "The smoke stage would replace the results of a larger run.",
+        "x" = "The store holds a design of {n_refits_stored} refits; the
+        smoke design has {base::nrow(data_design)}.",
+        "i" = "Use the stage {.val full}, which reuses every finished
+        refit."
+      )
+    )
+  }
+}
+
+
 #----------------------------------------------------------#
 # 2. Manifest -----
 #----------------------------------------------------------#
@@ -240,12 +290,6 @@ if (
       min."
     )
   )
-
-  path_store <-
-    resolve_pipeline_store_path(
-      pipeline_script = here::here(path_pipeline),
-      target_store = load_active_config_value("target_store")
-    )
 
   # The pipeline goes on after a failed model, so failures are listed
   #   here; a rerun reuses every finished model. Only targets and branches

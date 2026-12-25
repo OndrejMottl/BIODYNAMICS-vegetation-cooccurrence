@@ -5,7 +5,9 @@
 #   fitted genus and family model whose covariance penalty is above 0 is
 #   refitted with the same penalty strength as a pure ridge penalty, with
 #   otherwise identical data, regularisation and fitting budget, and gets
-#   the variance partition of the production fits. In sjSDM the L1 weight
+#   the variance partition of the production fits. A model whose
+#   production cross-validation is incomplete is left out and keeps its
+#   production fit. In sjSDM the L1 weight
 #   of the covariance penalty is (1 - alpha_cov) * lambda_cov and the L2
 #   weight alpha_cov * lambda_cov, so alpha_cov = 1 is a pure ridge
 #   penalty. Agreed on 2026-12-23. The store holds, in one place:
@@ -89,8 +91,10 @@ project_paleo_penalised_ridge:
           config_target_names:
             paleo_spatial: "config_model_fitting_family"
           control_record_ids: !expr character(0)
-    # Settings of the refits; identical in the smoke profile, so that the
-    #   full run keeps the refits of the smoke run.
+    # Settings of the refits, identical in the smoke profile. The full run
+    #   reuses a refit of the smoke run when its design row is the same;
+    #   the rows of a model with seed replicates hold their number, so
+    #   those refits run again.
     fitting:
       min_n_taxa: 10
       # Thresholds of diagnose_jsdm_convergence() on the loss tail.

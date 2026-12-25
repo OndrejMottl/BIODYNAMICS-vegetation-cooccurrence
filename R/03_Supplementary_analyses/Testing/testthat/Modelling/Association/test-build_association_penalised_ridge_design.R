@@ -315,3 +315,42 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "build_association_penalised_ridge_design() needs named settings",
+  {
+    list_config <-
+      build_association_penalised_ridge_config_fixture()
+
+    data_records <-
+      build_association_recovery_source_records_fixture()
+
+    base::c("variants", "resolutions") |>
+      purrr::walk(
+        .f = ~ {
+          element <- .x
+
+          list_config_empty <- list_config
+
+          list_config_empty[[element]] <-
+            base::list()
+
+          list_config_unnamed <- list_config
+
+          list_config_unnamed[[element]] <-
+            base::unname(list_config[[element]])
+
+          base::list(list_config_empty, list_config_unnamed) |>
+            purrr::walk(
+              .f = ~ testthat::expect_error(
+                build_association_penalised_ridge_design(
+                  data_source_records = data_records,
+                  list_config = .x
+                ),
+                regexp = stringr::str_c(element, "` must be a non-empty")
+              )
+            )
+        }
+      )
+  }
+)

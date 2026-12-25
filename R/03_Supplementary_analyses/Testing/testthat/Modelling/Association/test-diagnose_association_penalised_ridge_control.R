@@ -47,6 +47,48 @@ testthat::test_that(
       ),
       regexp = "tolerance"
     )
+
+    testthat::expect_error(
+      diagnose_association_penalised_ridge_control(
+        data_refit_records = tibble::tibble(
+          source_model_id = "a",
+          regularization_variant = "production",
+          vec_taxon_names = base::list("x"),
+          mat_residual_correlation = base::list(base::diag(1L)),
+          list_variance_partition = base::list(NULL)
+        ),
+        data_production_records = tibble::tibble(
+          source_model_id = "a",
+          vec_taxon_names = base::list("x"),
+          mat_residual_correlation = base::list(base::diag(1L))
+        ),
+        data_production_partitions = tibble::tibble(source_model_id = "a")
+      ),
+      regexp = "data_production_partitions"
+    )
+
+    testthat::expect_error(
+      diagnose_association_penalised_ridge_control(
+        data_refit_records = tibble::tibble(
+          source_model_id = "a",
+          regularization_variant = "production",
+          vec_taxon_names = base::list("x"),
+          mat_residual_correlation = base::list(base::diag(1L)),
+          list_variance_partition = base::list(NULL)
+        ),
+        data_production_records = tibble::tibble(
+          source_model_id = "a",
+          vec_taxon_names = base::list("x"),
+          mat_residual_correlation = base::list(base::diag(1L))
+        ),
+        data_production_partitions = tibble::tibble(
+          source_model_id = "a",
+          list_variance_partition = base::list(NULL)
+        ),
+        tolerance_partition = "small"
+      ),
+      regexp = "tolerance"
+    )
   }
 )
 
@@ -221,5 +263,108 @@ testthat::test_that(
       base::is.na(dplyr::pull(res, "max_abs_difference_partition"))
     )
     testthat::expect_false(dplyr::pull(res, "flag_reproduced"))
+  }
+)
+
+testthat::test_that(
+  "diagnose_association_penalised_ridge_control() needs a whole partition",
+  {
+    vec_taxa <-
+      base::c("taxon_a", "taxon_b")
+
+    mat_identity <-
+      base::diag(2L)
+
+    base::dimnames(mat_identity) <-
+      base::list(vec_taxa, vec_taxa)
+
+    data_results <-
+      base::data.frame(
+        models = base::c("F_A", "Full"),
+        ll = base::c(-10, -5)
+      )
+
+    vec_models <-
+      base::c("missing", "other_rows", "missing_value", "same")
+
+    # Same taxa and matrix everywhere, so only the partition decides.
+    res <-
+      diagnose_association_penalised_ridge_control(
+        data_refit_records = tibble::tibble(
+          source_model_id = vec_models,
+          regularization_variant = "production",
+          vec_taxon_names = base::list(vec_taxa),
+          mat_residual_correlation = base::list(mat_identity),
+          list_variance_partition = base::list(
+            NULL,
+            base::list(results = data_results[1L, ]),
+            base::list(
+              results = dplyr::mutate(data_results, ll = base::c(NA, -5))
+            ),
+            base::list(results = data_results)
+          )
+        ),
+        data_production_records = tibble::tibble(
+          source_model_id = vec_models,
+          vec_taxon_names = base::list(vec_taxa),
+          mat_residual_correlation = base::list(mat_identity)
+        ),
+        data_production_partitions = tibble::tibble(
+          source_model_id = vec_models,
+          list_variance_partition = base::list(
+            base::list(results = data_results)
+          )
+        )
+      )
+
+    testthat::expect_true(
+      base::all(dplyr::pull(res, "flag_correlation_reproduced"))
+    )
+    testthat::expect_equal(
+      dplyr::pull(res, "max_abs_difference_partition"),
+      base::c(NA, NA, NA, 0)
+    )
+    testthat::expect_equal(
+      dplyr::pull(res, "flag_reproduced"),
+      base::c(FALSE, FALSE, FALSE, TRUE)
+    )
+  }
+)
+
+testthat::test_that(
+  "diagnose_association_penalised_ridge_control() uses each tolerance",
+  {
+    mat_identity <-
+      base::matrix(
+        data = 1,
+        dimnames = base::list("taxon_a", "taxon_a")
+      )
+
+    res <-
+      diagnose_association_penalised_ridge_control(
+        data_refit_records = tibble::tibble(
+          source_model_id = "model_a",
+          regularization_variant = "production",
+          vec_taxon_names = base::list("taxon_a"),
+          mat_residual_correlation = base::list(mat_identity),
+          list_variance_partition = base::list(
+            base::list(results = base::data.frame(models = "Full", ll = -5.5))
+          )
+        ),
+        data_production_records = tibble::tibble(
+          source_model_id = "model_a",
+          vec_taxon_names = base::list("taxon_a"),
+          mat_residual_correlation = base::list(mat_identity)
+        ),
+        data_production_partitions = tibble::tibble(
+          source_model_id = "model_a",
+          list_variance_partition = base::list(
+            base::list(results = base::data.frame(models = "Full", ll = -5))
+          )
+        ),
+        tolerance_partition = 0.5
+      )
+
+    testthat::expect_true(dplyr::pull(res, "flag_partition_reproduced"))
   }
 )

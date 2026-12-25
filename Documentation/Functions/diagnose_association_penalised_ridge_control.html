@@ -72,11 +72,10 @@ control counts as reproduced. Defaults '1e-6'.</p>
 
 <p>The correlation matrices are compared on the taxa in the order of the
 production record; a control with other taxa gets 'NA' differences and
-is not reproduced. The partitions are compared on the 'results' table
-of the 'sjSDManova' objects, row by row through 'models', over every
-numeric column; the largest absolute difference is taken over the
-finite values, and a control whose partition is missing or has other
-rows is not reproduced.
+is not reproduced. The partitions are compared by
+[compute_association_partition_difference()]; a control whose partition
+is missing, has other rows, or holds a missing or infinite value that
+the other partition does not hold is not reproduced.
 </p>
 
 
@@ -92,6 +91,7 @@ rows is not reproduced.
 <h3>See Also</h3>
 
 <p>[fit_association_penalised_ridge_model()],
+[compute_association_partition_difference()],
 [load_association_production_records()],
 [load_association_production_partitions()]
 </p>

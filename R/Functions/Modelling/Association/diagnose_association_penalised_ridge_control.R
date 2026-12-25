@@ -27,12 +27,12 @@
 #' @details
 #' The correlation matrices are compared on the taxa in the order of the
 #' production record; a control with other taxa gets `NA` differences and
-#' is not reproduced. The partitions are compared on the `results` table
-#' of the `sjSDManova` objects, row by row through `models`, over every
-#' numeric column; the largest absolute difference is taken over the
-#' finite values, and a control whose partition is missing or has other
-#' rows is not reproduced.
+#' is not reproduced. The partitions are compared by
+#' [compute_association_partition_difference()]; a control whose partition
+#' is missing, has other rows, or holds a missing or infinite value that
+#' the other partition does not hold is not reproduced.
 #' @seealso [fit_association_penalised_ridge_model()],
+#'   [compute_association_partition_difference()],
 #'   [load_association_production_records()],
 #'   [load_association_production_partitions()]
 #' @examples
@@ -170,62 +170,15 @@ diagnose_association_penalised_ridge_control <- function(
         ),
         .f = ~ {
           if (
-            !..1 || base::is.null(..2) || base::is.null(..3)
+            !..1
           ) {
             return(NA_real_)
           }
 
-          data_refit <-
-            purrr::chuck(..2, "results")
-
-          data_production <-
-            purrr::chuck(..3, "results")
-
-          if (
-            !base::setequal(
-              dplyr::pull(data_refit, "models"),
-              dplyr::pull(data_production, "models")
-            )
-          ) {
-            return(NA_real_)
-          }
-
-          vec_value_columns <-
-            data_production |>
-            dplyr::select(dplyr::where(base::is.numeric)) |>
-            base::names()
-
-          data_long <-
-            dplyr::inner_join(
-              data_refit |>
-                tidyr::pivot_longer(
-                  cols = dplyr::all_of(vec_value_columns),
-                  names_to = "value_name",
-                  values_to = "value_refit"
-                ),
-              data_production |>
-                tidyr::pivot_longer(
-                  cols = dplyr::all_of(vec_value_columns),
-                  names_to = "value_name",
-                  values_to = "value_production"
-                ),
-              by = dplyr::join_by("models", "value_name"),
-              relationship = "one-to-one"
-            ) |>
-            dplyr::mutate(
-              abs_difference = base::abs(
-                .data[["value_refit"]] - .data[["value_production"]]
-              )
-            ) |>
-            dplyr::filter(base::is.finite(.data[["abs_difference"]]))
-
-          if (
-            base::nrow(data_long) == 0L
-          ) {
-            return(NA_real_)
-          }
-
-          base::max(dplyr::pull(data_long, "abs_difference"))
+          compute_association_partition_difference(
+            anova_refit = ..2,
+            anova_production = ..3
+          )
         }
       )
     )

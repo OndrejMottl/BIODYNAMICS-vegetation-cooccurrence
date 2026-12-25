@@ -31,6 +31,30 @@ testthat::test_that(
       ),
       regexp = "partition_fn"
     )
+
+    testthat::expect_error(
+      fit_association_penalised_ridge_model(
+        data_design_row = tibble::tibble(
+          replicate_id = "a",
+          flag_variance_partition = TRUE
+        ),
+        device = "cpu",
+        fit_fn = "function"
+      ),
+      regexp = "fit_fn"
+    )
+
+    testthat::expect_error(
+      fit_association_penalised_ridge_model(
+        data_design_row = tibble::tibble(
+          replicate_id = "a",
+          flag_variance_partition = TRUE
+        ),
+        device = "cpu",
+        read_target_fn = "function"
+      ),
+      regexp = "read_target_fn"
+    )
   }
 )
 
