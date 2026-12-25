@@ -1,0 +1,53 @@
+Load the Variance Partitions of the Production Models
+
+Description:
+
+     Reads, for every source model in a refit design, the variance
+     partition of its selected production model from its own store.
+
+Usage:
+
+     load_association_production_partitions(
+       data_design,
+       read_target_fn = targets::tar_read_raw
+     )
+
+Arguments:
+
+data_design: A data frame from [build_association_replicate_design()]
+          or a design built on it, with at least `source_model_id`,
+          `store_path`, `target_suffix` and `model_route` (`"main"` or
+          `"low_coverage"`).
+
+read_target_fn: Function with the arguments `name` and `store` that
+          reads one target. Default [targets::tar_read_raw()]; injected
+          in tests.
+
+Details:
+
+     The main route reads `list_jsdm_variance_partition_<suffix>` and
+     the low-coverage route
+     `list_low_coverage_jsdm_variance_partition_<suffix>`, the targets
+     of the production pipelines. The store is only read; a missing
+     target aborts through `read_target_fn`.
+
+Value:
+
+     A tibble with one row per source model and the columns
+     `source_model_id`, `partition_target_name` and
+     `list_variance_partition`, a list column holding the stored
+     `sjSDManova` object.
+
+See Also:
+
+     [load_association_production_records()],
+     [diagnose_association_penalised_ridge_control()]
+
+Examples:
+
+     ## Not run:
+
+     load_association_production_partitions(
+       data_design = data_penalised_ridge_design
+     )
+     ## End(Not run)

@@ -1,0 +1,119 @@
+---
+format: html
+title: diagnose_association_penalised_ridge_control()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>diagnose_association_penalised_ridge_control</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Diagnose the Pass-Through Controls of the Ridge Refits</h2>
+
+<h3>Description</h3>
+
+<p>Compares each pass-through control of the ridge refits, a refit with
+the production regularisation and seed, with its stored production
+model: the residual correlation matrix and the variance partition.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>diagnose_association_penalised_ridge_control(
+  data_refit_records,
+  data_production_records,
+  data_production_partitions,
+  tolerance_correlation = 1e-06,
+  tolerance_partition = 1e-06
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_refit_records">data_refit_records</code></td>
+<td>
+<p>A data frame of refit records from
+[fit_association_penalised_ridge_model()] with at least
+'source_model_id', 'regularization_variant', 'vec_taxon_names',
+'mat_residual_correlation' and 'list_variance_partition'. Only the rows
+with 'regularization_variant == &quot;production&quot;' are controls.</p>
+</td></tr>
+<tr><td><code id="data_production_records">data_production_records</code></td>
+<td>
+<p>A data frame from [load_association_production_records()] with
+'source_model_id', 'vec_taxon_names' and 'mat_residual_correlation'.</p>
+</td></tr>
+<tr><td><code id="data_production_partitions">data_production_partitions</code></td>
+<td>
+<p>A data frame from [load_association_production_partitions()] with
+'source_model_id' and 'list_variance_partition'.</p>
+</td></tr>
+<tr><td><code id="tolerance_correlation">tolerance_correlation</code>, <code id="tolerance_partition">tolerance_partition</code></td>
+<td>
+<p>Non-negative numbers: the largest absolute difference of a residual
+correlation, and of a value of the partition table, at which the
+control counts as reproduced. Defaults '1e-6'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The correlation matrices are compared on the taxa in the order of the
+production record; a control with other taxa gets 'NA' differences and
+is not reproduced. The partitions are compared on the 'results' table
+of the 'sjSDManova' objects, row by row through 'models', over every
+numeric column; the largest absolute difference is taken over the
+finite values, and a control whose partition is missing or has other
+rows is not reproduced.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per control and the columns 'source_model_id',
+'flag_same_taxa', 'max_abs_difference_correlation',
+'max_abs_difference_partition', 'flag_correlation_reproduced',
+'flag_partition_reproduced' and 'flag_reproduced'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[fit_association_penalised_ridge_model()],
+[load_association_production_records()],
+[load_association_production_partitions()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+diagnose_association_penalised_ridge_control(
+  data_refit_records = data_penalised_ridge_fit,
+  data_production_records = data_penalised_ridge_production_records,
+  data_production_partitions = data_penalised_ridge_production_partitions
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

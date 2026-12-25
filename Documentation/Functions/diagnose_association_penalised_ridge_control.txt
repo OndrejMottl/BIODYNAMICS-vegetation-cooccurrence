@@ -1,0 +1,76 @@
+Diagnose the Pass-Through Controls of the Ridge Refits
+
+Description:
+
+     Compares each pass-through control of the ridge refits, a refit
+     with the production regularisation and seed, with its stored
+     production model: the residual correlation matrix and the variance
+     partition.
+
+Usage:
+
+     diagnose_association_penalised_ridge_control(
+       data_refit_records,
+       data_production_records,
+       data_production_partitions,
+       tolerance_correlation = 1e-06,
+       tolerance_partition = 1e-06
+     )
+
+Arguments:
+
+data_refit_records: A data frame of refit records from
+          [fit_association_penalised_ridge_model()] with at least
+          `source_model_id`, `regularization_variant`,
+          `vec_taxon_names`, `mat_residual_correlation` and
+          `list_variance_partition`. Only the rows with
+          `regularization_variant == "production"` are controls.
+
+data_production_records: A data frame from
+          [load_association_production_records()] with
+          `source_model_id`, `vec_taxon_names` and
+          `mat_residual_correlation`.
+
+data_production_partitions: A data frame from
+          [load_association_production_partitions()] with
+          `source_model_id` and `list_variance_partition`.
+
+tolerance_correlation, tolerance_partition: Non-negative numbers: the
+          largest absolute difference of a residual correlation, and of
+          a value of the partition table, at which the control counts
+          as reproduced. Defaults `1e-6`.
+
+Details:
+
+     The correlation matrices are compared on the taxa in the order of
+     the production record; a control with other taxa gets `NA`
+     differences and is not reproduced. The partitions are compared on
+     the `results` table of the `sjSDManova` objects, row by row
+     through `models`, over every numeric column; the largest absolute
+     difference is taken over the finite values, and a control whose
+     partition is missing or has other rows is not reproduced.
+
+Value:
+
+     A tibble with one row per control and the columns
+     `source_model_id`, `flag_same_taxa`,
+     `max_abs_difference_correlation`, `max_abs_difference_partition`,
+     `flag_correlation_reproduced`, `flag_partition_reproduced` and
+     `flag_reproduced`.
+
+See Also:
+
+     [fit_association_penalised_ridge_model()],
+     [load_association_production_records()],
+     [load_association_production_partitions()]
+
+Examples:
+
+     ## Not run:
+
+     diagnose_association_penalised_ridge_control(
+       data_refit_records = data_penalised_ridge_fit,
+       data_production_records = data_penalised_ridge_production_records,
+       data_production_partitions = data_penalised_ridge_production_partitions
+     )
+     ## End(Not run)

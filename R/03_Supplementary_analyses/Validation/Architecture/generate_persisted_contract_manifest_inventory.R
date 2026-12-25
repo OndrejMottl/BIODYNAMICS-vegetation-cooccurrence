@@ -111,7 +111,9 @@ data_pipeline_scripts <-
     "paleo_association_recovery",
     "R/Pipelines/pipeline_paleo_association_recovery.R",
     "paleo_association_ridge_cv",
-    "R/Pipelines/pipeline_paleo_association_ridge_cv.R"
+    "R/Pipelines/pipeline_paleo_association_ridge_cv.R",
+    "paleo_penalised_ridge",
+    "R/Pipelines/pipeline_paleo_penalised_ridge.R"
   )
 
 data_profile_scripts <-

@@ -2,7 +2,7 @@
 #   file holds them: penalised genus models that the recovery selects (a
 #   European main slice, an American low-coverage slice, a regional and a
 #   local unit), and records it must skip (unpenalised, too few taxa,
-#   family resolution, not fitted)
+#   family resolution, not fitted); every selection status is "selected"
 build_association_recovery_source_records_fixture <- function() {
   res <-
     tibble::tribble(
@@ -38,6 +38,7 @@ build_association_recovery_source_records_fixture <- function() {
       "model_target_missing", NA_integer_, NA_real_, "genus"
     ) |>
     dplyr::mutate(
+      selection_status = "selected",
       store_path = dplyr::case_when(
         .data[["model_family"]] == "paleo_temporal" ~ stringr::str_c(
           "Data/targets/paleo_temporal_",

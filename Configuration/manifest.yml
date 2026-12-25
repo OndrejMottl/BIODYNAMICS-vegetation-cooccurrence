@@ -10,11 +10,13 @@ fragments:
   - Configuration/Profiles/Main/Paleo/association_ceiling.yml
   - Configuration/Profiles/Main/Paleo/association_recovery.yml
   - Configuration/Profiles/Main/Paleo/association_ridge_cv.yml
+  - Configuration/Profiles/Main/Paleo/penalised_ridge.yml
   - Configuration/Profiles/Main/Modern/spatial.yml
   - Configuration/Profiles/Validation/cz_smoke.yml
   - Configuration/Profiles/Validation/association_ceiling_smoke.yml
   - Configuration/Profiles/Validation/association_recovery_smoke.yml
   - Configuration/Profiles/Validation/association_ridge_cv_smoke.yml
+  - Configuration/Profiles/Validation/penalised_ridge_smoke.yml
   - Configuration/Profiles/References/cross_validation.yml
   - Configuration/Profiles/References/traits.yml
   - Configuration/Profiles/One_time/Issues/issue_138.yml
