@@ -781,6 +781,153 @@ project_paleo_association_ridge_cv:
     supported_runners:
       - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ridge_cv/run_association_ridge_cv.R
 
+# Source: Configuration/Profiles/Main/Paleo/penalised_ridge.yml
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Ridge refits of the covariance-penalised fossil-pollen models: every
+#   fitted genus and family model whose covariance penalty is above 0 is
+#   refitted with the same penalty strength as a pure ridge penalty, with
+#   otherwise identical data, regularisation and fitting budget, and gets
+#   the variance partition of the production fits. A model whose
+#   production cross-validation is incomplete is left out and keeps its
+#   production fit. In sjSDM the L1 weight
+#   of the covariance penalty is (1 - alpha_cov) * lambda_cov and the L2
+#   weight alpha_cov * lambda_cov, so alpha_cov = 1 is a pure ridge
+#   penalty. Agreed on 2026-12-23. The store holds, in one place:
+#   - the ridge penalty scored on the stored cross-validation folds of
+#     every model whose own cross-validation chose the penalty;
+#   - one ridge refit with the production seed and its variance partition
+#     per model;
+#   - ten seed replicates of the ridge refit for models with at least 10
+#     taxa, for the reproducibility ceiling;
+#   - one unpenalised refit with its variance partition per temporal
+#     slice, so that the biotic share can be compared under one penalty
+#     form;
+#   - two pass-through controls, which must reproduce the production
+#     matrix and variance partition.
+#   The production stores are only read.
+project_paleo_penalised_ridge:
+  target_store: Data/targets/paleo_penalised_ridge
+  continent_id: "europe"
+  penalised_ridge:
+    source_records_file: "Outputs/Data/data_association_matrix_records_2026-12-19__488ad7669edccbb74892f7c288eb4453__.qs"
+    # The ridge penalty scored on the stored folds, one design per
+    #   resolution, with the settings of the ridge cross-validation check.
+    #   Every own-CV penalised model is scored, also those of the earlier
+    #   check, so that the decision rests on this store alone.
+    rescore:
+      genus:
+        selection:
+          resolution_id: "genus"
+          min_n_taxa: 1
+          regularization_source: "unit_cv"
+          model_families: !expr c("paleo_temporal", "paleo_spatial")
+        ridge_candidate:
+          candidate_id: "candidate_ridge"
+          alpha_cov: 1
+        # Rerun with the selected candidate unchanged; each must reproduce
+        #   its stored fold scores.
+        control_record_ids: !expr c("paleo_temporal__europe__genus__timeslice_14000", "paleo_spatial__eu_r005_l010__genus")
+        cv_config_target_names:
+          paleo_temporal: "config_sjsdm_cv_fitting"
+          paleo_spatial: "config_sjsdm_cv_fitting_genus"
+      family:
+        selection:
+          resolution_id: "family"
+          min_n_taxa: 1
+          regularization_source: "unit_cv"
+          model_families: !expr c("paleo_spatial")
+        ridge_candidate:
+          candidate_id: "candidate_ridge"
+          alpha_cov: 1
+        control_record_ids: !expr character(0)
+        cv_config_target_names:
+          paleo_spatial: "config_sjsdm_cv_fitting_family"
+    # One row per refit. The ridge variant applies to every stage and has
+    #   seed replicates for models with at least min_n_taxa_seed_replicates
+    #   taxa; the unpenalised variant applies to the temporal slices only
+    #   and has no seed replicates.
+    design:
+      stages: !expr c("temporal", "regional", "local")
+      min_n_taxa: 1
+      min_n_taxa_seed_replicates: 10
+      variants:
+        ridge:
+          lambda_cov: 0.1
+          alpha_cov: 1
+          stages: !expr c("temporal", "regional", "local")
+          flag_seed_replicates: true
+        no_penalty:
+          lambda_cov: 0
+          alpha_cov: 0.5
+          stages: !expr c("temporal")
+          flag_seed_replicates: false
+      seeds: !expr c(900724L, 900725L, 900726L, 900727L, 900728L, 900729L, 900730L, 900731L, 900732L, 900733L)
+      production_seed: 900723
+      resolutions:
+        genus:
+          config_target_names:
+            paleo_temporal: "config_model_fitting"
+            paleo_spatial: "config_model_fitting_genus"
+          control_record_ids: !expr c("paleo_temporal__europe__genus__timeslice_14000", "paleo_spatial__eu_r005_l010__genus")
+        family:
+          config_target_names:
+            paleo_spatial: "config_model_fitting_family"
+          control_record_ids: !expr character(0)
+    # Settings of the refits, identical in the smoke profile. The full run
+    #   reuses a refit of the smoke run when its design row is the same.
+    #   Only the ridge refits of models with seed replicates run again,
+    #   because their rows hold the number of replicates.
+    fitting:
+      min_n_taxa: 10
+      # Thresholds of diagnose_jsdm_convergence() on the loss tail.
+      convergence:
+        max_linear_trend_slope: 0.01
+        max_median_diff: 1
+    # Frozen before the full run.
+    # - max_difference_in_repeat_sd: the ridge penalty counts as supported
+    #   by cross-validation when its score exceeds that of the selected
+    #   candidate by no more than this many times the spread of the
+    #   selected candidate's score across CV repeats. A model with one
+    #   complete repeat has no spread, so the store leaves its verdict NA.
+    #   Its rule, applied when the refits enter the association records:
+    #   ridge is supported when its score on that repeat is no worse.
+    # - threshold_sound, threshold_noise: decision bands of the median
+    #   seed-replicate ceiling, as in the recovery refits.
+    # - threshold_abs_correlation: the absolute residual correlation above
+    #   which a matrix counts as holding an association.
+    decision_rule:
+      max_difference_in_repeat_sd: 1
+      threshold_sound: 0.85
+      threshold_noise: 0.65
+      threshold_abs_correlation: 0.1
+    # Largest absolute differences at which a control counts as
+    #   reproduced: negative log-likelihood per fold of the re-score, and
+    #   residual correlation and partition value of the refit.
+    control:
+      tolerance_fold_metric: 0.000001
+      tolerance_correlation: 0.000001
+      tolerance_partition: 0.000001
+    # The statistic of the temporal association analysis. The ceiling does
+    #   not use the permutation null, so 99 permutations suffice.
+    similarity:
+      methods: !expr c("union_zero", "shared")
+      min_shared_taxa: 10
+      n_permutations: 99
+      # The seed of the published temporal association analysis.
+      seed: 1234
+  _profile:
+    role: main
+    status: active
+    selectable: true
+    pipeline: paleo_penalised_ridge
+    description: "Ridge refits of the covariance-penalised fossil-pollen models, with their cross-validation scores, variance partitions and reproducibility ceilings."
+    related_issue: 252
+    retirement: ~
+    supported_runners:
+      - R/02_Main_analyses/03_Model_fitting/_components/10_fit_paleo_penalised_ridge.R
+
 # Source: Configuration/Profiles/Main/Modern/spatial.yml
 # Human-authored configuration source.
 # Regenerate config.yml; do not copy this fragment manually.
@@ -1115,6 +1262,42 @@ project_paleo_association_ridge_cv_smoke:
     retirement: ~
     supported_runners:
       - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ridge_cv/run_association_ridge_cv.R
+
+# Source: Configuration/Profiles/Validation/penalised_ridge_smoke.yml
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Smoke run of the ridge refits, in the store of the full run; the runner
+#   refuses it once that store holds the full design. The full run reuses
+#   the fold scores and the refits, except the ridge refits of models with
+#   seed replicates. The models are the two control models (the European
+#   14 cal ka BP slice and the local unit eu_r005_l010), one Northern Asian
+#   slice on the low-coverage route with a borrowed penalty, and the
+#   smallest penalised family model, with two seed replicates. It checks
+#   every route, the controls and the time per fit before the full run.
+project_paleo_penalised_ridge_smoke:
+  inherits: project_paleo_penalised_ridge
+  penalised_ridge:
+    rescore:
+      genus:
+        selection:
+          record_ids: !expr c("paleo_temporal__europe__genus__timeslice_14000", "paleo_spatial__eu_r005_l010__genus", "paleo_temporal__asia__genus__timeslice_10500", "paleo_spatial__eu_r004_l003__family")
+      family:
+        selection:
+          record_ids: !expr c("paleo_temporal__europe__genus__timeslice_14000", "paleo_spatial__eu_r005_l010__genus", "paleo_temporal__asia__genus__timeslice_10500", "paleo_spatial__eu_r004_l003__family")
+    design:
+      record_ids: !expr c("paleo_temporal__europe__genus__timeslice_14000", "paleo_spatial__eu_r005_l010__genus", "paleo_temporal__asia__genus__timeslice_10500", "paleo_spatial__eu_r004_l003__family")
+      seeds: !expr c(900724L, 900725L)
+  _profile:
+    role: smoke
+    status: active
+    selectable: true
+    pipeline: paleo_penalised_ridge
+    description: "Smoke run of the ridge refits on the two control models, one Northern Asian slice and one family model."
+    related_issue: 252
+    retirement: ~
+    supported_runners:
+      - R/02_Main_analyses/03_Model_fitting/_components/10_fit_paleo_penalised_ridge.R
 
 # Source: Configuration/Profiles/References/cross_validation.yml
 # Human-authored configuration source.

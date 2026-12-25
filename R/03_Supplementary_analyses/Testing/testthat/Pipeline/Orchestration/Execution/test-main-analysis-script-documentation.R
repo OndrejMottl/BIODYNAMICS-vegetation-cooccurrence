@@ -8,7 +8,7 @@ testthat::test_that(
         recursive = TRUE,
         full.names = TRUE
       )
-    testthat::expect_length(vec_scripts, 40L)
+    testthat::expect_length(vec_scripts, 41L)
 
     list_script_lines <-
       vec_scripts |>

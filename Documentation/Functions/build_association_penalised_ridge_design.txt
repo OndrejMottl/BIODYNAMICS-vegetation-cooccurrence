@@ -1,0 +1,90 @@
+Build the Design of the Ridge Refits of Penalised Models
+
+Description:
+
+     Selects every fitted fossil-pollen model whose residual covariance
+     was penalised, at every configured taxonomic resolution, and turns
+     it into one row per refit: per variant one refit with the
+     production seed and, for variants with seed replicates and models
+     with enough taxa, one per replicate seed. Pass-through controls
+     add one refit with the production regularisation and the
+     production seed.
+
+Usage:
+
+     build_association_penalised_ridge_design(
+       data_source_records,
+       list_config,
+       verbose = TRUE
+     )
+
+Arguments:
+
+data_source_records: A data frame of association records, one row per
+          production model, as [build_association_recovery_design()]
+          requires it, with `n_taxa` and `selection_status`.
+
+list_config: A list with the elements: * `stages`: character vector,
+          the stages to include, from `"temporal"`, `"regional"` and
+          `"local"`; * `min_n_taxa`: number, the smallest number of
+          taxa of a selected model; * `min_n_taxa_seed_replicates`:
+          number, the smallest number of taxa of a model that gets seed
+          replicates; * `record_ids`: optional character vector; when
+          given, only these records are selected; * `variants`: a named
+          list, one element per variant, each with `lambda_cov`,
+          `alpha_cov`, `stages` (the stages it applies to) and
+          `flag_seed_replicates` (logical); * `seeds`: integer vector
+          of replicate seeds; * `production_seed`: the seed of the
+          production fits; * `resolutions`: a named list, one element
+          per taxonomic resolution, each with `config_target_names`
+          (one fitting-configuration target name per model family) and
+          `control_record_ids` (may be empty).
+
+ verbose: Logical. If `TRUE` (default), a warning names the models that
+          are left out because of their selection status.
+
+Details:
+
+     For each resolution with at least one selected record, the
+     function calls [build_association_recovery_design()] unchanged
+     with all variants and seeds, and then keeps: * rows of a variant
+     only in the stages the variant applies to; * seed-replicate rows
+     only for variants with `flag_seed_replicates` and models with at
+     least `min_n_taxa_seed_replicates` taxa; * every control row.
+
+     A record is selected when it is fitted, has the selection status
+     `"selected"`, the resolution, a `lambda_cov` above 0, at least
+     `min_n_taxa` taxa and an included stage. A model with another
+     selection status (for example
+     `"selected_after_incomplete_unit_cv"`) cannot be replicated by
+     [fit_association_replicate_model()], so it is left out and keeps
+     its production fit; a warning names it. A variant with a penalty
+     (`lambda_cov` above 0) keeps the selected penalty strength, so the
+     function aborts when a selected model's `lambda_cov` differs from
+     it. It also aborts when no record is selected at any resolution.
+
+Value:
+
+     A tibble with one row per refit and the columns of
+     [build_association_recovery_design()], with `n_seed_replicates`
+     set to the seed replicates the model has under its variant, plus
+     `resolution_id`, `n_taxa_source` (the number of taxa of the
+     production model) and `flag_variance_partition` (`TRUE` for every
+     refit with the production seed).
+
+See Also:
+
+     [build_association_recovery_design()],
+     [fit_association_penalised_ridge_model()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_penalised_ridge_design(
+       data_source_records = data_association_matrix_records,
+       list_config = load_active_config_value(
+         base::c("penalised_ridge", "design")
+       )
+     )
+     ## End(Not run)

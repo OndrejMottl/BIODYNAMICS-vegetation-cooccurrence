@@ -57,3 +57,5 @@ association_recovery_remove_jitter_seed_regional,project_paleo_association_recov
 association_recovery_remove_jitter_seed_smoke,project_paleo_association_recovery_smoke,association_recovery_analysis.figure_jitter_seed,#248,The recovery figures draw no jittered points; the unused seed key is removed.
 association_ridge_cv_profile,project_paleo_association_ridge_cv,<profile>,#248,New profile: cross-validation scores of a ridge covariance penalty for the fossil-pollen models whose own cross-validation chose a covariance penalty.
 association_ridge_cv_profile_smoke,project_paleo_association_ridge_cv_smoke,<profile>,#248,New smoke profile: the two control models of the ridge cross-validation check before the full run.
+penalised_ridge_profile,project_paleo_penalised_ridge,<profile>,#252,"New profile: ridge refits of the covariance-penalised fossil-pollen models with their cross-validation scores, variance partitions and reproducibility ceilings."
+penalised_ridge_profile_smoke,project_paleo_penalised_ridge_smoke,<profile>,#252,"New smoke profile: two controls, one Northern Asian slice and one family model of the ridge refits before the full run."

@@ -1,0 +1,133 @@
+<!DOCTYPE html><html><head><title>R: Fit One Ridge Refit of a Penalised Model with Its Partition</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>fit_association_penalised_ridge_model</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Fit One Ridge Refit of a Penalised Model with Its Partition</h2>
+
+<h3>Description</h3>
+
+<p>Refits a production sjSDM model with the covariance penalty of its
+design row, exactly as [fit_association_recovery_model()] does, and,
+when the row asks for it, computes the variance partition of the refit
+with the settings of the production partition.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>fit_association_penalised_ridge_model(
+  data_design_row,
+  min_n_taxa = 10L,
+  max_linear_trend_slope = 0.01,
+  max_median_diff = 1,
+  device = "gpu",
+  read_target_fn = targets::tar_read_raw,
+  fit_fn = fit_jsdm_model,
+  partition_fn = compute_jsdm_variance_partition
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_design_row">data_design_row</code></td>
+<td>
+<p>A one-row data frame from [build_association_penalised_ridge_design()]:
+the columns that [fit_association_recovery_model()] needs, plus
+'flag_variance_partition'.</p>
+</td></tr>
+<tr><td><code id="min_n_taxa">min_n_taxa</code></td>
+<td>
+<p>Positive integer passed to [fit_association_recovery_model()].
+Default '10L'.</p>
+</td></tr>
+<tr><td><code id="max_linear_trend_slope">max_linear_trend_slope</code>, <code id="max_median_diff">max_median_diff</code></td>
+<td>
+<p>Convergence thresholds passed to [fit_association_recovery_model()].
+Defaults '0.01' and '1'.</p>
+</td></tr>
+<tr><td><code id="device">device</code></td>
+<td>
+<p>Character scalar, the device of the fit. Default '&quot;gpu&quot;', as in the
+production fits.</p>
+</td></tr>
+<tr><td><code id="read_target_fn">read_target_fn</code></td>
+<td>
+<p>Function with the arguments 'name' and 'store' that reads one target.
+Default [targets::tar_read_raw()]; injected in tests.</p>
+</td></tr>
+<tr><td><code id="fit_fn">fit_fn</code></td>
+<td>
+<p>The model-fitting function. Default [fit_jsdm_model()]; injected in
+tests.</p>
+</td></tr>
+<tr><td><code id="partition_fn">partition_fn</code></td>
+<td>
+<p>The variance-partition function, with the arguments 'mod', 'n_samples'
+and 'verbose'. Default [compute_jsdm_variance_partition()]; injected in
+tests.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The fit itself is that of [fit_association_recovery_model()], called
+unchanged; the fitting function it receives is wrapped only to keep the
+fitted model for the partition, so the arguments of the fit stay those
+of the recovery refits. The partition uses the production setting
+'n_samples_anova' of the fitting configuration named by
+'config_target_name', as the production targets
+'list_jsdm_variance_partition' and
+'list_low_coverage_jsdm_variance_partition' do. The production store is
+only read.
+</p>
+
+
+<h3>Value</h3>
+
+<p>The one-row tibble of [fit_association_recovery_model()], with two more
+columns: 'list_variance_partition', a list column holding the
+'sjSDManova' object of the refit ('NULL' when the row asks for none),
+and 'partition_seconds', the time the partition took ('NA' when none
+was computed).
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_penalised_ridge_design()],
+[fit_association_recovery_model()],
+[compute_jsdm_variance_partition()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+fit_association_penalised_ridge_model(
+  data_design_row = data_penalised_ridge_design[1, ]
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

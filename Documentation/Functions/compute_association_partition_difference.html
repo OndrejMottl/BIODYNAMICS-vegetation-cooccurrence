@@ -1,0 +1,88 @@
+<!DOCTYPE html><html><head><title>R: Compute the Largest Difference of Two Variance Partitions</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_partition_difference</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute the Largest Difference of Two Variance Partitions</h2>
+
+<h3>Description</h3>
+
+<p>Compares the 'results' tables of two 'sjSDManova' objects of the same
+model and returns the largest absolute difference of their values.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_partition_difference(anova_refit, anova_production)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="anova_refit">anova_refit</code>, <code id="anova_production">anova_production</code></td>
+<td>
+<p>Objects from [compute_jsdm_variance_partition()], or 'NULL' when a
+partition is missing. The element 'results' is a data frame with the
+character column 'models' and numeric value columns.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The tables are matched row by row through 'models' and compared over
+every numeric column of the production table. The result is 'NA' when
+* a partition is 'NULL';
+* the tables hold other 'models', or the refit lacks a value column;
+* a value that is not finite in one table differs from the other table
+(a missing value matches only a missing value, an infinite value only
+the same infinite value);
+* no finite value is left to compare.
+</p>
+
+
+<h3>Value</h3>
+
+<p>One number: the largest absolute difference over the finite values, or
+'NA' when the two partitions cannot count as the same table.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[diagnose_association_penalised_ridge_control()],
+[compute_jsdm_variance_partition()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>anova_production &lt;-
+  base::list(
+    results = base::data.frame(models = "Full", ll = -5)
+  )
+compute_association_partition_difference(
+  anova_refit = anova_production,
+  anova_production = anova_production
+)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

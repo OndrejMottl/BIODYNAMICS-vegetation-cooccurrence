@@ -1,0 +1,50 @@
+Compute the Largest Difference of Two Variance Partitions
+
+Description:
+
+     Compares the `results` tables of two `sjSDManova` objects of the
+     same model and returns the largest absolute difference of their
+     values.
+
+Usage:
+
+     compute_association_partition_difference(anova_refit, anova_production)
+
+Arguments:
+
+anova_refit, anova_production: Objects from
+          [compute_jsdm_variance_partition()], or `NULL` when a
+          partition is missing. The element `results` is a data frame
+          with the character column `models` and numeric value columns.
+
+Details:
+
+     The tables are matched row by row through `models` and compared
+     over every numeric column of the production table. The result is
+     `NA` when * a partition is `NULL`; * the tables hold other
+     `models`, or the refit lacks a value column; * a value that is not
+     finite in one table differs from the other table (a missing value
+     matches only a missing value, an infinite value only the same
+     infinite value); * no finite value is left to compare.
+
+Value:
+
+     One number: the largest absolute difference over the finite
+     values, or `NA` when the two partitions cannot count as the same
+     table.
+
+See Also:
+
+     [diagnose_association_penalised_ridge_control()],
+     [compute_jsdm_variance_partition()]
+
+Examples:
+
+     anova_production <-
+       base::list(
+         results = base::data.frame(models = "Full", ll = -5)
+       )
+     compute_association_partition_difference(
+       anova_refit = anova_production,
+       anova_production = anova_production
+     )
