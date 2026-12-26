@@ -1,0 +1,123 @@
+<!DOCTYPE html><html><head><title>R: Build the Association Records with Ridge Refits Substituted</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_association_ridge_record_set</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Build the Association Records with Ridge Refits Substituted</h2>
+
+<h3>Description</h3>
+
+<p>Replaces the half-lasso production fit of every record whose penalty
+form is '&quot;ridge&quot;' by its ridge refit, and labels every record with its
+penalty form and the store that holds its model.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_association_ridge_record_set(
+  data_records,
+  data_penalty_form,
+  data_ridge_refits,
+  path_ridge_store
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_records">data_records</code></td>
+<td>
+<p>A data frame of production association records, one row per model, with
+at least 'record_id', 'record_status', 'store_path',
+'model_target_name', 'vec_taxon_names', 'mat_residual_correlation',
+'n_sites', 'n_samples', 'n_taxa', 'model_seed', 'candidate_id',
+'lambda_cov', 'alpha_cov', 'lambda_coef', 'lambda_spatial',
+'model_target_hash' and 'model_built_at'.</p>
+</td></tr>
+<tr><td><code id="data_penalty_form">data_penalty_form</code></td>
+<td>
+<p>A data frame from [resolve_association_penalty_form()], one row per
+fitted record.</p>
+</td></tr>
+<tr><td><code id="data_ridge_refits">data_ridge_refits</code></td>
+<td>
+<p>A data frame of production-seed refits from
+[load_association_ridge_refits()].</p>
+</td></tr>
+<tr><td><code id="path_ridge_store">path_ridge_store</code></td>
+<td>
+<p>A single character string, the path of the ridge store as the records
+should name it (relative to the project root).</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>A '&quot;ridge&quot;' record takes 'mat_residual_correlation', 'alpha_cov' and
+'candidate_id' from its refit, and 'model_target_name',
+'model_target_hash' and 'model_built_at' from the branch target that
+holds the refit. Everything else stays that of the production record:
+'store_path' still names the production store, which holds the model
+input, and 'regularization_source' still says how the strength of the
+penalty was chosen. 'model_store_path' names the store that holds the
+model itself.
+</p>
+<p>The function stops when a refit is missing or duplicated, or when it
+does not match its production record: the same taxa in the same order,
+the same numbers of sites, samples and taxa, the same seed, and the
+same 'lambda_cov', 'lambda_coef' and 'lambda_spatial'.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with the rows, the order and the columns of 'data_records' and
+three more columns: 'penalty_form', 'penalty_form_reason' and
+'model_store_path', all 'NA' for a record that is not fitted.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[resolve_association_penalty_form()],
+[build_association_ridge_variance_table()],
+[validate_association_matrix_records()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_association_ridge_record_set(
+  data_records = data_association_matrix_records,
+  data_penalty_form = data_penalty_form,
+  data_ridge_refits = purrr::chuck(list_ridge_refits, "data_refits"),
+  path_ridge_store = stringr::str_c(
+    "Data/targets/paleo_penalised_ridge/",
+    "pipeline_paleo_penalised_ridge"
+  )
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

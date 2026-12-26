@@ -20,8 +20,8 @@
 #   - one unpenalised refit with its variance partition per temporal
 #     slice, so that the biotic share can be compared under one penalty
 #     form;
-#   - two pass-through controls, which must reproduce the production
-#     matrix and variance partition.
+#   - three pass-through controls (two genus models and one family model),
+#     which must reproduce the production matrix and variance partition.
 #   The production stores are only read.
 project_paleo_penalised_ridge:
   target_store: Data/targets/paleo_penalised_ridge
@@ -90,7 +90,7 @@ project_paleo_penalised_ridge:
         family:
           config_target_names:
             paleo_spatial: "config_model_fitting_family"
-          control_record_ids: !expr character(0)
+          control_record_ids: !expr c("paleo_spatial__am_r010__family")
     # Settings of the refits, identical in the smoke profile. The full run
     #   reuses a refit of the smoke run when its design row is the same.
     #   Only the ridge refits of models with seed replicates run again,

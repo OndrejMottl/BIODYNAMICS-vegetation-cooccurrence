@@ -1,0 +1,136 @@
+<!DOCTYPE html><html><head><title>R: Resolve the Covariance-Penalty Form of the Association...</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>resolve_association_penalty_form</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Resolve the Covariance-Penalty Form of the Association Records</h2>
+
+<h3>Description</h3>
+
+<p>Decides for every fitted association record which model represents it in
+the association analyses: the production model without a covariance
+penalty, the ridge refit of a penalised model, or the production model
+with its half-lasso penalty because ridge is not supported.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>resolve_association_penalty_form(
+  data_records,
+  data_ridge_refits,
+  data_rescore_comparison
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_records">data_records</code></td>
+<td>
+<p>A data frame of association records, one row per model, with at least
+'record_id', 'record_status', 'lambda_cov' and 'regularization_source'.</p>
+</td></tr>
+<tr><td><code id="data_ridge_refits">data_ridge_refits</code></td>
+<td>
+<p>A data frame of production-seed refits from
+[load_association_ridge_refits()], with at least 'source_model_id',
+'regularization_variant' and 'flag_converged'. Only rows of the variant
+'&quot;ridge&quot;' are used.</p>
+</td></tr>
+<tr><td><code id="data_rescore_comparison">data_rescore_comparison</code></td>
+<td>
+<p>A data frame from [summarise_association_ridge_cv_comparison()], with at
+least 'source_model_id', 'n_repeats_paired', 'difference_ridge' and
+'flag_ridge_supported'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The rules, in order:
+</p>
+
+<ol>
+<li><p> 'lambda_cov' 0: '&quot;none&quot;' (reason '&quot;no_covariance_penalty&quot;').
+</p>
+</li>
+<li><p> No converged ridge refit with the production seed:
+'&quot;production_kept&quot;' ('&quot;no_converged_ridge_refit&quot;').
+</p>
+</li>
+<li><p> Penalty chosen by the model's own cross-validation
+('regularization_source' '&quot;unit_cv&quot;') with at least two paired
+repeats: '&quot;ridge&quot;' when 'flag_ridge_supported'
+('&quot;supported_by_cross_validation&quot;'), otherwise '&quot;production_kept&quot;'
+('&quot;not_supported_by_cross_validation&quot;').
+</p>
+</li>
+<li><p> Own cross-validation with exactly one paired repeat: '&quot;ridge&quot;'
+when the ridge score is no worse, that is 'difference_ridge' &lt;= 0
+('&quot;supported_on_single_repeat&quot;'), otherwise '&quot;production_kept&quot;'
+('&quot;not_supported_on_single_repeat&quot;').
+</p>
+</li>
+<li><p> Penalty without own cross-validation ('&quot;tier_pooled&quot;' or
+'&quot;borrowed_tier&quot;'): '&quot;ridge&quot;'
+('&quot;penalty_without_own_cross_validation&quot;').
+</p>
+</li></ol>
+
+<p>The function stops when no rule can decide: a fitted record without a
+'lambda_cov', an unknown regularisation source, or a model with its own
+cross-validation and a refit but without a usable ridge score (absent
+from the comparison, no paired repeat, or a missing verdict).
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per fitted record, in the order of
+'data_records', and the columns 'record_id', 'penalty_form' ('&quot;none&quot;',
+'&quot;ridge&quot;' or '&quot;production_kept&quot;') and 'penalty_form_reason'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[load_association_ridge_refits()],
+[build_association_ridge_record_set()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+resolve_association_penalty_form(
+  data_records = data_association_matrix_records,
+  data_ridge_refits = purrr::chuck(list_ridge_refits, "data_refits"),
+  data_rescore_comparison = purrr::chuck(
+    list_ridge_refits,
+    "data_rescore_comparison"
+  )
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -1,0 +1,81 @@
+Build the Association Records with Ridge Refits Substituted
+
+Description:
+
+     Replaces the half-lasso production fit of every record whose
+     penalty form is `"ridge"` by its ridge refit, and labels every
+     record with its penalty form and the store that holds its model.
+
+Usage:
+
+     build_association_ridge_record_set(
+       data_records,
+       data_penalty_form,
+       data_ridge_refits,
+       path_ridge_store
+     )
+
+Arguments:
+
+data_records: A data frame of production association records, one row
+          per model, with at least `record_id`, `record_status`,
+          `store_path`, `model_target_name`, `vec_taxon_names`,
+          `mat_residual_correlation`, `n_sites`, `n_samples`, `n_taxa`,
+          `model_seed`, `candidate_id`, `lambda_cov`, `alpha_cov`,
+          `lambda_coef`, `lambda_spatial`, `model_target_hash` and
+          `model_built_at`.
+
+data_penalty_form: A data frame from
+          [resolve_association_penalty_form()], one row per fitted
+          record.
+
+data_ridge_refits: A data frame of production-seed refits from
+          [load_association_ridge_refits()].
+
+path_ridge_store: A single character string, the path of the ridge
+          store as the records should name it (relative to the project
+          root).
+
+Details:
+
+     A `"ridge"` record takes `mat_residual_correlation`, `alpha_cov`
+     and `candidate_id` from its refit, and `model_target_name`,
+     `model_target_hash` and `model_built_at` from the branch target
+     that holds the refit. Everything else stays that of the production
+     record: `store_path` still names the production store, which holds
+     the model input, and `regularization_source` still says how the
+     strength of the penalty was chosen. `model_store_path` names the
+     store that holds the model itself.
+
+     The function stops when a refit is missing or duplicated, or when
+     it does not match its production record: the same taxa in the same
+     order, the same numbers of sites, samples and taxa, the same seed,
+     and the same `lambda_cov`, `lambda_coef` and `lambda_spatial`.
+
+Value:
+
+     A tibble with the rows, the order and the columns of
+     `data_records` and three more columns: `penalty_form`,
+     `penalty_form_reason` and `model_store_path`, all `NA` for a
+     record that is not fitted.
+
+See Also:
+
+     [resolve_association_penalty_form()],
+     [build_association_ridge_variance_table()],
+     [validate_association_matrix_records()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_ridge_record_set(
+       data_records = data_association_matrix_records,
+       data_penalty_form = data_penalty_form,
+       data_ridge_refits = purrr::chuck(list_ridge_refits, "data_refits"),
+       path_ridge_store = stringr::str_c(
+         "Data/targets/paleo_penalised_ridge/",
+         "pipeline_paleo_penalised_ridge"
+       )
+     )
+     ## End(Not run)

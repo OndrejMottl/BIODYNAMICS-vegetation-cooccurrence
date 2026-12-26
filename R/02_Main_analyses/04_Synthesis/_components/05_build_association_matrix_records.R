@@ -15,8 +15,17 @@
 #   selected regularisation and the provenance of the model target. Models
 #   that cannot be read get an explicit status. The records are the input
 #   of the association-similarity analyses.
+# A fossil model whose half-lasso covariance penalty left its matrix nearly
+#   empty is represented by its ridge refit, which keeps the penalty
+#   strength chosen by cross-validation. The column penalty_form says which
+#   model a record holds: "none" (no covariance penalty), "ridge" (refit)
+#   or "production_kept" (half-lasso, because ridge is not supported; to be
+#   left out of the association analyses).
 # Workflow contract:
-#   Run after the paleo spatial and paleo temporal runners complete. Reads
+#   The first component of stage 04, because the pattern components read
+#   the penalty form from these records. Run after the paleo spatial and
+#   paleo temporal runners and the ridge refits
+#   (10_fit_paleo_penalised_ridge.R) complete. Reads
 #   stores only: the metadata checksum of every store is compared before
 #   and after the run, and any change is fatal. Outdated stores (modern
 #   stores until their rebuild, fossil functional types until the trait
@@ -62,6 +71,17 @@ data_resolution_plan <-
     "modern", "genus", "outdated_awaiting_rebuild",
     "modern", "family", "outdated_awaiting_rebuild",
     "modern", "ft_modern", "outdated_awaiting_rebuild"
+  )
+
+path_store_ridge <-
+  resolve_pipeline_store_path(
+    pipeline_script = here::here(
+      "R/Pipelines/pipeline_paleo_penalised_ridge.R"
+    ),
+    target_store = load_config_value(
+      config_id = "project_paleo_penalised_ridge",
+      value = "target_store"
+    )
   )
 
 
@@ -164,8 +184,13 @@ vec_store_paths_read <-
   dplyr::pull("store_path") |>
   base::unique()
 
+vec_store_paths_compared <-
+  base::c(vec_store_paths_read, path_store_ridge)
+
 data_checksums_before <-
-  compute_store_metadata_checksums(vec_store_paths = vec_store_paths_read)
+  compute_store_metadata_checksums(
+    vec_store_paths = vec_store_paths_compared
+  )
 
 
 #----------------------------------------------------------#
@@ -254,7 +279,7 @@ data_records_not_read <-
   ) |>
   dplyr::select("record_id", "record_status", "status_detail")
 
-data_association_matrix_records <-
+data_production_matrix_records <-
   data_record_index |>
   dplyr::left_join(
     dplyr::bind_rows(data_records_read, data_records_not_read),
@@ -280,7 +305,49 @@ data_association_matrix_records <-
 
 
 #----------------------------------------------------------#
-# 4. Validate and confirm the stores were not changed -----
+# 4. Put the ridge refits in place of the half-lasso fits -----
+#----------------------------------------------------------#
+
+list_ridge_refits <-
+  load_association_ridge_refits(
+    store_path = path_store_ridge,
+    vec_regularization_variants = "ridge"
+  )
+
+data_penalty_form <-
+  resolve_association_penalty_form(
+    data_records = data_production_matrix_records,
+    data_ridge_refits = purrr::chuck(list_ridge_refits, "data_refits"),
+    data_rescore_comparison = purrr::chuck(
+      list_ridge_refits,
+      "data_rescore_comparison"
+    )
+  )
+
+data_association_matrix_records <-
+  build_association_ridge_record_set(
+    data_records = data_production_matrix_records,
+    data_penalty_form = data_penalty_form,
+    data_ridge_refits = purrr::chuck(list_ridge_refits, "data_refits"),
+    path_ridge_store = base::as.character(
+      fs::path_rel(path = path_store_ridge, start = here::here())
+    )
+  )
+
+print(
+  data_association_matrix_records |>
+    dplyr::filter(.data[["record_status"]] == "fitted") |>
+    dplyr::count(
+      .data[["model_family"]],
+      .data[["penalty_form"]],
+      .data[["penalty_form_reason"]]
+    ),
+  n = Inf
+)
+
+
+#----------------------------------------------------------#
+# 5. Validate and confirm the stores were not changed -----
 #----------------------------------------------------------#
 
 validate_association_matrix_records(
@@ -288,7 +355,9 @@ validate_association_matrix_records(
 )
 
 data_checksums_after <-
-  compute_store_metadata_checksums(vec_store_paths = vec_store_paths_read)
+  compute_store_metadata_checksums(
+    vec_store_paths = vec_store_paths_compared
+  )
 
 data_checksums_changed <-
   data_checksums_before |>
@@ -319,7 +388,7 @@ if (
 
 
 #----------------------------------------------------------#
-# 5. Save the artefact and its status summary -----
+# 6. Save the artefact and its status summary -----
 #----------------------------------------------------------#
 
 RUtilpol::save_latest_file(
@@ -336,6 +405,7 @@ data_association_record_summary <-
     .data[["continent_id"]],
     .data[["resolution_id"]],
     .data[["record_status"]],
+    .data[["penalty_form"]],
     name = "n_records"
   )
 

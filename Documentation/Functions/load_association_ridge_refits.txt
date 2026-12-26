@@ -1,0 +1,77 @@
+Load the Ridge Refits of the Penalised Fossil Models
+
+Description:
+
+     Reads from the store of the ridge refits everything that the
+     association records and the variance tables take from it: the
+     refits with the production seed, with their variance partitions
+     and the provenance of their targets, and the cross-validation
+     comparison of the ridge penalty.
+
+Usage:
+
+     load_association_ridge_refits(
+       store_path,
+       vec_regularization_variants = base::c("ridge", "no_penalty"),
+       read_target_fn = targets::tar_read_raw,
+       meta_fn = targets::tar_meta
+     )
+
+Arguments:
+
+store_path: A single character string, the path to the store of
+          `R/Pipelines/pipeline_paleo_penalised_ridge.R`.
+
+vec_regularization_variants: Character vector of the refit variants to
+          load. Default `c("ridge", "no_penalty")`.
+
+read_target_fn: Function with the arguments `name` and `store` that
+          reads one target. Default [targets::tar_read_raw()]; injected
+          in tests.
+
+ meta_fn: Function used to load target metadata, with the arguments
+          `fields`, `complete_only` and `store`. Default
+          [targets::tar_meta()].
+
+Details:
+
+     The refits are read branch by branch, because the whole target
+     holds about 700 MB. The branches of `data_penalised_ridge_fit`
+     follow the rows of `data_penalised_ridge_design`; the function
+     checks this for every branch it reads by comparing the
+     `replicate_id` of the refit with that of the design row. It stops
+     when the numbers of branches and design rows differ, when a
+     requested branch failed or has no metadata, or when a requested
+     variant has no refit. The store is only read.
+
+Value:
+
+     A list with two tibbles:
+
+     `data_refits` One row per production-seed refit of the requested
+          variants, with the columns of
+          [fit_association_penalised_ridge_model()] and three more:
+          `refit_target_name`, `refit_target_hash` and
+          `refit_built_at`, the name, content hash and build time of
+          the branch target that holds the refit.
+
+     `data_rescore_comparison` The cross-validation comparison from
+          [summarise_association_ridge_cv_comparison()], as stored.
+
+See Also:
+
+     [resolve_association_penalty_form()],
+     [build_association_ridge_record_set()],
+     [build_association_ridge_variance_table()]
+
+Examples:
+
+     ## Not run:
+
+     load_association_ridge_refits(
+       store_path = here::here(
+         "Data/targets/paleo_penalised_ridge",
+         "pipeline_paleo_penalised_ridge"
+       )
+     )
+     ## End(Not run)

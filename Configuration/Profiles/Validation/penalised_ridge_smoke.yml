@@ -4,7 +4,7 @@
 # Smoke run of the ridge refits, in the store of the full run; the runner
 #   refuses it once that store holds the full design. The full run reuses
 #   the fold scores and the refits, except the ridge refits of models with
-#   seed replicates. The models are the two control models (the European
+#   seed replicates. The models are the two genus control models (the European
 #   14 cal ka BP slice and the local unit eu_r005_l010), one Northern Asian
 #   slice on the low-coverage route with a borrowed penalty, and the
 #   smallest penalised family model, with two seed replicates. It checks
@@ -20,6 +20,10 @@ project_paleo_penalised_ridge_smoke:
         selection:
           record_ids: !expr c("paleo_temporal__europe__genus__timeslice_14000", "paleo_spatial__eu_r005_l010__genus", "paleo_temporal__asia__genus__timeslice_10500", "paleo_spatial__eu_r004_l003__family")
     design:
+      # The family control belongs to the full run only.
+      resolutions:
+        family:
+          control_record_ids: !expr character(0)
       record_ids: !expr c("paleo_temporal__europe__genus__timeslice_14000", "paleo_spatial__eu_r005_l010__genus", "paleo_temporal__asia__genus__timeslice_10500", "paleo_spatial__eu_r004_l003__family")
       seeds: !expr c(900724L, 900725L)
   _profile:
@@ -27,7 +31,7 @@ project_paleo_penalised_ridge_smoke:
     status: active
     selectable: true
     pipeline: paleo_penalised_ridge
-    description: "Smoke run of the ridge refits on the two control models, one Northern Asian slice and one family model."
+    description: "Smoke run of the ridge refits on the two genus control models, one Northern Asian slice and one family model."
     related_issue: 252
     retirement: ~
     supported_runners:

@@ -270,11 +270,11 @@ After fitting, the pipeline:
 
 The local spatial component also runs the representative common-regularization sensitivity after all three tier artifacts exist.
 
-The master fitting order is paleo spatial continental, regional, and local; modern spatial continental, regional, and local; then paleo temporal Europe, America, and Asia. Within a spatial tier, tuning rounds finish before final per-unit pipelines resolve regularization and fit final models.
+The master fitting order is paleo spatial continental, regional, and local; modern spatial continental, regional, and local; then paleo temporal Europe, America, and Asia; and last the ridge refits of the fossil models for which cross-validation chose a covariance penalty. Within a spatial tier, tuning rounds finish before final per-unit pipelines resolve regularization and fit final models.
 
 ## Stage 04: synthesis
 
-Synthesis does not fit models. It runs paleo spatial synthesis, modern spatial synthesis, and then the matched paleo-modern comparison.
+Synthesis does not fit models. It first builds the records of residual association matrices, in which the ridge refits replace the half-lasso fits of the covariance-penalised fossil models. It then runs paleo spatial synthesis, modern spatial synthesis, the matched paleo-modern comparison, the temporal tables, and the temporal decay of association similarity. The paleo tables read from the association records which model represents each unit, so the records come first.
 
 **Required check before republishing.** Synthesis reads whatever the stores hold, so it cannot tell whether the stores are current. Before republishing any synthesis table, figure, or report, run the model store freshness validator and resolve every blocking finding:
 

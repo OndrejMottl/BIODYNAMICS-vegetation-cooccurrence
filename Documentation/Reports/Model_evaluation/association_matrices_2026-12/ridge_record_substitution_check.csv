@@ -1,0 +1,8 @@
+check,n_compared,n_different
+records per model family and penalty form,5,0
+record order,1861,0
+columns of the records without a refit,44,0
+production columns kept by the substituted records,38,0
+matrices of the substituted records against the ridge store,106,0
+table values that do not depend on the refits,4674,0
+association shares of the refits against their partitions,106,0

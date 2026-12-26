@@ -14,9 +14,19 @@
 #   column. The combined tibble is saved to Outputs/Data/ for
 #   downstream use by the stage 05 manuscript figures. Dated unit and summary
 #   tables support modern-parity figures and the functional-type ordination.
+# A unit whose half-lasso covariance penalty is replaced by a ridge refit in
+#   the association records takes its variance partition from that refit;
+#   its fitted and predictive performance are then missing, because they
+#   describe the half-lasso fit. The column penalty_form says which model a
+#   unit uses. The size of the association share depends on the penalty
+#   form, so the summary is computed per form and leaves out the units that
+#   keep the half-lasso fit (production_kept).
 # Workflow contract:
-#   Run after the paleo continental, regional, and local runners complete in
-#   normal mode. This script reads stores but never updates target metadata.
+#   Run after the paleo continental, regional, and local runners and the
+#   ridge refits complete in normal mode, and after
+#   05_build_association_matrix_records.R, whose latest records give the
+#   penalty form. This script reads stores but never updates target
+#   metadata.
 #   Available results are combined and an entirely empty result is fatal;
 #   completeness across expected units must be checked before publication.
 #   Writes a latest QS object plus dated unit and summary CSV tables.
@@ -72,7 +82,27 @@ vec_taxonomic_labels <-
   )[vec_taxonomic_resolutions] |>
   base::unname()
 
-data_anova_results <-
+data_association_matrix_records <-
+  RUtilpol::get_latest_file(
+    file_name = "data_association_matrix_records",
+    dir = here::here("Outputs/Data")
+  )
+
+list_ridge_refits <-
+  load_association_ridge_refits(
+    store_path = resolve_pipeline_store_path(
+      pipeline_script = here::here(
+        "R/Pipelines/pipeline_paleo_penalised_ridge.R"
+      ),
+      target_store = load_config_value(
+        config_id = "project_paleo_penalised_ridge",
+        value = "target_store"
+      )
+    ),
+    vec_regularization_variants = "ridge"
+  )
+
+data_anova_results_production <-
   build_spatial_model_store_index(
     data_source = "paleo"
   ) |>
@@ -80,6 +110,31 @@ data_anova_results <-
     resolution_ids = vec_taxonomic_resolutions,
     require_non_empty = TRUE
   ) |>
+  dplyr::mutate(
+    record_id = stringr::str_c(
+      "paleo_spatial",
+      .data[["scale_id"]],
+      .data[["resolution_id"]],
+      sep = "__"
+    )
+  )
+
+data_anova_results <-
+  build_association_ridge_variance_table(
+    data_variance = data_anova_results_production,
+    data_penalty_form = data_association_matrix_records,
+    data_ridge_refits = purrr::chuck(list_ridge_refits, "data_refits"),
+    # Fitted and predictive performance describe the half-lasso fit.
+    vec_columns_not_refitted = base::c(
+      "fitted_auc_mean",
+      "fitted_auc_median",
+      "fitted_auc_n",
+      "predictive_tjur_r2_mean",
+      "predictive_auc_mean",
+      "predictive_log_loss_mean"
+    )
+  ) |>
+  dplyr::select(-"record_id") |>
   dplyr::mutate(
     continent_id = resolve_continent_ids_from_scale_ids(
       scale_id = .data$scale_id,
@@ -146,10 +201,12 @@ readr::write_csv(
 
 data_paleo_summary <-
   data_paleo_unit |>
+  dplyr::filter(!.data[["penalty_form"]] %in% "production_kept") |>
   dplyr::group_by(
     .data$data_source,
     .data$scale,
     .data$resolution_id,
+    .data$penalty_form,
     .data$component
   ) |>
   dplyr::summarise(
@@ -206,6 +263,7 @@ data_paleo_summary <-
   dplyr::arrange(
     .data$scale,
     .data$resolution_id,
+    .data$penalty_form,
     .data$component
   )
 

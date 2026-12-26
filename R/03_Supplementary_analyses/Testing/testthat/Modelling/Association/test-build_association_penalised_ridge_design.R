@@ -118,6 +118,39 @@ testthat::test_that(
 )
 
 testthat::test_that(
+  "build_association_penalised_ridge_design() replicates from 10 taxa on",
+  {
+    data_source_records <-
+      build_association_recovery_source_records_fixture() |>
+      dplyr::mutate(
+        n_taxa = dplyr::case_when(
+          .data[["record_id"]] == "paleo_spatial__eu_r004__genus" ~ 10L,
+          .data[["record_id"]] == "paleo_spatial__eu_r005_l010__genus" ~ 9L,
+          .default = .data[["n_taxa"]]
+        )
+      )
+
+    res <-
+      build_association_penalised_ridge_design(
+        data_source_records = data_source_records,
+        list_config = build_association_penalised_ridge_config_fixture()
+      )
+
+    vec_models_replicated <-
+      res |>
+      dplyr::filter(.data[["replicate_type"]] == "seed") |>
+      dplyr::pull("source_model_id")
+
+    testthat::expect_true(
+      "paleo_spatial__eu_r004__genus" %in% vec_models_replicated
+    )
+    testthat::expect_false(
+      "paleo_spatial__eu_r005_l010__genus" %in% vec_models_replicated
+    )
+  }
+)
+
+testthat::test_that(
   "build_association_penalised_ridge_design() adds the model columns",
   {
     res <-
@@ -439,8 +472,10 @@ testthat::test_that(
     list_record_ids <-
       base::list()
 
-    # The ridge design looks the recovery design up in its own environment,
-    #   so a stub placed there records the selection of each resolution.
+    # This checks an internal call on purpose: the recovery design filters
+    #   by resolution again, so a wrong selection does not show in the
+    #   output. The ridge design looks the recovery design up in its own
+    #   environment, so a stub there records each selection.
     environment_stub <-
       rlang::env(
         base::globalenv(),

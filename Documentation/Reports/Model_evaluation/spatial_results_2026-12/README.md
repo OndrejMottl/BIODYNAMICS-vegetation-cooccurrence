@@ -12,6 +12,10 @@ This note records decisions about the fossil spatial results of 2026-12-18 that 
 
 All three are written by `R/02_Main_analyses/04_Synthesis/_components/01_analyse_paleo_spatial_patterns.R`, run with `BIODYNAMICS_PALEO_RESOLUTION_IDS=genus,family`. The script only reads the model stores. Before the run, `R/03_Supplementary_analyses/Validation/Model_stores/Validate_model_stores.R` found no outdated target in any fossil spatial store beyond the rows of the model store freshness ledger.
 
+## Files of 2026-12-25 replace the files above
+
+On 2026-12-25 the three files were rebuilt as `Outputs/Tables/paleo_patterns_unit_2026-12-25.csv`, `Outputs/Tables/paleo_patterns_summary_2026-12-25.csv` and `Outputs/Data/data_anova_results_2026-12-25__1713041441a0a4082101c6fc21e0607f__.qs`. The units are the same. In the new files, 63 of the 68 models with a covariance penalty take their variance partition from a ridge refit (same penalty strength, `alpha_cov` 1 instead of 0.5; [#252]); the column `penalty_form` says which model a unit uses. The other five keep the half-lasso fit (`production_kept`) and are left out of the summary, which is computed per penalty form. The fitted and cross-validated performance of the ridge models is missing, because it was measured on the half-lasso fits; the files of 2026-12-18 still hold it.
+
 ## Units in the results
 
 | Scale | Genus | Family |
@@ -52,3 +56,4 @@ Against the June 2026 results (`Outputs/Data/data_anova_results_2026-06-03__8fab
 [#179]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/179
 [#204]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/204
 [#205]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/205
+[#252]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/252

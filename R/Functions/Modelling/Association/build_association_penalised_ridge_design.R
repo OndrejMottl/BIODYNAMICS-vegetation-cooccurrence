@@ -280,9 +280,11 @@ build_association_penalised_ridge_design <- function(
   vec_models_other_strength <-
     data_records_selected |>
     dplyr::filter(
-      !purrr::map_lgl(
-        .x = .data[["lambda_cov"]],
-        .f = ~ base::all(base::abs(.x - vec_lambda_penalised) < 1e-12)
+      !(
+        .data[["lambda_cov"]] |>
+          purrr::map_lgl(
+            .f = ~ base::all(base::abs(.x - vec_lambda_penalised) < 1e-12)
+          )
       )
     ) |>
     dplyr::pull("record_id")
