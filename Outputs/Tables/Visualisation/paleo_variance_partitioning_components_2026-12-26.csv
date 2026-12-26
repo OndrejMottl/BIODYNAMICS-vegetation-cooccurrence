@@ -1,0 +1,81 @@
+scale,resolution_label,component_label,component_total_percentage
+continental,"Genus
+no penalty",Biotic co-occurrence,34.717405879355155
+continental,"Genus
+no penalty",Climate,40.80296300598988
+continental,"Genus
+no penalty",Spatial,24.47963111465496
+continental,"Family
+no penalty",Biotic co-occurrence,28.09743905683242
+continental,"Family
+no penalty",Climate,46.227837623065575
+continental,"Family
+no penalty",Spatial,25.674723320101997
+regional,"Genus
+no penalty",Biotic co-occurrence,37.73932706233446
+regional,"Genus
+no penalty",Climate,38.32380719188116
+regional,"Genus
+no penalty",Spatial,23.93686574578438
+regional,"Genus
+ridge penalty",Biotic co-occurrence,20.660610198871677
+regional,"Genus
+ridge penalty",Climate,43.333108357245095
+regional,"Genus
+ridge penalty",Spatial,36.00628144388323
+regional,"Family
+no penalty",Biotic co-occurrence,25.862691045099524
+regional,"Family
+no penalty",Climate,41.008057770932254
+regional,"Family
+no penalty",Spatial,33.12925118396822
+regional,"Family
+ridge penalty",Biotic co-occurrence,17.855864373061713
+regional,"Family
+ridge penalty",Climate,44.03212969241107
+regional,"Family
+ridge penalty",Spatial,38.112005934527225
+local,"Genus
+no penalty",Biotic co-occurrence,31.00387942968569
+local,"Genus
+no penalty",Climate,40.99177181748479
+local,"Genus
+no penalty",Spatial,28.004348752829518
+local,"Genus
+ridge penalty",Biotic co-occurrence,20.874540390096254
+local,"Genus
+ridge penalty",Climate,47.49135858052784
+local,"Genus
+ridge penalty",Spatial,31.63410102937591
+local,"Family
+no penalty",Biotic co-occurrence,23.399013126470226
+local,"Family
+no penalty",Climate,46.993386183261464
+local,"Family
+no penalty",Spatial,29.60760069026831
+local,"Family
+ridge penalty",Biotic co-occurrence,15.620656814184338
+local,"Family
+ridge penalty",Climate,49.18191841358493
+local,"Family
+ridge penalty",Spatial,35.19742477223073
+continental,"Genus
+no penalty",Unexplained,0
+continental,"Family
+no penalty",Unexplained,0
+regional,"Genus
+no penalty",Unexplained,0
+regional,"Genus
+ridge penalty",Unexplained,0
+regional,"Family
+no penalty",Unexplained,0
+regional,"Family
+ridge penalty",Unexplained,0
+local,"Genus
+no penalty",Unexplained,0
+local,"Genus
+ridge penalty",Unexplained,0
+local,"Family
+no penalty",Unexplained,0
+local,"Family
+ridge penalty",Unexplained,0

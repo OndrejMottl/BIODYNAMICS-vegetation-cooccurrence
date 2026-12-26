@@ -1,0 +1,4 @@
+continent_id,n_slices,n_slices_unpenalised,n_slices_ridge,n_taxa_max,n_pairs,n_pairs_comparable,n_shared_taxa_min,comparability_status
+europe,36,27,9,60,630,630,15,compared
+america,40,24,16,56,780,780,15,compared
+asia,18,0,18,8,153,0,7,not_comparable_too_few_shared_taxa
