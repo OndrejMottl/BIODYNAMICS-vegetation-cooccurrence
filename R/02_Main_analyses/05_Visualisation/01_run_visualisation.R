@@ -10,8 +10,11 @@
 #
 #----------------------------------------------------------#
 # Workflow contract:
-#   Final main-analysis entry point. It requires current stage 04 synthesis and
-#   completed temporal models, then rebuilds every publication figure.
+#   Final main-analysis entry point. It requires current stage 04 synthesis,
+#   completed temporal models, and the ceiling-corrected decay written by
+#   R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ceiling/
+#   analyse_association_ceiling.R after stage 04, then rebuilds every
+#   publication figure.
 
 
 #----------------------------------------------------------#
@@ -39,7 +42,9 @@ vec_synthesis_patterns <- base::c(
   "^paleo_temporal_association_pairs_.*[.]csv$",
   "^paleo_temporal_association_decay_summary_.*[.]csv$",
   "^paleo_temporal_association_decay_curve_.*[.]csv$",
-  "^paleo_temporal_association_null_by_lag_.*[.]csv$"
+  "^paleo_temporal_association_null_by_lag_.*[.]csv$",
+  "^paleo_association_ceiling_corrected_decay_summary_.*[.]csv$",
+  "^paleo_association_ceiling_corrected_decay_curve_.*[.]csv$"
 )
 vec_synthesis_files <-
   vec_synthesis_patterns |>
@@ -101,6 +106,11 @@ if (
       "i" = stringr::str_c(
         "Run R/02_Main_analyses/04_Synthesis/",
         "01_run_synthesis.R first."
+      ),
+      "i" = stringr::str_c(
+        "The tables paleo_association_ceiling_* come from ",
+        "R/03_Supplementary_analyses/Sensitivity/Modelling/",
+        "Association_ceiling/analyse_association_ceiling.R, run after it."
       )
     )
   )

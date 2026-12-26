@@ -12,6 +12,8 @@
 # Builds one manuscript atlas from the paleo spatial synthesis table. The
 # preparation inventory completes the intended unit-resolution grid so an
 # expected-infeasible or missing model cannot be mistaken for a zero effect.
+# White marks show which models have a ridge covariance penalty and which
+# keep the half-lasso fit of production.
 # This script never reads model targets or launches analytical pipelines.
 # Workflow contract:
 #   Run after paleo spatial synthesis and preparation status publication.
@@ -92,11 +94,16 @@ data_preparation_inventory <-
 # 2. Prepare and save plot data -----
 #----------------------------------------------------------#
 
+# Only the resolutions in the synthesis table: a resolution left out of the
+#   synthesis (functional types until their rebuild) is not a missing model.
 vec_resolution_labels <-
   base::c(
     genus = "Genus",
     family = "Family",
     functional_type = "Functional type"
+  ) |>
+  purrr::keep_at(
+    at = base::unique(dplyr::pull(data_paleo_unit, "resolution_id"))
   )
 vec_scale_labels <-
   base::c(
@@ -201,8 +208,19 @@ fig_paleo_spatial_atlas <-
   cowplot::plot_grid(
     plot_map_grid,
     plot_shared_legend,
+    cowplot::ggdraw() +
+      cowplot::draw_label(
+        label = stringr::str_c(
+          "White dot: ridge covariance penalty. White cross: half-lasso ",
+          "penalty, left out of all summaries. No mark: no covariance ",
+          "penalty.\nThe association share depends on the penalty and is ",
+          "comparable only between models with the same form."
+        ),
+        size = 6.5,
+        colour = "grey30"
+      ),
     ncol = 1L,
-    rel_heights = base::c(1, 0.14)
+    rel_heights = base::c(1, 0.14, 0.06)
   ) +
   ggview::canvas(
     width = config_manuscript[["width"]],

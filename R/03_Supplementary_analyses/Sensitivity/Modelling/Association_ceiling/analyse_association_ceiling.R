@@ -11,18 +11,22 @@
 #
 #----------------------------------------------------------#
 # Reads the refit store of run_association_ceiling.R, writes
-#   the ceiling and matrix-size tables, and refits the temporal decay of
-#   the covariance-unpenalised slices on ceiling-corrected similarities.
+#   the ceiling and matrix-size tables, and refits the temporal decay on
+#   ceiling-corrected similarities, for all fitted slices (the main
+#   result) and for the slices without a covariance penalty. Run it after
+#   synthesis component 06, whose latest tables it reads.
 #   The profile is the first command-line argument (default
 #   project_paleo_association_ceiling; the smoke profile checks the code).
 #
-# Settings agreed on 2026-12-20:
-#   - the correction is similarity / sqrt(ceiling_1 * ceiling_2), on the
-#     unpenalised slice set only (the penalised slices wait for the
-#     January 2027 methods meeting);
-#   - unreplicated slices get a ceiling interpolated linearly in
-#     log(site count) between the replicated slices of their continent,
-#     held at the nearest measured value outside that range;
+# Settings agreed on 2026-12-20, and on 2026-12-25 for the ridge slices:
+#   - the correction is similarity / sqrt(ceiling_1 * ceiling_2);
+#   - unreplicated slices without a covariance penalty get a ceiling
+#     interpolated linearly in log(site count) between the replicated
+#     slices of their continent, held at the nearest measured value
+#     outside that range;
+#   - a ridge slice takes the ceiling measured on its own ridge refits
+#     (store of the profile project_paleo_penalised_ridge) and does not
+#     enter that interpolation;
 #   - ceiling uncertainty is reported as a range, not propagated;
 #   - the decay fit, bootstrap and identifiability rule are those of the
 #     temporal association analysis (synthesis component 06).
@@ -190,6 +194,8 @@ data_temporal_pairs <-
   readr::read_csv(show_col_types = FALSE) |>
   dplyr::rename(separation = "lag_years")
 
+# The ceilings of the slices without a covariance penalty. The penalised
+#   contrast of this store (half-lasso) is not used for the correction.
 data_ceiling_slices <-
   purrr::chuck(list_store_tables, "ceiling_summary") |>
   dplyr::filter(
@@ -206,20 +212,55 @@ data_ceiling_slices <-
 vec_continents_measured <-
   base::unique(dplyr::pull(data_ceiling_slices, "continent_id"))
 
-data_pairs_unpenalised <-
+# The ceilings of the ridge slices, each measured on its own refits.
+data_ceiling_ridge <-
+  targets::tar_read_raw(
+    name = "data_penalised_ridge_ceiling_summary",
+    store = resolve_pipeline_store_path(
+      pipeline_script = here::here(
+        "R/Pipelines/pipeline_paleo_penalised_ridge.R"
+      ),
+      target_store = load_config_value(
+        config_id = "project_paleo_penalised_ridge",
+        value = "target_store"
+      )
+    )
+  ) |>
+  dplyr::filter(
+    .data[["model_family"]] == "paleo_temporal",
+    .data[["regularization_variant"]] == "ridge"
+  ) |>
+  dplyr::select(
+    "continent_id",
+    "method",
+    "age",
+    ceiling = "ceiling_median"
+  )
+
+data_pairs_comparable <-
   data_temporal_pairs |>
   dplyr::filter(
-    .data[["slice_set"]] == "unpenalised",
     .data[["flag_comparable"]],
     .data[["method"]] %in% dplyr::pull(data_ceiling_slices, "method"),
     .data[["continent_id"]] %in% vec_continents_measured
   )
 
+vec_slice_sets <-
+  base::c("all_fitted", "unpenalised")
+
 data_pairs_corrected <-
-  compute_association_ceiling_correction(
-    data_pairs = data_pairs_unpenalised,
-    data_ceiling_slices = data_ceiling_slices
-  )
+  vec_slice_sets |>
+  purrr::map(
+    .f = ~ compute_association_ridge_ceiling_correction(
+      data_pairs = dplyr::filter(
+        data_pairs_comparable,
+        .data[["slice_set"]] == .x
+      ),
+      data_ceiling_unpenalised = data_ceiling_slices,
+      data_ceiling_ridge = data_ceiling_ridge
+    )
+  ) |>
+  purrr::list_rbind()
 
 # The decay of the corrected similarities, fitted exactly as the
 #   uncorrected decay of component 06.
@@ -229,7 +270,9 @@ data_corrected_decay <-
     similarity_uncorrected = .data[["similarity"]],
     similarity = .data[["similarity_corrected"]]
   ) |>
-  tidyr::nest(data_pairs = -base::c("continent_id", "method")) |>
+  tidyr::nest(
+    data_pairs = -base::c("continent_id", "slice_set", "method")
+  ) |>
   dplyr::mutate(
     data_decay_fit = purrr::map(
       .x = .data[["data_pairs"]],
@@ -293,7 +336,12 @@ data_corrected_decay <-
 
 data_corrected_decay_summary <-
   data_corrected_decay |>
-  dplyr::select("continent_id", "method", "data_decay_summary") |>
+  dplyr::select(
+    "continent_id",
+    "slice_set",
+    "method",
+    "data_decay_summary"
+  ) |>
   tidyr::unnest(cols = "data_decay_summary") |>
   dplyr::mutate(similarity_scale = "ceiling_corrected", .after = "method") |>
   # The decay settings, as in the uncorrected rows; no rarefied mode is
@@ -319,11 +367,9 @@ data_uncorrected_decay_summary <-
   ) |>
   readr::read_csv(show_col_types = FALSE) |>
   dplyr::filter(
-    .data[["slice_set"]] == "unpenalised",
     .data[["continent_id"]] %in% vec_continents_measured,
     .data[["method"]] %in% dplyr::pull(data_ceiling_slices, "method")
   ) |>
-  dplyr::select(-"slice_set") |>
   dplyr::mutate(similarity_scale = "uncorrected", .after = "method")
 
 data_decay_comparison <-
@@ -333,18 +379,237 @@ data_decay_comparison <-
   ) |>
   dplyr::arrange(
     .data[["continent_id"]],
+    .data[["slice_set"]],
     .data[["method"]],
     .data[["similarity_scale"]]
   )
 
 data_corrected_decay_curve <-
   data_corrected_decay |>
-  dplyr::select("continent_id", "method", "data_decay_curve") |>
+  dplyr::select(
+    "continent_id",
+    "slice_set",
+    "method",
+    "data_decay_curve"
+  ) |>
   tidyr::unnest(cols = "data_decay_curve")
 
 
 #----------------------------------------------------------#
-# 3. Save the tables -----
+# 3. Sensitivity of the main result to the penalty form -----
+#----------------------------------------------------------#
+
+# Exploratory; the tables support the limits stated in the results note.
+#   A pair is grouped by how many of its two slices are ridge slices.
+
+# Similarity at comparable lags, with the ridge slices refitted with ridge
+#   or without a penalty (both variants of the recovery analysis). The
+#   group of a pair is that of the ridge variant in both.
+vec_similarity_lag_range <-
+  purrr::chuck(config_association_ceiling_analysis, "penalty_form_lag_range")
+
+data_recovery_pairs <-
+  resolve_latest_dated_file_path(
+    file_name_base = "paleo_association_recovery_temporal_pairs",
+    path_directory = here::here("Outputs/Tables"),
+    file_extension = "csv"
+  ) |>
+  readr::read_csv(show_col_types = FALSE)
+
+# The ridge variant of the recovery analysis must hold the pairs of the
+#   main result; otherwise it was run on older records.
+data_recovery_check <-
+  data_pairs_corrected |>
+  dplyr::filter(.data[["slice_set"]] == "all_fitted") |>
+  dplyr::select("pair_id", "method", "similarity_corrected") |>
+  dplyr::left_join(
+    data_recovery_pairs |>
+      dplyr::filter(.data[["slice_set"]] == "ridge") |>
+      dplyr::select(
+        "pair_id",
+        "method",
+        similarity_recovery = "similarity_corrected"
+      ),
+    by = dplyr::join_by("pair_id", "method"),
+    relationship = "one-to-one"
+  ) |>
+  dplyr::mutate(
+    flag_same = dplyr::near(
+      .data[["similarity_corrected"]],
+      .data[["similarity_recovery"]]
+    )
+  )
+
+if (
+  !base::all(dplyr::pull(data_recovery_check, "flag_same") %in% TRUE)
+) {
+  cli::cli_abort(
+    c(
+      "The pairs of the recovery analysis differ from the current pairs.",
+      "i" = "Rerun {.file analyse_association_recovery.R} on the current
+      records."
+    )
+  )
+}
+
+data_penalty_form_similarity <-
+  data_recovery_pairs |>
+  dplyr::filter(
+    .data[["slice_set"]] %in% base::c("ridge", "no_penalty"),
+    .data[["lag_years"]] >= vec_similarity_lag_range[[1L]],
+    .data[["lag_years"]] <= vec_similarity_lag_range[[2L]]
+  ) |>
+  dplyr::select(-"covariance_penalty_class") |>
+  dplyr::inner_join(
+    data_recovery_pairs |>
+      dplyr::filter(.data[["slice_set"]] == "ridge") |>
+      dplyr::select("pair_id", "method", "covariance_penalty_class"),
+    by = dplyr::join_by("pair_id", "method"),
+    relationship = "many-to-one"
+  ) |>
+  dplyr::summarise(
+    n_pairs = dplyr::n(),
+    lag_mean = base::mean(.data[["lag_years"]]),
+    n_shared_taxa_mean = base::mean(.data[["n_shared_taxa"]]),
+    n_sites_min_mean = base::mean(.data[["n_sites_min"]]),
+    similarity_mean = base::mean(.data[["similarity"]]),
+    similarity_corrected_mean = base::mean(
+      .data[["similarity_corrected"]]
+    ),
+    .by = base::c(
+      "continent_id",
+      "method",
+      "covariance_penalty_class",
+      "slice_set"
+    )
+  ) |>
+  dplyr::rename(refit_variant = "slice_set") |>
+  dplyr::mutate(
+    lag_min = vec_similarity_lag_range[[1L]],
+    lag_max = vec_similarity_lag_range[[2L]]
+  ) |>
+  dplyr::arrange(
+    .data[["continent_id"]],
+    .data[["method"]],
+    .data[["covariance_penalty_class"]],
+    .data[["refit_variant"]]
+  )
+
+# The sensitivity covariate model of synthesis component 06 (all lags;
+#   lag, sites, shared taxa, turnover for union_zero, penalty class and
+#   data coverage), fitted to the corrected similarities. The baseline of
+#   the penalty class is the pair of two ridge slices.
+vec_penalty_form_terms <-
+  base::c("covariance_penalty_class", "flag_low_coverage_in_pair")
+
+data_penalty_form_covariates <-
+  data_pairs_corrected |>
+  dplyr::filter(.data[["slice_set"]] == "all_fitted") |>
+  dplyr::mutate(similarity = .data[["similarity_corrected"]]) |>
+  tidyr::nest(data_pairs = -base::c("continent_id", "method")) |>
+  dplyr::mutate(
+    data_covariates = purrr::map2(
+      .x = .data[["data_pairs"]],
+      .y = .data[["method"]],
+      .f = ~ {
+        data_bootstrap <-
+          compute_association_bootstrap(
+            data_pairs = .x,
+            fit_function = fit_association_covariate_model,
+            n_bootstrap = purrr::chuck(list_decay_settings, "n_bootstrap"),
+            seed = purrr::chuck(list_decay_settings, "seed"),
+            flag_turnover_share = .y == "union_zero",
+            vec_extra_terms = vec_penalty_form_terms,
+            min_separation = 0
+          ) |>
+          dplyr::filter(.data[["term_status"]] == "estimated") |>
+          dplyr::summarise(
+            n_bootstrap_estimated = dplyr::n(),
+            lwr_95_bootstrap = stats::quantile(
+              x = .data[["estimate"]],
+              probs = 0.025,
+              names = FALSE
+            ),
+            upr_95_bootstrap = stats::quantile(
+              x = .data[["estimate"]],
+              probs = 0.975,
+              names = FALSE
+            ),
+            .by = "term"
+          )
+
+        fit_association_covariate_model(
+          data_pairs = .x,
+          flag_turnover_share = .y == "union_zero",
+          vec_extra_terms = vec_penalty_form_terms,
+          min_separation = 0
+        ) |>
+          dplyr::select("term", "estimate", "r_squared", "n_pairs") |>
+          dplyr::left_join(
+            data_bootstrap,
+            by = dplyr::join_by("term"),
+            relationship = "one-to-one"
+          )
+      }
+    )
+  ) |>
+  dplyr::select("continent_id", "method", "data_covariates") |>
+  tidyr::unnest(cols = "data_covariates") |>
+  dplyr::mutate(similarity_scale = "ceiling_corrected", .after = "method")
+
+# The corrected decay of all fitted slices without the pairs of one ridge
+#   slice and one slice without a penalty.
+data_penalty_form_decay <-
+  data_pairs_corrected |>
+  dplyr::filter(
+    .data[["slice_set"]] == "all_fitted",
+    .data[["covariance_penalty_class"]] != "mixed"
+  ) |>
+  dplyr::mutate(similarity = .data[["similarity_corrected"]]) |>
+  tidyr::nest(data_pairs = -base::c("continent_id", "method")) |>
+  dplyr::mutate(
+    data_decay_summary = purrr::map(
+      .x = .data[["data_pairs"]],
+      .f = ~ summarise_association_decay(
+        data_pairs = .x,
+        data_decay_fit = fit_association_decay(
+          data_pairs = .x,
+          min_separation = purrr::chuck(list_decay_settings, "min_separation")
+        ),
+        data_decay_bootstrap = compute_association_bootstrap(
+          data_pairs = .x,
+          fit_function = fit_association_decay,
+          n_bootstrap = purrr::chuck(list_decay_settings, "n_bootstrap"),
+          seed = purrr::chuck(list_decay_settings, "seed"),
+          min_separation = purrr::chuck(list_decay_settings, "min_separation")
+        ),
+        min_separation = purrr::chuck(list_decay_settings, "min_separation"),
+        vec_long_separation_range = purrr::chuck(
+          list_decay_settings,
+          "long_separation_range"
+        ),
+        min_share_bootstrap_converged = purrr::chuck(
+          list_decay_settings,
+          "min_share_bootstrap_converged"
+        ),
+        min_half_lives_spanned = purrr::chuck(
+          list_decay_settings,
+          "min_half_lives_spanned"
+        )
+      )
+    )
+  ) |>
+  dplyr::select("continent_id", "method", "data_decay_summary") |>
+  tidyr::unnest(cols = "data_decay_summary") |>
+  dplyr::mutate(
+    pairs_left_out = "mixed",
+    similarity_scale = "ceiling_corrected",
+    .after = "method"
+  )
+
+
+#----------------------------------------------------------#
+# 4. Save the tables -----
 #----------------------------------------------------------#
 
 list_output_tables <-
@@ -371,7 +636,10 @@ list_output_tables <-
     paleo_association_ceiling_corrected_decay_summary =
       data_decay_comparison,
     paleo_association_ceiling_corrected_decay_curve =
-      data_corrected_decay_curve
+      data_corrected_decay_curve,
+    paleo_association_penalty_form_similarity = data_penalty_form_similarity,
+    paleo_association_penalty_form_covariates = data_penalty_form_covariates,
+    paleo_association_penalty_form_decay = data_penalty_form_decay
   )
 
 vec_table_files <-
@@ -392,7 +660,7 @@ vec_table_files <-
 
 
 #----------------------------------------------------------#
-# 4. Figures -----
+# 5. Figures -----
 #----------------------------------------------------------#
 
 vec_band_thresholds <-
@@ -497,6 +765,13 @@ data_plot_replicates <-
     method = base::factor(
       .data[["method"]],
       levels = base::c("union_zero", "shared")
+    ),
+    # The penalised contrast of this store is the half-lasso of the
+    #   production fits, not the ridge of the refits.
+    covariance_penalty = dplyr::if_else(
+      .data[["covariance_penalty"]] == "penalised",
+      "half-lasso",
+      "none"
     )
   ) |>
   dplyr::filter(!base::is.na(.data[["pair_type"]]))
@@ -506,8 +781,8 @@ plot_replicates <-
     data_replicate_pairs = data_plot_replicates,
     vec_band_thresholds = vec_band_thresholds,
     vec_penalty_colours = base::c(
-      unpenalised = purrr::chuck(vec_palette_penalty, "both_unpenalised"),
-      penalised = purrr::chuck(vec_palette_penalty, "both_penalised")
+      none = purrr::chuck(vec_palette_penalty, "both_unpenalised"),
+      "half-lasso" = purrr::chuck(vec_palette_penalty, "both_penalised")
     ),
     vec_method_labels = vec_method_labels,
     jitter_seed = purrr::chuck(
@@ -516,14 +791,15 @@ plot_replicates <-
     )
   )
 
-# Uncorrected and ceiling-corrected similarity of the unpenalised slice
-#   pairs against lag, on the decision statistic, with the corrected
-#   decay curve.
+# Uncorrected and ceiling-corrected similarity of the slice pairs against
+#   lag, on the decision statistic, with the corrected decay curve; one
+#   figure per slice set.
 data_plot_decay_points <-
   data_pairs_corrected |>
   dplyr::filter(.data[["method"]] == statistic_decision) |>
   dplyr::select(
     "continent_id",
+    "slice_set",
     "separation",
     uncorrected = "similarity",
     ceiling_corrected = "similarity_corrected"
@@ -540,61 +816,92 @@ data_plot_decay_points <-
     )
   )
 
-# Continents whose corrected decay is not identifiable are named in the
-#   caption, as in the main decay figure.
-vec_continents_unidentifiable <-
-  data_corrected_decay_summary |>
-  dplyr::filter(
-    .data[["method"]] == statistic_decision,
-    !.data[["flag_identifiable"]]
-  ) |>
-  dplyr::pull("continent_id")
+data_plot_decay_curve <-
+  data_corrected_decay_curve |>
+  dplyr::filter(.data[["method"]] == statistic_decision) |>
+  dplyr::mutate(
+    continent_id = base::factor(
+      .data[["continent_id"]],
+      levels = base::names(vec_continent_labels)
+    )
+  )
 
-text_caption_decay <-
-  stringr::str_c(
-    "Curve and band: decay fitted to the ceiling-corrected similarity ",
-    "(95 % bootstrap interval).",
-    if (
-      base::length(vec_continents_unidentifiable) > 0L
-    ) {
-      stringr::str_c(
-        " Not identifiable: ",
-        stringr::str_c(
-          vec_continent_labels[vec_continents_unidentifiable],
-          collapse = ", "
+vec_slice_set_captions <-
+  base::c(
+    all_fitted = stringr::str_c(
+      "All fitted slices: without a covariance penalty, or with a ridge ",
+      "penalty. "
+    ),
+    unpenalised = "Slices without a covariance penalty only. "
+  )
+
+list_plots_corrected_decay <-
+  vec_slice_sets |>
+  rlang::set_names(
+    stringr::str_glue("association_ceiling_corrected_decay_{vec_slice_sets}")
+  ) |>
+  purrr::map(
+    .f = ~ {
+      # Continents whose corrected decay is not identifiable are named in
+      #   the caption, as in the main decay figure.
+      vec_continents_unidentifiable <-
+        data_corrected_decay_summary |>
+        dplyr::filter(
+          .data[["slice_set"]] == .x,
+          .data[["method"]] == statistic_decision,
+          !.data[["flag_identifiable"]]
+        ) |>
+        dplyr::pull("continent_id")
+
+      text_unidentifiable <-
+        if (
+          base::length(vec_continents_unidentifiable) > 0L
+        ) {
+          stringr::str_c(
+            " Not identifiable: ",
+            stringr::str_c(
+              vec_continent_labels[vec_continents_unidentifiable],
+              collapse = ", "
+            ),
+            "."
+          )
+        } else {
+          ""
+        }
+
+      plot_association_ceiling_corrected_decay(
+        data_pairs = dplyr::filter(
+          data_plot_decay_points,
+          .data[["slice_set"]] == .x
         ),
-        "."
+        data_decay_curve = dplyr::filter(
+          data_plot_decay_curve,
+          .data[["slice_set"]] == .x
+        ),
+        vec_facet_labels = vec_continent_labels,
+        separation_divisor = 1000,
+        separation_label = "Lag between time slices (kyr)",
+        similarity_label = stringr::str_glue(
+          "Similarity, ",
+          "{stringr::str_to_lower(vec_method_labels[[statistic_decision]])}"
+        ),
+        caption = stringr::str_wrap(
+          string = stringr::str_c(
+            purrr::chuck(vec_slice_set_captions, .x),
+            "Curve and band: decay fitted to the ceiling-corrected ",
+            "similarity (95 % bootstrap interval).",
+            text_unidentifiable
+          ),
+          width = 130
+        )
       )
-    } else {
-      ""
     }
   )
 
-plot_corrected_decay <-
-  plot_association_ceiling_corrected_decay(
-    data_pairs = data_plot_decay_points,
-    data_decay_curve = data_corrected_decay_curve |>
-      dplyr::filter(.data[["method"]] == statistic_decision) |>
-      dplyr::mutate(
-        continent_id = base::factor(
-          .data[["continent_id"]],
-          levels = base::names(vec_continent_labels)
-        )
-      ),
-    vec_facet_labels = vec_continent_labels,
-    separation_divisor = 1000,
-    separation_label = "Lag between time slices (kyr)",
-    similarity_label = stringr::str_glue(
-      "Similarity, ",
-      "{stringr::str_to_lower(vec_method_labels[[statistic_decision]])}"
-    ),
-    caption = text_caption_decay
-  )
-
 vec_figure_files <-
-  base::list(
-    association_ceiling_replicates = plot_replicates,
-    association_ceiling_corrected_decay = plot_corrected_decay
+  base::c(
+    base::list(association_ceiling_replicates = plot_replicates),
+    list_plots_corrected_decay
   ) |>
   purrr::imap(
     .f = ~ save_manuscript_figure(
@@ -617,7 +924,7 @@ vec_figure_files <-
 
 
 #----------------------------------------------------------#
-# 5. Report -----
+# 6. Report -----
 #----------------------------------------------------------#
 
 cli::cli_inform(
@@ -639,6 +946,7 @@ print(
   dplyr::select(
     data_decay_comparison,
     "continent_id",
+    "slice_set",
     "method",
     "similarity_scale",
     "s0",

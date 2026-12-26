@@ -17,7 +17,8 @@ Usage:
        vec_facet_labels = NULL,
        separation_divisor = 1,
        separation_label = "Separation",
-       base_size = 9
+       base_size = 9,
+       data_curve_secondary = NULL
      )
 
 Arguments:
@@ -48,6 +49,17 @@ separation_label: Character scalar. The axis title for the separation.
 
 base_size: Positive number. The base font size in points, passed to
           [build_manuscript_theme()].
+
+data_curve_secondary: `NULL` (default), or a second curve with the
+          columns `separation`, `similarity_fitted` and `facet_column`,
+          drawn as a dotted black line without a band (for example the
+          decay before a correction).
+
+Details:
+
+     The legend names the penalised models "ridge", because in the
+     association records every model with a covariance penalty that
+     enters a comparison is a ridge refit.
 
 Value:
 

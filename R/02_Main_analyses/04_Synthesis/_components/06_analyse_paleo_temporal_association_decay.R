@@ -15,13 +15,17 @@
 #   pair against a label-permutation null, and fits the decay of the
 #   similarity with lag (exponential plus floor, with intervals from a
 #   bootstrap over slices) and a covariate regression.
-# Every analysis is run on two slice sets: all fitted slices, and only the
-#   slices without a covariance penalty (lambda_cov = 0). Slices where the
-#   selected regularisation penalised the residual covariance have
-#   near-identity residual matrices, so pairs that include them carry
-#   almost no association signal; both sets are reported side by side.
-#   Pairs are labelled by their penalty class and by whether they include
-#   a low-coverage slice.
+# Every analysis is run on two slice sets: all fitted slices (the main
+#   result), and only the slices without a covariance penalty
+#   (lambda_cov = 0; the sensitivity analysis). In the association records
+#   every slice with a covariance penalty is represented by its ridge
+#   refit; a slice that kept the half-lasso fit of production would have a
+#   nearly empty matrix and is left out. Pairs are labelled by their
+#   penalty class, where "penalised" therefore means a ridge refit, and by
+#   whether they include a low-coverage slice.
+# The penalty form is tied to age (the ridge slices are mostly older than
+#   12 cal ka BP), so pairs of mixed form have longer lags; the sensitivity
+#   covariate model holds the penalty class for that reason.
 # Workflow contract:
 #   Run after 05_build_association_matrix_records.R. Reads only the latest
 #   association records in Outputs/Data; opens no store. Writes dated CSV
@@ -114,7 +118,8 @@ data_temporal_records <-
   data_association_matrix_records |>
   dplyr::filter(
     .data[["model_family"]] == "paleo_temporal",
-    .data[["record_status"]] == "fitted"
+    .data[["record_status"]] == "fitted",
+    .data[["penalty_form"]] != "production_kept"
   )
 
 if (
@@ -143,7 +148,8 @@ data_temporal_comparability <-
   data_temporal_records |>
   dplyr::summarise(
     n_slices = dplyr::n(),
-    n_slices_unpenalised = base::sum(.data[["lambda_cov"]] == 0),
+    n_slices_unpenalised = base::sum(.data[["penalty_form"]] == "none"),
+    n_slices_ridge = base::sum(.data[["penalty_form"]] == "ridge"),
     n_taxa_max = base::max(.data[["n_taxa"]]),
     .by = "continent_id"
   ) |>
@@ -205,7 +211,7 @@ data_temporal_similarity <-
 
 # The two slice sets: every fitted slice, and the slices without a
 #   covariance penalty (a pair belongs to the second set when neither of
-#   its slices is penalised).
+#   its slices has one).
 data_temporal_similarity_sets <-
   dplyr::bind_rows(
     data_temporal_similarity |>

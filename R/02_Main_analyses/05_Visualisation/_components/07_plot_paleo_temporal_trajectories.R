@@ -11,7 +11,10 @@
 #----------------------------------------------------------#
 # Converts predictor-inclusive temporal variance, modularity, and sample
 # density into one static manuscript figure. Missing time slices are inserted
-# explicitly, preventing lines from bridging unsupported intervals.
+# explicitly, preventing lines from bridging unsupported intervals. Slices
+# whose model has a ridge covariance penalty are shaded, and the lines of the
+# variance components are broken where the penalty form changes, because the
+# shares depend on it.
 # Workflow contract:
 #   Run after paleo temporal synthesis publishes results and density tables.
 #   Reads plot-ready tables, preserves unsupported gaps, and opens no stores.
@@ -105,7 +108,8 @@ validate_manuscript_plot_data(
     "n_samples",
     "n_locations",
     "availability_status",
-    "coverage_category"
+    "coverage_category",
+    "penalty_form"
   )
 )
 
@@ -153,7 +157,8 @@ data_temporal_components <-
     .data$continent_id,
     .data$age,
     .data$availability_status,
-    .data[["coverage_category"]]
+    .data[["coverage_category"]],
+    .data[["penalty_form"]]
   ) |>
   tidyr::crossing(series = vec_component_levels) |>
   dplyr::left_join(
@@ -210,20 +215,52 @@ if (
   )
 }
 
+# Runs of consecutive slices whose model has a ridge covariance penalty,
+#   shaded behind the variance components.
+value_age_step <-
+  data_temporal_density |>
+  dplyr::distinct(.data[["age"]]) |>
+  dplyr::arrange(.data[["age"]]) |>
+  dplyr::pull("age") |>
+  base::diff() |>
+  base::min()
+
+data_temporal_ridge_runs <-
+  data_temporal_components |>
+  dplyr::distinct(
+    .data[["continent_id"]],
+    .data[["age"]],
+    .data[["penalty_form"]]
+  ) |>
+  dplyr::arrange(.data[["continent_id"]], .data[["age"]]) |>
+  dplyr::mutate(
+    run_id = dplyr::consecutive_id(.data[["penalty_form"]]),
+    .by = "continent_id"
+  ) |>
+  dplyr::filter(.data[["penalty_form"]] %in% "ridge") |>
+  dplyr::summarise(
+    age_min = base::min(.data[["age"]]) - value_age_step / 2,
+    age_max = base::max(.data[["age"]]) + value_age_step / 2,
+    .by = base::c("continent_id", "run_id")
+  )
+
 # Segments between consecutive slices; a segment touching a low-coverage
-#   slice is dashed, and a slice without a value breaks the line.
+#   slice is dashed, and a slice without a value or a change of the
+#   penalty form breaks the line.
 data_temporal_components_segments <-
   data_temporal_components |>
   dplyr::arrange(.data[["age"]]) |>
   dplyr::mutate(
     age_next = dplyr::lead(.data[["age"]]),
     value_next = dplyr::lead(.data[["value"]]),
+    penalty_form_next = dplyr::lead(.data[["penalty_form"]]),
     coverage_band_next = dplyr::lead(.data[["coverage_band"]]),
     .by = base::c("continent_id", "series")
   ) |>
   dplyr::filter(
     !base::is.na(.data[["value"]]),
-    !base::is.na(.data[["value_next"]])
+    !base::is.na(.data[["value_next"]]),
+    .data[["penalty_form"]] == .data[["penalty_form_next"]]
   ) |>
   dplyr::mutate(
     segment_coverage = dplyr::if_else(
@@ -409,15 +446,33 @@ plot_components <-
   ggplot2::labs(
     x = NULL,
     y = "Predictor-inclusive explained variation",
-    caption = stringr::str_c(
-      "Shared fractions contribute in full to every relevant predictor ",
-      "domain; domain percentages overlap and need not sum to 100%."
+    caption = stringr::str_wrap(
+      string = stringr::str_c(
+        "Grey bands: slices whose model has a ridge covariance penalty; the ",
+        "other models have none. The biotic share depends on the penalty, ",
+        "so lines are broken where it changes: the step near 12 cal ka BP ",
+        "follows the penalty and is not evidence of a change in time. ",
+        "Shared fractions contribute in full to every relevant predictor ",
+        "domain; domain percentages overlap and need not sum to 100%."
+      ),
+      width = 150
     )
   ) +
   build_manuscript_theme(base_size = 8) +
   ggplot2::theme(
     legend.position = "top",
     panel.grid.minor = ggplot2::element_blank()
+  ) +
+  ggplot2::geom_rect(
+    data = data_temporal_ridge_runs,
+    mapping = ggplot2::aes(
+      xmin = .data[["age_min"]],
+      xmax = .data[["age_max"]],
+      ymin = -Inf,
+      ymax = Inf
+    ),
+    fill = "grey88",
+    inherit.aes = FALSE
   ) +
   ggplot2::geom_segment(
     data = data_temporal_components_segments,

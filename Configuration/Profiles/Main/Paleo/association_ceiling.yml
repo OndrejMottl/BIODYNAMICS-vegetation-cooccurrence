@@ -180,6 +180,9 @@ project_paleo_association_ceiling:
       min_half_lives_spanned: 2
       long_separation_range: !expr c(13500, 20000)
       curve_step: 100
+    # Lags (years) at which the similarity is compared between penalty
+    #   forms (exploratory).
+    penalty_form_lag_range: !expr c(2000, 6000)
     figure_jitter_seed: 900723
   _profile:
     role: main

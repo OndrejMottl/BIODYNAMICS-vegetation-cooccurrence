@@ -1,0 +1,370 @@
+continent_id,age,availability_status,coverage_category,penalty_form,series,value,series_label,coverage_band
+america,0,available,low,ridge,Abiotic,41.78922385644873,Climate,Low
+america,0,available,low,ridge,Associations,36.409788956146606,Biotic co-occurrence,Low
+america,0,available,low,ridge,Spatial,59.19005188356763,Spatial,Low
+america,500,available,excellent,none,Abiotic,56.88725829248285,Climate,Good or excellent
+america,500,available,excellent,none,Associations,61.87672740600573,Biotic co-occurrence,Good or excellent
+america,500,available,excellent,none,Spatial,43.10658417819532,Spatial,Good or excellent
+america,1000,available,excellent,none,Abiotic,56.290415164390154,Climate,Good or excellent
+america,1000,available,excellent,none,Associations,52.20613700095866,Biotic co-occurrence,Good or excellent
+america,1000,available,excellent,none,Spatial,43.43634211931086,Spatial,Good or excellent
+america,1500,available,excellent,none,Abiotic,55.21752154515415,Climate,Good or excellent
+america,1500,available,excellent,none,Associations,54.757439992889545,Biotic co-occurrence,Good or excellent
+america,1500,available,excellent,none,Spatial,44.4219481074675,Spatial,Good or excellent
+america,2000,available,excellent,none,Abiotic,54.29694205900636,Climate,Good or excellent
+america,2000,available,excellent,none,Associations,57.52559958192344,Biotic co-occurrence,Good or excellent
+america,2000,available,excellent,none,Spatial,45.231878866745745,Spatial,Good or excellent
+america,2500,available,excellent,none,Abiotic,54.411923472590885,Climate,Good or excellent
+america,2500,available,excellent,none,Associations,55.27979839625117,Biotic co-occurrence,Good or excellent
+america,2500,available,excellent,none,Spatial,45.15773703449137,Spatial,Good or excellent
+america,3000,available,excellent,none,Abiotic,54.7635848246133,Climate,Good or excellent
+america,3000,available,excellent,none,Associations,59.58375522533134,Biotic co-occurrence,Good or excellent
+america,3000,available,excellent,none,Spatial,45.07389060595662,Spatial,Good or excellent
+america,3500,available,excellent,none,Abiotic,55.0583556351803,Climate,Good or excellent
+america,3500,available,excellent,none,Associations,54.62251292169991,Biotic co-occurrence,Good or excellent
+america,3500,available,excellent,none,Spatial,44.44597809439116,Spatial,Good or excellent
+america,4000,available,excellent,none,Abiotic,56.06495599001302,Climate,Good or excellent
+america,4000,available,excellent,none,Associations,57.78272496775888,Biotic co-occurrence,Good or excellent
+america,4000,available,excellent,none,Spatial,43.63843271966028,Spatial,Good or excellent
+america,4500,available,excellent,none,Abiotic,54.83003529450811,Climate,Good or excellent
+america,4500,available,excellent,none,Associations,55.94309131685772,Biotic co-occurrence,Good or excellent
+america,4500,available,excellent,none,Spatial,44.809708659454095,Spatial,Good or excellent
+america,5000,available,excellent,none,Abiotic,55.60629974858963,Climate,Good or excellent
+america,5000,available,excellent,none,Associations,58.32694763420505,Biotic co-occurrence,Good or excellent
+america,5000,available,excellent,none,Spatial,44.10202955969655,Spatial,Good or excellent
+america,5500,available,excellent,none,Abiotic,54.77945692315965,Climate,Good or excellent
+america,5500,available,excellent,none,Associations,54.44500723607014,Biotic co-occurrence,Good or excellent
+america,5500,available,excellent,none,Spatial,44.7369190963981,Spatial,Good or excellent
+america,6000,available,excellent,none,Abiotic,56.739292263020694,Climate,Good or excellent
+america,6000,available,excellent,none,Associations,56.623054492224824,Biotic co-occurrence,Good or excellent
+america,6000,available,excellent,none,Spatial,42.86979379500892,Spatial,Good or excellent
+america,6500,available,excellent,none,Abiotic,54.28645490930967,Climate,Good or excellent
+america,6500,available,excellent,none,Associations,55.21441551589798,Biotic co-occurrence,Good or excellent
+america,6500,available,excellent,none,Spatial,45.34227383117199,Spatial,Good or excellent
+america,7000,available,excellent,none,Abiotic,56.12406969126012,Climate,Good or excellent
+america,7000,available,excellent,none,Associations,55.838342060045406,Biotic co-occurrence,Good or excellent
+america,7000,available,excellent,none,Spatial,43.83037029788723,Spatial,Good or excellent
+america,7500,available,excellent,none,Abiotic,55.68706681294678,Climate,Good or excellent
+america,7500,available,excellent,none,Associations,56.54491253592666,Biotic co-occurrence,Good or excellent
+america,7500,available,excellent,none,Spatial,44.23087191814235,Spatial,Good or excellent
+america,8000,available,excellent,none,Abiotic,56.83015431783572,Climate,Good or excellent
+america,8000,available,excellent,none,Associations,55.196696026607285,Biotic co-occurrence,Good or excellent
+america,8000,available,excellent,none,Spatial,43.1021926178665,Spatial,Good or excellent
+america,8500,available,excellent,none,Abiotic,57.2291353607828,Climate,Good or excellent
+america,8500,available,excellent,none,Associations,51.67069837964126,Biotic co-occurrence,Good or excellent
+america,8500,available,excellent,none,Spatial,42.77703936390993,Spatial,Good or excellent
+america,9000,available,excellent,none,Abiotic,58.29840217854758,Climate,Good or excellent
+america,9000,available,excellent,none,Associations,59.49732452514,Biotic co-occurrence,Good or excellent
+america,9000,available,excellent,none,Spatial,42.54635398423195,Spatial,Good or excellent
+america,9500,available,excellent,none,Abiotic,58.46442539869427,Climate,Good or excellent
+america,9500,available,excellent,none,Associations,53.21243957893007,Biotic co-occurrence,Good or excellent
+america,9500,available,excellent,none,Spatial,42.10994149862964,Spatial,Good or excellent
+america,10000,available,excellent,none,Abiotic,57.035793224352794,Climate,Good or excellent
+america,10000,available,excellent,none,Associations,54.32924903778213,Biotic co-occurrence,Good or excellent
+america,10000,available,excellent,none,Spatial,43.48547884230193,Spatial,Good or excellent
+america,10500,available,excellent,none,Abiotic,56.013189914888805,Climate,Good or excellent
+america,10500,available,excellent,none,Associations,51.7610392483934,Biotic co-occurrence,Good or excellent
+america,10500,available,excellent,none,Spatial,44.51530382664015,Spatial,Good or excellent
+america,11000,available,excellent,none,Abiotic,55.36613949246758,Climate,Good or excellent
+america,11000,available,excellent,none,Associations,54.71292463645311,Biotic co-occurrence,Good or excellent
+america,11000,available,excellent,none,Spatial,44.86409307511693,Spatial,Good or excellent
+america,11500,available,excellent,none,Abiotic,54.296431936770354,Climate,Good or excellent
+america,11500,available,excellent,none,Associations,52.28017736002878,Biotic co-occurrence,Good or excellent
+america,11500,available,excellent,none,Spatial,45.84911494252943,Spatial,Good or excellent
+america,12000,available,excellent,none,Abiotic,54.877920730670105,Climate,Good or excellent
+america,12000,available,excellent,none,Associations,49.696881063662275,Biotic co-occurrence,Good or excellent
+america,12000,available,excellent,none,Spatial,45.05595202161396,Spatial,Good or excellent
+america,12500,available,good,ridge,Abiotic,59.40368799306168,Climate,Good or excellent
+america,12500,available,good,ridge,Associations,35.583062240720686,Biotic co-occurrence,Good or excellent
+america,12500,available,good,ridge,Spatial,47.078293036897264,Spatial,Good or excellent
+america,13000,available,good,ridge,Abiotic,58.921617656814206,Climate,Good or excellent
+america,13000,available,good,ridge,Associations,30.34586197772153,Biotic co-occurrence,Good or excellent
+america,13000,available,good,ridge,Spatial,47.329613029312085,Spatial,Good or excellent
+america,13500,available,good,ridge,Abiotic,56.05098341801984,Climate,Good or excellent
+america,13500,available,good,ridge,Associations,31.562756558234504,Biotic co-occurrence,Good or excellent
+america,13500,available,good,ridge,Spatial,50.0281037879544,Spatial,Good or excellent
+america,14000,available,good,ridge,Abiotic,54.90637905698872,Climate,Good or excellent
+america,14000,available,good,ridge,Associations,25.505111506774096,Biotic co-occurrence,Good or excellent
+america,14000,available,good,ridge,Spatial,49.96579228498469,Spatial,Good or excellent
+america,14500,available,good,ridge,Abiotic,53.2931038407215,Climate,Good or excellent
+america,14500,available,good,ridge,Associations,28.720537010894223,Biotic co-occurrence,Good or excellent
+america,14500,available,good,ridge,Spatial,51.289926574193046,Spatial,Good or excellent
+america,15000,available,good,ridge,Abiotic,54.6821198281066,Climate,Good or excellent
+america,15000,available,good,ridge,Associations,30.939892836095783,Biotic co-occurrence,Good or excellent
+america,15000,available,good,ridge,Spatial,49.74826691567533,Spatial,Good or excellent
+america,15500,available,good,ridge,Abiotic,51.73704416351128,Climate,Good or excellent
+america,15500,available,good,ridge,Associations,37.83096093707145,Biotic co-occurrence,Good or excellent
+america,15500,available,good,ridge,Spatial,52.01620599456756,Spatial,Good or excellent
+america,16000,available,good,ridge,Abiotic,53.95468132120007,Climate,Good or excellent
+america,16000,available,good,ridge,Associations,27.976574879665456,Biotic co-occurrence,Good or excellent
+america,16000,available,good,ridge,Spatial,50.17799201867812,Spatial,Good or excellent
+america,16500,available,good,ridge,Abiotic,50.485581008424475,Climate,Good or excellent
+america,16500,available,good,ridge,Associations,27.595774940223084,Biotic co-occurrence,Good or excellent
+america,16500,available,good,ridge,Spatial,52.59170159635639,Spatial,Good or excellent
+america,17000,available,good,ridge,Abiotic,52.72601141891485,Climate,Good or excellent
+america,17000,available,good,ridge,Associations,26.222246451092108,Biotic co-occurrence,Good or excellent
+america,17000,available,good,ridge,Spatial,50.07631095338044,Spatial,Good or excellent
+america,17500,available,good,ridge,Abiotic,55.404979409326806,Climate,Good or excellent
+america,17500,available,good,ridge,Associations,29.84039369073101,Biotic co-occurrence,Good or excellent
+america,17500,available,good,ridge,Spatial,47.183180554765144,Spatial,Good or excellent
+america,18000,available,low,ridge,Abiotic,54.70504468669765,Climate,Low
+america,18000,available,low,ridge,Associations,28.420920668862728,Biotic co-occurrence,Low
+america,18000,available,low,ridge,Spatial,48.38410484615521,Spatial,Low
+america,18500,available,good,ridge,Abiotic,50.977108069266095,Climate,Good or excellent
+america,18500,available,good,ridge,Associations,25.303466868055715,Biotic co-occurrence,Good or excellent
+america,18500,available,good,ridge,Spatial,52.26791932748066,Spatial,Good or excellent
+america,19000,available,low,ridge,Abiotic,56.925407207553015,Climate,Low
+america,19000,available,low,ridge,Associations,33.15023442572586,Biotic co-occurrence,Low
+america,19000,available,low,ridge,Spatial,45.43285976431595,Spatial,Low
+america,19500,available,low,ridge,Abiotic,53.70485032917637,Climate,Low
+america,19500,available,low,ridge,Associations,27.720630303413312,Biotic co-occurrence,Low
+america,19500,available,low,ridge,Spatial,48.06577208473236,Spatial,Low
+america,20000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+america,20000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+america,20000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,0,expected_infeasible,not_possible,NA,Abiotic,NA,Climate,NA
+asia,0,expected_infeasible,not_possible,NA,Associations,NA,Biotic co-occurrence,NA
+asia,0,expected_infeasible,not_possible,NA,Spatial,NA,Spatial,NA
+asia,500,no_model,not_possible,NA,Abiotic,NA,Climate,NA
+asia,500,no_model,not_possible,NA,Associations,NA,Biotic co-occurrence,NA
+asia,500,no_model,not_possible,NA,Spatial,NA,Spatial,NA
+asia,1000,no_model,not_possible,NA,Abiotic,NA,Climate,NA
+asia,1000,no_model,not_possible,NA,Associations,NA,Biotic co-occurrence,NA
+asia,1000,no_model,not_possible,NA,Spatial,NA,Spatial,NA
+asia,1500,available,low,ridge,Abiotic,61.61912340166297,Climate,Low
+asia,1500,available,low,ridge,Associations,21.05558046839796,Biotic co-occurrence,Low
+asia,1500,available,low,ridge,Spatial,57.777121489466346,Spatial,Low
+asia,2000,available,low,ridge,Abiotic,57.05083656760452,Climate,Low
+asia,2000,available,low,ridge,Associations,17.601636630234236,Biotic co-occurrence,Low
+asia,2000,available,low,ridge,Spatial,61.48291732720194,Spatial,Low
+asia,2500,available,low,ridge,Abiotic,58.62390222314083,Climate,Low
+asia,2500,available,low,ridge,Associations,18.801758068801163,Biotic co-occurrence,Low
+asia,2500,available,low,ridge,Spatial,63.383116956238,Spatial,Low
+asia,3000,available,low,ridge,Abiotic,58.42027543567998,Climate,Low
+asia,3000,available,low,ridge,Associations,19.67309161231223,Biotic co-occurrence,Low
+asia,3000,available,low,ridge,Spatial,61.13320094296608,Spatial,Low
+asia,3500,available,low,ridge,Abiotic,61.62205000616245,Climate,Low
+asia,3500,available,low,ridge,Associations,20.590732532933767,Biotic co-occurrence,Low
+asia,3500,available,low,ridge,Spatial,58.36691358067865,Spatial,Low
+asia,4000,available,low,ridge,Abiotic,62.53940826212629,Climate,Low
+asia,4000,available,low,ridge,Associations,18.233674563613448,Biotic co-occurrence,Low
+asia,4000,available,low,ridge,Spatial,64.24120469555653,Spatial,Low
+asia,4500,available,low,ridge,Abiotic,58.87775368749002,Climate,Low
+asia,4500,available,low,ridge,Associations,17.58809175984704,Biotic co-occurrence,Low
+asia,4500,available,low,ridge,Spatial,62.71834020990759,Spatial,Low
+asia,5000,available,low,ridge,Abiotic,56.7392815864243,Climate,Low
+asia,5000,available,low,ridge,Associations,18.273205731723603,Biotic co-occurrence,Low
+asia,5000,available,low,ridge,Spatial,65.31676784628678,Spatial,Low
+asia,5500,available,low,ridge,Abiotic,60.68335149969894,Climate,Low
+asia,5500,available,low,ridge,Associations,19.615945467461565,Biotic co-occurrence,Low
+asia,5500,available,low,ridge,Spatial,61.90244389125781,Spatial,Low
+asia,6000,no_model,not_possible,NA,Abiotic,NA,Climate,NA
+asia,6000,no_model,not_possible,NA,Associations,NA,Biotic co-occurrence,NA
+asia,6000,no_model,not_possible,NA,Spatial,NA,Spatial,NA
+asia,6500,available,low,ridge,Abiotic,59.69345138830121,Climate,Low
+asia,6500,available,low,ridge,Associations,18.19240752333941,Biotic co-occurrence,Low
+asia,6500,available,low,ridge,Spatial,62.887158632727434,Spatial,Low
+asia,7000,available,low,ridge,Abiotic,59.71144054464222,Climate,Low
+asia,7000,available,low,ridge,Associations,18.165574946734324,Biotic co-occurrence,Low
+asia,7000,available,low,ridge,Spatial,60.26413469184819,Spatial,Low
+asia,7500,available,low,ridge,Abiotic,57.759891073533574,Climate,Low
+asia,7500,available,low,ridge,Associations,17.719165994332386,Biotic co-occurrence,Low
+asia,7500,available,low,ridge,Spatial,64.92251382057201,Spatial,Low
+asia,8000,available,low,ridge,Abiotic,61.31137673592184,Climate,Low
+asia,8000,available,low,ridge,Associations,19.981986880300305,Biotic co-occurrence,Low
+asia,8000,available,low,ridge,Spatial,59.31061508504255,Spatial,Low
+asia,8500,available,low,ridge,Abiotic,65.62905637200305,Climate,Low
+asia,8500,available,low,ridge,Associations,19.30320913790123,Biotic co-occurrence,Low
+asia,8500,available,low,ridge,Spatial,57.82524891901654,Spatial,Low
+asia,9000,available,low,ridge,Abiotic,58.39003679011853,Climate,Low
+asia,9000,available,low,ridge,Associations,20.483698752912737,Biotic co-occurrence,Low
+asia,9000,available,low,ridge,Spatial,58.29284439668443,Spatial,Low
+asia,9500,available,low,ridge,Abiotic,58.447177270649995,Climate,Low
+asia,9500,available,low,ridge,Associations,21.47973957459108,Biotic co-occurrence,Low
+asia,9500,available,low,ridge,Spatial,54.82279510646298,Spatial,Low
+asia,10000,available,low,ridge,Abiotic,60.083629397960294,Climate,Low
+asia,10000,available,low,ridge,Associations,19.66374400931578,Biotic co-occurrence,Low
+asia,10000,available,low,ridge,Spatial,56.45791862284446,Spatial,Low
+asia,10500,available,low,ridge,Abiotic,54.539039687935706,Climate,Low
+asia,10500,available,low,ridge,Associations,21.185351549263675,Biotic co-occurrence,Low
+asia,10500,available,low,ridge,Spatial,62.022261759959626,Spatial,Low
+asia,11000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,11000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,11000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,11500,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,11500,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,11500,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,12000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,12000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,12000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,12500,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,12500,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,12500,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,13000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,13000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,13000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,13500,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,13500,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,13500,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,14000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,14000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,14000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,14500,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,14500,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,14500,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,15000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,15000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,15000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,15500,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,15500,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,15500,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,16000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,16000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,16000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,16500,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,16500,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,16500,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,17000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,17000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,17000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,17500,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,17500,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,17500,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,18000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,18000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,18000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,18500,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,18500,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,18500,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,19000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,19000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,19000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,19500,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,19500,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,19500,outside_window,NA,NA,Spatial,NA,Spatial,NA
+asia,20000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+asia,20000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+asia,20000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+europe,0,available,good,ridge,Abiotic,59.670347818154504,Climate,Good or excellent
+europe,0,available,good,ridge,Associations,36.69319079483998,Biotic co-occurrence,Good or excellent
+europe,0,available,good,ridge,Spatial,42.27848327943241,Spatial,Good or excellent
+europe,500,available,excellent,none,Abiotic,67.0333559791997,Climate,Good or excellent
+europe,500,available,excellent,none,Associations,59.63424058109095,Biotic co-occurrence,Good or excellent
+europe,500,available,excellent,none,Spatial,33.94070631349849,Spatial,Good or excellent
+europe,1000,available,excellent,none,Abiotic,67.09995390530182,Climate,Good or excellent
+europe,1000,available,excellent,none,Associations,59.27720152606094,Biotic co-occurrence,Good or excellent
+europe,1000,available,excellent,none,Spatial,34.349826354892215,Spatial,Good or excellent
+europe,1500,available,excellent,none,Abiotic,67.30375461713469,Climate,Good or excellent
+europe,1500,available,excellent,none,Associations,57.12780147260146,Biotic co-occurrence,Good or excellent
+europe,1500,available,excellent,none,Spatial,33.948980687505816,Spatial,Good or excellent
+europe,2000,available,excellent,none,Abiotic,68.49578131771584,Climate,Good or excellent
+europe,2000,available,excellent,none,Associations,56.93806387460783,Biotic co-occurrence,Good or excellent
+europe,2000,available,excellent,none,Spatial,32.88105797715095,Spatial,Good or excellent
+europe,2500,available,excellent,none,Abiotic,68.83283737331467,Climate,Good or excellent
+europe,2500,available,excellent,none,Associations,57.1001353103856,Biotic co-occurrence,Good or excellent
+europe,2500,available,excellent,none,Spatial,32.7623746758889,Spatial,Good or excellent
+europe,3000,available,excellent,none,Abiotic,69.74653439827033,Climate,Good or excellent
+europe,3000,available,excellent,none,Associations,55.5838255081325,Biotic co-occurrence,Good or excellent
+europe,3000,available,excellent,none,Spatial,31.84329999273864,Spatial,Good or excellent
+europe,3500,available,excellent,none,Abiotic,68.45378321499575,Climate,Good or excellent
+europe,3500,available,excellent,none,Associations,53.78852752586819,Biotic co-occurrence,Good or excellent
+europe,3500,available,excellent,none,Spatial,32.806714828521436,Spatial,Good or excellent
+europe,4000,available,excellent,none,Abiotic,67.88853783753382,Climate,Good or excellent
+europe,4000,available,excellent,none,Associations,56.38637474476044,Biotic co-occurrence,Good or excellent
+europe,4000,available,excellent,none,Spatial,33.170549781549525,Spatial,Good or excellent
+europe,4500,available,excellent,none,Abiotic,67.77807595630613,Climate,Good or excellent
+europe,4500,available,excellent,none,Associations,55.24295493337347,Biotic co-occurrence,Good or excellent
+europe,4500,available,excellent,none,Spatial,33.18084115256031,Spatial,Good or excellent
+europe,5000,available,excellent,none,Abiotic,66.96076904325642,Climate,Good or excellent
+europe,5000,available,excellent,none,Associations,54.40094339379077,Biotic co-occurrence,Good or excellent
+europe,5000,available,excellent,none,Spatial,34.68074220589315,Spatial,Good or excellent
+europe,5500,available,excellent,none,Abiotic,67.24249692527397,Climate,Good or excellent
+europe,5500,available,excellent,none,Associations,55.43819160577858,Biotic co-occurrence,Good or excellent
+europe,5500,available,excellent,none,Spatial,34.71418710008933,Spatial,Good or excellent
+europe,6000,available,excellent,none,Abiotic,67.19486155393614,Climate,Good or excellent
+europe,6000,available,excellent,none,Associations,55.77373508805825,Biotic co-occurrence,Good or excellent
+europe,6000,available,excellent,none,Spatial,34.323688198595114,Spatial,Good or excellent
+europe,6500,available,excellent,none,Abiotic,65.57861697414629,Climate,Good or excellent
+europe,6500,available,excellent,none,Associations,56.68350558416968,Biotic co-occurrence,Good or excellent
+europe,6500,available,excellent,none,Spatial,35.75874200380342,Spatial,Good or excellent
+europe,7000,available,excellent,none,Abiotic,66.96641631206066,Climate,Good or excellent
+europe,7000,available,excellent,none,Associations,56.61008347133312,Biotic co-occurrence,Good or excellent
+europe,7000,available,excellent,none,Spatial,34.5346772579184,Spatial,Good or excellent
+europe,7500,available,excellent,none,Abiotic,66.88217362307316,Climate,Good or excellent
+europe,7500,available,excellent,none,Associations,51.62760789276607,Biotic co-occurrence,Good or excellent
+europe,7500,available,excellent,none,Spatial,33.96564004690125,Spatial,Good or excellent
+europe,8000,available,excellent,none,Abiotic,68.3351468818516,Climate,Good or excellent
+europe,8000,available,excellent,none,Associations,49.2739549676178,Biotic co-occurrence,Good or excellent
+europe,8000,available,excellent,none,Spatial,32.580779182867396,Spatial,Good or excellent
+europe,8500,available,excellent,none,Abiotic,66.42352041530401,Climate,Good or excellent
+europe,8500,available,excellent,none,Associations,49.59917264279805,Biotic co-occurrence,Good or excellent
+europe,8500,available,excellent,none,Spatial,34.148178218943826,Spatial,Good or excellent
+europe,9000,available,excellent,none,Abiotic,65.96515415177618,Climate,Good or excellent
+europe,9000,available,excellent,none,Associations,50.92310590228385,Biotic co-occurrence,Good or excellent
+europe,9000,available,excellent,none,Spatial,34.75461769873653,Spatial,Good or excellent
+europe,9500,available,good,none,Abiotic,63.79490355205495,Climate,Good or excellent
+europe,9500,available,good,none,Associations,49.764273785073435,Biotic co-occurrence,Good or excellent
+europe,9500,available,good,none,Spatial,36.44532282850233,Spatial,Good or excellent
+europe,10000,available,good,none,Abiotic,61.87507750525194,Climate,Good or excellent
+europe,10000,available,good,none,Associations,49.0908987486807,Biotic co-occurrence,Good or excellent
+europe,10000,available,good,none,Spatial,37.68273797156552,Spatial,Good or excellent
+europe,10500,available,excellent,none,Abiotic,60.98946521586356,Climate,Good or excellent
+europe,10500,available,excellent,none,Associations,51.46972761695904,Biotic co-occurrence,Good or excellent
+europe,10500,available,excellent,none,Spatial,38.45789793746808,Spatial,Good or excellent
+europe,11000,available,good,none,Abiotic,59.63145345191674,Climate,Good or excellent
+europe,11000,available,good,none,Associations,53.65190559455878,Biotic co-occurrence,Good or excellent
+europe,11000,available,good,none,Spatial,39.89945826248734,Spatial,Good or excellent
+europe,11500,available,good,none,Abiotic,61.31077218346941,Climate,Good or excellent
+europe,11500,available,good,none,Associations,54.07277622546465,Biotic co-occurrence,Good or excellent
+europe,11500,available,good,none,Spatial,39.42238861516381,Spatial,Good or excellent
+europe,12000,available,good,none,Abiotic,60.8519003503085,Climate,Good or excellent
+europe,12000,available,good,none,Associations,52.77611595807253,Biotic co-occurrence,Good or excellent
+europe,12000,available,good,none,Spatial,40.3859232042248,Spatial,Good or excellent
+europe,12500,available,good,ridge,Abiotic,70.73780548589154,Climate,Good or excellent
+europe,12500,available,good,ridge,Associations,25.21958663691738,Biotic co-occurrence,Good or excellent
+europe,12500,available,good,ridge,Spatial,48.87218686309838,Spatial,Good or excellent
+europe,13000,available,good,ridge,Abiotic,71.656532062903,Climate,Good or excellent
+europe,13000,available,good,ridge,Associations,29.672698042301327,Biotic co-occurrence,Good or excellent
+europe,13000,available,good,ridge,Spatial,46.96505769640743,Spatial,Good or excellent
+europe,13500,available,good,ridge,Abiotic,66.73352633959888,Climate,Good or excellent
+europe,13500,available,good,ridge,Associations,25.56413294409135,Biotic co-occurrence,Good or excellent
+europe,13500,available,good,ridge,Spatial,50.55273809010904,Spatial,Good or excellent
+europe,14000,available,good,ridge,Abiotic,63.316617046438225,Climate,Good or excellent
+europe,14000,available,good,ridge,Associations,22.633339969073013,Biotic co-occurrence,Good or excellent
+europe,14000,available,good,ridge,Spatial,54.84707199262744,Spatial,Good or excellent
+europe,14500,available,good,ridge,Abiotic,63.367745997288495,Climate,Good or excellent
+europe,14500,available,good,ridge,Associations,25.795011122850525,Biotic co-occurrence,Good or excellent
+europe,14500,available,good,ridge,Spatial,52.269816493762946,Spatial,Good or excellent
+europe,15000,available,good,ridge,Abiotic,58.93772236553234,Climate,Good or excellent
+europe,15000,available,good,ridge,Associations,22.664383262478744,Biotic co-occurrence,Good or excellent
+europe,15000,available,good,ridge,Spatial,52.311761355246475,Spatial,Good or excellent
+europe,15500,available,good,ridge,Abiotic,58.00887551050516,Climate,Good or excellent
+europe,15500,available,good,ridge,Associations,23.89871880933001,Biotic co-occurrence,Good or excellent
+europe,15500,available,good,ridge,Spatial,50.003090986391264,Spatial,Good or excellent
+europe,16000,available,good,ridge,Abiotic,51.60532646770041,Climate,Good or excellent
+europe,16000,available,good,ridge,Associations,27.518885292477428,Biotic co-occurrence,Good or excellent
+europe,16000,available,good,ridge,Spatial,53.51271665481632,Spatial,Good or excellent
+europe,16500,available,low,none,Abiotic,52.61263396532423,Climate,Low
+europe,16500,available,low,none,Associations,58.97246576868292,Biotic co-occurrence,Low
+europe,16500,available,low,none,Spatial,47.829716863352395,Spatial,Low
+europe,17000,available,low,none,Abiotic,49.37725264942378,Climate,Low
+europe,17000,available,low,none,Associations,58.25927407140603,Biotic co-occurrence,Low
+europe,17000,available,low,none,Spatial,50.379097343624565,Spatial,Low
+europe,17500,available,low,none,Abiotic,48.9938107315272,Climate,Low
+europe,17500,available,low,none,Associations,56.45077407739373,Biotic co-occurrence,Low
+europe,17500,available,low,none,Spatial,49.61963531687065,Spatial,Low
+europe,18000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+europe,18000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+europe,18000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+europe,18500,outside_window,NA,NA,Abiotic,NA,Climate,NA
+europe,18500,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+europe,18500,outside_window,NA,NA,Spatial,NA,Spatial,NA
+europe,19000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+europe,19000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+europe,19000,outside_window,NA,NA,Spatial,NA,Spatial,NA
+europe,19500,outside_window,NA,NA,Abiotic,NA,Climate,NA
+europe,19500,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+europe,19500,outside_window,NA,NA,Spatial,NA,Spatial,NA
+europe,20000,outside_window,NA,NA,Abiotic,NA,Climate,NA
+europe,20000,outside_window,NA,NA,Associations,NA,Biotic co-occurrence,NA
+europe,20000,outside_window,NA,NA,Spatial,NA,Spatial,NA

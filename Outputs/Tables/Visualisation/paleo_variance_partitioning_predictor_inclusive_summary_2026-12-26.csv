@@ -1,0 +1,61 @@
+scale,resolution_label,component,component_label,n_units,median,lwr_95,upr_95
+continental,"Genus
+no penalty",Abiotic,Climate,3,67.8270087009709,59.666969093918084,68.68636231464069
+continental,"Genus
+no penalty",Associations,Biotic co-occurrence,3,55.62162916561031,23.809803446788745,56.57783642176122
+continental,"Genus
+no penalty",Spatial,Spatial,3,40.91811347552388,33.45876366598603,54.926987932145636
+continental,"Family
+no penalty",Abiotic,Climate,2,68.0783460902328,56.8576879757075,79.29900420475812
+continental,"Family
+no penalty",Associations,Biotic co-occurrence,2,37.10510499122488,37.01503223688009,37.19517774556966
+continental,"Family
+no penalty",Spatial,Spatial,2,43.907060169558626,34.35552983125194,53.45859050786531
+regional,"Genus
+no penalty",Abiotic,Climate,6,64.11867263579664,46.41026123186739,70.54207459253497
+regional,"Genus
+no penalty",Associations,Biotic co-occurrence,6,50.57254508711672,40.0671887576789,61.69204665622616
+regional,"Genus
+no penalty",Spatial,Spatial,6,40.59527463132965,32.510642742598236,56.5408618040876
+regional,"Genus
+ridge penalty",Abiotic,Climate,11,61.87186484327227,55.97084498986958,78.73041481046364
+regional,"Genus
+ridge penalty",Associations,Biotic co-occurrence,11,21.008836754808083,12.39840903583519,34.656564893087946
+regional,"Genus
+ridge penalty",Spatial,Spatial,11,56.64840067577236,43.459347341294944,66.05475829162687
+regional,"Family
+no penalty",Abiotic,Climate,9,65.53772697944893,51.45765721637656,75.25738953614102
+regional,"Family
+no penalty",Associations,Biotic co-occurrence,9,31.650334413611787,16.435218816090504,44.9671712959658
+regional,"Family
+no penalty",Spatial,Spatial,9,60.155444405061075,40.5009952247611,65.65008222112854
+regional,"Family
+ridge penalty",Abiotic,Climate,6,65.82291062470983,59.471995143070316,72.00241459134641
+regional,"Family
+ridge penalty",Associations,Biotic co-occurrence,6,20.40004794284517,13.489675827990066,21.72471711942048
+regional,"Family
+ridge penalty",Spatial,Spatial,6,57.06793480571625,50.34624498773953,70.5711820914143
+local,"Genus
+no penalty",Abiotic,Climate,32,65.43646205376388,50.89363455170915,86.8988964726845
+local,"Genus
+no penalty",Associations,Biotic co-occurrence,32,47.65374281696815,9.35793963748464,60.55996563373085
+local,"Genus
+no penalty",Spatial,Spatial,32,43.33147569837327,34.363578398637664,71.7454383808046
+local,"Genus
+ridge penalty",Abiotic,Climate,28,69.89190232934413,57.74619697991739,78.26334909881568
+local,"Genus
+ridge penalty",Associations,Biotic co-occurrence,28,23.2047146849401,13.351985256358464,37.41431972186438
+local,"Genus
+ridge penalty",Spatial,Spatial,28,48.767426753930536,35.299051208204204,67.55780966553098
+local,"Family
+no penalty",Abiotic,Climate,37,73.28409663556569,59.78702049354341,85.14058438838516
+local,"Family
+no penalty",Associations,Biotic co-occurrence,37,30.69271150244116,11.692392548741402,47.899613380130475
+local,"Family
+no penalty",Spatial,Spatial,37,49.0654962832084,33.72974861403256,66.55328894485734
+local,"Family
+ridge penalty",Abiotic,Climate,18,71.2242570453403,58.73165626058319,81.07859124043233
+local,"Family
+ridge penalty",Associations,Biotic co-occurrence,18,15.662197725625166,12.036233874433801,28.995008205584327
+local,"Family
+ridge penalty",Spatial,Spatial,18,55.88645354935984,39.00146548801542,71.70538434042189

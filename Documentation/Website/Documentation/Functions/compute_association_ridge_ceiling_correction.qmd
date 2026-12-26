@@ -1,0 +1,118 @@
+---
+format: html
+title: compute_association_ridge_ceiling_correction()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_ridge_ceiling_correction</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute Ceiling-Corrected Similarities With Ridge Slices</h2>
+
+<h3>Description</h3>
+
+<p>Applies the correction for attenuation to slice pairs of which some
+slices are represented by a ridge refit. Slices without a covariance
+penalty and ridge slices keep separate reproducibility ceilings: the
+reproducibility of a matrix depends on the penalty, so a ceiling is
+never interpolated from one kind of slice to the other.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_ridge_ceiling_correction(
+  data_pairs,
+  data_ceiling_unpenalised,
+  data_ceiling_ridge,
+  verbose = TRUE
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_pairs">data_pairs</code></td>
+<td>
+<p>A data frame of slice pairs with 'continent_id', 'method', 'age_1',
+'age_2', 'n_sites_1', 'n_sites_2', 'lambda_cov_1', 'lambda_cov_2' and
+'similarity'. A slice with 'lambda_cov' above 0 is a ridge slice.</p>
+</td></tr>
+<tr><td><code id="data_ceiling_unpenalised">data_ceiling_unpenalised</code></td>
+<td>
+<p>A data frame of ceilings measured on slices without a covariance
+penalty, with 'continent_id', 'method', 'age' and 'ceiling'; at least
+one slice per 'continent_id' and 'method' with a pair of two such
+slices.</p>
+</td></tr>
+<tr><td><code id="data_ceiling_ridge">data_ceiling_ridge</code></td>
+<td>
+<p>A data frame of ceilings measured on ridge refits, with the same
+columns. Every ridge slice of 'data_pairs' needs a ceiling of its own.</p>
+</td></tr>
+<tr><td><code id="verbose">verbose</code></td>
+<td>
+<p>Logical. Passed to [compute_association_ceiling_correction()]. If
+'TRUE' (default), it warns about ceilings that are left out.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The ceilings of the slices without a covariance penalty are resolved
+by [compute_association_ceiling_correction()] on the pairs of two such
+slices: measured, interpolated in log(site count) or held constant. A
+pair of two such slices is therefore corrected exactly as in a set
+without ridge slices. The function stops when a slice has no ceiling:
+a ridge slice that was not measured, or a slice without a covariance
+penalty that is in no pair with another one.
+</p>
+
+
+<h3>Value</h3>
+
+<p>'data_pairs', in the same row order, with the columns added by
+[compute_association_ceiling_correction()]: 'ceiling_1', 'ceiling_2',
+'ceiling_source_1', 'ceiling_source_2' and 'similarity_corrected'
+('similarity / sqrt(ceiling_1 * ceiling_2)'). The source of a ridge
+slice is always '&quot;measured&quot;'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_ceiling_correction()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_ridge_ceiling_correction(
+  data_pairs = data_temporal_pairs,
+  data_ceiling_unpenalised = data_ceiling_unpenalised,
+  data_ceiling_ridge = data_ceiling_ridge
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

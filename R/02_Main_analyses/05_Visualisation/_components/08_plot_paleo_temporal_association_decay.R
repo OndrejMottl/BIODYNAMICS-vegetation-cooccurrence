@@ -11,12 +11,18 @@
 #----------------------------------------------------------#
 # Draws how the similarity of residual association matrices decays with the
 # lag between time slices, and how many slice pairs exceed their own
-# permutation null. The two main figures use one similarity mode, for all
-# fitted slices and for the slices without a covariance penalty; a
-# supplementary figure compares the decay of the three modes.
+# permutation null. The main figure uses one similarity mode and all fitted
+# slices: those without a covariance penalty, and those refitted with a
+# ridge penalty. The same figure for the slices without a covariance
+# penalty, and a comparison of the three modes on them, are supplementary.
+# In the first two figures the main curve is the decay of the
+# ceiling-corrected similarity; the points, the null and the dotted curve
+# are uncorrected.
 # Workflow contract:
-#   Run after the stage 04 association-decay component has written its
-#   tables. Reads plot-ready tables only and opens no stores.
+#   Run after the stage 04 association-decay component and then
+#   R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ceiling/
+#   analyse_association_ceiling.R have written their tables. Reads
+#   plot-ready tables only and opens no stores.
 #   Writes three figures as PDF, TIFF, and PNG plus the exact CSV data of
 #   each figure.
 
@@ -67,7 +73,9 @@ list_tables <-
     pairs = "paleo_temporal_association_pairs",
     decay_summary = "paleo_temporal_association_decay_summary",
     decay_curve = "paleo_temporal_association_decay_curve",
-    null_by_lag = "paleo_temporal_association_null_by_lag"
+    null_by_lag = "paleo_temporal_association_null_by_lag",
+    corrected_summary = "paleo_association_ceiling_corrected_decay_summary",
+    corrected_curve = "paleo_association_ceiling_corrected_decay_curve"
   ) |>
   purrr::map(
     .f = ~ resolve_latest_dated_file_path(
@@ -133,6 +141,72 @@ validate_manuscript_plot_data(
     "null_upr_95"
   )
 )
+validate_manuscript_plot_data(
+  data_plot = purrr::chuck(list_tables, "corrected_summary"),
+  required_columns = base::c(
+    "continent_id",
+    "slice_set",
+    "method",
+    "similarity_scale",
+    "half_life",
+    "n_bootstrap",
+    "n_bootstrap_converged",
+    "n_half_lives_spanned",
+    "flag_identifiable"
+  )
+)
+validate_manuscript_plot_data(
+  data_plot = purrr::chuck(list_tables, "corrected_curve"),
+  required_columns = base::c(
+    "continent_id",
+    "slice_set",
+    "method",
+    "separation",
+    "similarity_fitted",
+    "lwr_95",
+    "upr_95"
+  )
+)
+
+# The ceiling analysis repeats the uncorrected decay it started from. If
+#   that differs from the latest decay summary, it was run on older tables.
+data_check_uncorrected <-
+  purrr::chuck(list_tables, "corrected_summary") |>
+  dplyr::filter(.data[["similarity_scale"]] == "uncorrected") |>
+  dplyr::select(
+    "continent_id",
+    "slice_set",
+    "method",
+    half_life_ceiling_run = "half_life"
+  ) |>
+  dplyr::left_join(
+    dplyr::select(
+      purrr::chuck(list_tables, "decay_summary"),
+      "continent_id",
+      "slice_set",
+      "method",
+      "half_life"
+    ),
+    by = dplyr::join_by(continent_id, slice_set, method),
+    relationship = "one-to-one"
+  )
+
+if (
+  !base::isTRUE(
+    base::all.equal(
+      dplyr::pull(data_check_uncorrected, "half_life_ceiling_run"),
+      dplyr::pull(data_check_uncorrected, "half_life")
+    )
+  )
+) {
+  cli::cli_abort(
+    c(
+      "The ceiling-corrected decay does not belong to the latest decay
+      tables.",
+      "i" = "Rerun {.file analyse_association_ceiling.R} first."
+    )
+  )
+}
 
 
 #----------------------------------------------------------#
@@ -233,6 +307,12 @@ data_curve_plot <-
   ) |>
   dplyr::filter(.data[["separation"]] >= .data[["min_separation"]])
 
+data_curve_corrected_plot <-
+  purrr::chuck(list_tables, "corrected_curve") |>
+  dplyr::filter(
+    .data[["separation"]] >= 1000 * value_min_separation_kyr
+  )
+
 data_null_plot <-
   purrr::chuck(list_tables, "null_by_lag")
 
@@ -241,9 +321,13 @@ vec_slice_sets <-
 
 # Fits whose decay cannot be identified (too few converged bootstrap fits,
 #   or lags spanning too few half-lives; see the stage 04 decay summary),
-#   named in the figure captions.
+#   named in the figure captions. The corrected fits are the main curves.
 data_decay_unidentifiable <-
-  data_decay_summary |>
+  dplyr::bind_rows(
+    dplyr::mutate(data_decay_summary, similarity_scale = "uncorrected"),
+    purrr::chuck(list_tables, "corrected_summary") |>
+      dplyr::filter(.data[["similarity_scale"]] == "ceiling_corrected")
+  ) |>
   dplyr::filter(!.data[["flag_identifiable"]]) |>
   dplyr::mutate(
     continent_label = base::unname(
@@ -272,16 +356,26 @@ data_decay_unidentifiable <-
 
 text_caption_main <-
   stringr::str_c(
-    "A: points, slice pairs; light grey band, mean to 97.5th percentile of ",
-    "the permutation null per ",
+    "A: light grey band, mean to 97.5th percentile of the permutation null ",
+    "per ",
     value_lag_bin_kyr,
-    "-kyr lag bin (dashed: its upper edge); black line and dark grey band, ",
-    "decay fitted on lags of ",
+    "-kyr lag bin; black line and dark grey band, decay corrected for the ",
+    "reproducibility of the matrices (lags of ",
     value_min_separation_kyr,
-    " kyr or more, with its 95% bootstrap interval. B: share of pairs ",
-    "above the 97.5th percentile of their own null; dashed line, the 2.5% ",
-    "expected by chance. ",
+    " kyr or more, 95% bootstrap interval); dotted line, decay without that ",
+    "correction. Points and null are not corrected. ",
+    "B: share of pairs above the 97.5th percentile of their own null; ",
+    "dashed line, the 2.5% expected by chance. ",
     text_identifiability_rule
+  )
+
+vec_slice_set_captions <-
+  base::c(
+    all_fitted = stringr::str_c(
+      "All fitted slices, without a covariance penalty or with a ridge ",
+      "penalty (mostly slices older than 12 cal ka BP). "
+    ),
+    unpenalised = "Slices without a covariance penalty only. "
   )
 
 list_figures_main <-
@@ -306,6 +400,12 @@ list_figures_main <-
           .data[["method"]] == method_main,
           .data[["slice_set"]] == .x
         )
+      data_curve_corrected_figure <-
+        data_curve_corrected_plot |>
+        dplyr::filter(
+          .data[["method"]] == method_main,
+          .data[["slice_set"]] == .x
+        )
       data_null_figure <-
         data_null_plot |>
         dplyr::filter(
@@ -315,6 +415,7 @@ list_figures_main <-
       data_unidentifiable_figure <-
         data_decay_unidentifiable |>
         dplyr::filter(
+          .data[["similarity_scale"]] == "ceiling_corrected",
           .data[["method"]] == method_main,
           .data[["slice_set"]] == .x
         )
@@ -324,7 +425,7 @@ list_figures_main <-
           base::nrow(data_unidentifiable_figure) > 0L
         ) {
           stringr::str_c(
-            " Not identifiable: ",
+            " Corrected decay not identifiable: ",
             stringr::str_c(
               dplyr::pull(data_unidentifiable_figure, "continent_label"),
               " ",
@@ -337,9 +438,16 @@ list_figures_main <-
           ""
         }
 
+      text_slice_set <-
+        purrr::chuck(vec_slice_set_captions, .x)
+
       base::list(
         pairs = data_pairs_figure,
-        curve = data_curve_figure,
+        curve = dplyr::bind_rows(
+          ceiling_corrected = data_curve_corrected_figure,
+          uncorrected = data_curve_figure,
+          .id = "similarity_scale"
+        ),
         null_by_lag = data_null_figure
       ) |>
         purrr::iwalk(
@@ -355,7 +463,8 @@ list_figures_main <-
       plot_decay <-
         plot_association_decay(
           data_pairs = data_pairs_figure,
-          data_curve = data_curve_figure,
+          data_curve = data_curve_corrected_figure,
+          data_curve_secondary = data_curve_figure,
           data_null_by_separation = data_null_figure,
           facet_column = "continent_id",
           vec_facet_labels = vec_continent_labels,
@@ -375,7 +484,11 @@ list_figures_main <-
         ) +
         ggplot2::labs(
           caption = stringr::str_wrap(
-            string = stringr::str_c(text_caption_main, text_unidentifiable),
+            string = stringr::str_c(
+              text_slice_set,
+              text_caption_main,
+              text_unidentifiable
+            ),
             width = 150
           )
         )
@@ -385,7 +498,7 @@ list_figures_main <-
         plot_exceedance,
         labels = base::c("A", "B"),
         ncol = 1L,
-        rel_heights = base::c(1.3, 1),
+        rel_heights = base::c(1.15, 1),
         align = "v",
         axis = "lr"
       )
@@ -422,7 +535,10 @@ data_bins_modes <-
   )
 data_unidentifiable_modes <-
   data_decay_unidentifiable |>
-  dplyr::filter(.data[["slice_set"]] == "unpenalised")
+  dplyr::filter(
+    .data[["similarity_scale"]] == "uncorrected",
+    .data[["slice_set"]] == "unpenalised"
+  )
 
 text_unidentifiable_modes <-
   if (
@@ -508,7 +624,8 @@ plot_modes <-
     y = "Similarity of residual associations",
     caption = stringr::str_wrap(
       string = stringr::str_c(
-        "Slices without a covariance penalty. Points: mean similarity per ",
+        "Slices without a covariance penalty, similarity not corrected for ",
+        "reproducibility. Points: mean similarity per ",
         value_lag_bin_kyr,
         "-kyr lag bin; lines and bands: decay fitted on lags of ",
         value_min_separation_kyr,

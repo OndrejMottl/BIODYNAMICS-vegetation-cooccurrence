@@ -12,6 +12,9 @@
 # Builds both paleo manuscript variance views from stage 04 synthesis. The
 # retained Shapley composition splits shared fractions; the companion shows
 # overlapping predictor-inclusive totals without dividing shared fractions.
+# Models without a covariance penalty and with a ridge penalty have separate
+# panels and summaries, because the association share depends on the penalty;
+# units that keep the half-lasso fit of production are left out.
 # Workflow contract:
 #   Run after paleo spatial synthesis publishes unit and summary tables.
 #   Reads and validates plot-ready tables without opening target stores.
@@ -79,6 +82,7 @@ data_paleo_plot <-
     percentage_source_column = "R2_Nagelkerke_percentage",
     scale_source_to_percentage = FALSE
   ) |>
+  prepare_spatial_variance_penalty_panels() |>
   dplyr::mutate(
     component_label = dplyr::recode(
       .data[["component_label"]],
@@ -113,6 +117,7 @@ data_paleo_predictor_inclusive_plot <-
     scale_source_to_percentage = FALSE,
     sum_over_100_action = "ignore"
   ) |>
+  prepare_spatial_variance_penalty_panels() |>
   dplyr::mutate(
     component_label = dplyr::recode(
       .data$component_label,
@@ -180,11 +185,28 @@ readr::write_csv(
 # 2. Build and save manuscript figures -----
 #----------------------------------------------------------#
 
+text_caption_penalty <-
+  stringr::str_c(
+    "Panels: covariance penalty of the model. Ridge shrinks associations, ",
+    "so shares are comparable within a panel, not between the two penalty ",
+    "forms."
+  )
+
 fig_paleo_variance <-
-  plot_manuscript_spatial_variance(
-    data_plot = data_paleo_plot,
-    data_component_summary = data_paleo_component_summary,
-    data_biotic_summary = data_paleo_biotic_summary
+  cowplot::plot_grid(
+    plot_manuscript_spatial_variance(
+      data_plot = data_paleo_plot,
+      data_component_summary = data_paleo_component_summary,
+      data_biotic_summary = data_paleo_biotic_summary
+    ),
+    cowplot::ggdraw() +
+      cowplot::draw_label(
+        label = stringr::str_wrap(string = text_caption_penalty, width = 130),
+        size = 7,
+        colour = "grey30"
+      ),
+    ncol = 1L,
+    rel_heights = base::c(1, 0.05)
   ) +
   ggview::canvas(
     width = config_manuscript[["width"]],
@@ -209,6 +231,16 @@ fig_paleo_predictor_inclusive <-
   plot_manuscript_predictor_inclusive_variance(
     data_plot = data_paleo_predictor_inclusive_plot,
     data_summary = data_paleo_predictor_inclusive_summary
+  ) +
+  ggplot2::labs(
+    caption = stringr::str_wrap(
+      string = stringr::str_c(
+        text_caption_penalty,
+        " Shared fractions contribute in full to every relevant predictor ",
+        "domain; domain percentages overlap and need not sum to 100%."
+      ),
+      width = 130
+    )
   ) +
   ggview::canvas(
     width = config_manuscript[["width"]],

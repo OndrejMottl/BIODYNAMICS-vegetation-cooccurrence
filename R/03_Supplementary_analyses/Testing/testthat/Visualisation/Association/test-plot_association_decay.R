@@ -111,3 +111,81 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "plot_association_decay() names the ridge models and adds a second curve",
+  {
+    data_pairs <-
+      tibble::tibble(
+        continent_id = "europe",
+        separation = base::c(500, 4000, 8000),
+        similarity = base::c(0.6, 0.3, 0.2),
+        covariance_penalty_class = base::c(
+          "both_unpenalised",
+          "mixed",
+          "both_penalised"
+        )
+      )
+
+    data_curve <-
+      tibble::tibble(
+        continent_id = "europe",
+        separation = base::c(2000, 4000),
+        similarity_fitted = base::c(0.5, 0.3),
+        lwr_95 = base::c(0.4, 0.2),
+        upr_95 = base::c(0.6, 0.4)
+      )
+
+    data_null_by_separation <-
+      tibble::tibble(
+        continent_id = "europe",
+        separation_mid = 500,
+        null_mean = 0,
+        null_upr_95 = 0.1
+      )
+
+    plot_one_curve <-
+      plot_association_decay(
+        data_pairs = data_pairs,
+        data_curve = data_curve,
+        data_null_by_separation = data_null_by_separation,
+        facet_column = "continent_id"
+      )
+
+    plot_two_curves <-
+      plot_association_decay(
+        data_pairs = data_pairs,
+        data_curve = data_curve,
+        data_null_by_separation = data_null_by_separation,
+        facet_column = "continent_id",
+        data_curve_secondary = dplyr::mutate(
+          data_curve,
+          similarity_fitted = .data[["similarity_fitted"]] - 0.1
+        )
+      )
+
+    testthat::expect_identical(
+      base::as.character(
+        ggplot2::get_guide_data(plot_one_curve, "colour")[[".label"]]
+      ),
+      base::c("Neither model ridge", "One model ridge", "Both models ridge")
+    )
+    testthat::expect_identical(
+      base::length(plot_two_curves[["layers"]]),
+      base::length(plot_one_curve[["layers"]]) + 1L
+    )
+    testthat::expect_error(
+      plot_association_decay(
+        data_pairs = data_pairs,
+        data_curve = data_curve,
+        data_null_by_separation = data_null_by_separation,
+        facet_column = "continent_id",
+        data_curve_secondary = dplyr::select(
+          data_curve,
+          -"similarity_fitted"
+        )
+      ),
+      regexp = "data_curve_secondary"
+    )
+  }
+)
