@@ -106,6 +106,11 @@ if (
       "i" = stringr::str_c(
         "Run R/02_Main_analyses/04_Synthesis/",
         "01_run_synthesis.R first."
+      ),
+      "i" = stringr::str_c(
+        "The tables paleo_association_ceiling_* come from ",
+        "R/03_Supplementary_analyses/Sensitivity/Modelling/",
+        "Association_ceiling/analyse_association_ceiling.R, run after it."
       )
     )
   )

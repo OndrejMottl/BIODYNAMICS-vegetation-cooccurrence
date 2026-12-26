@@ -65,6 +65,11 @@ The penalised contrast measures the half-lasso fits of production, whose matrice
 - Every ridge slice takes the ceiling measured on its own ridge refits (store `Data/targets/paleo_penalised_ridge`, up to ten seeds per slice) and does not enter that interpolation, because reproducibility depends on the penalty.
 - Ceiling uncertainty is reported as a range but not propagated.
 
+Two exploratory tables show how the main result depends on the penalty form:
+
+- `paleo_association_penalty_form_similarity_<date>.csv`: mean similarity at lags of 2 to 6 kyr by the number of ridge slices in the pair, with those slices refitted with ridge or without a penalty (read from the pairs of the recovery analysis);
+- `paleo_association_penalty_form_decay_<date>.csv`: the corrected decay of all fitted slices without the pairs of one ridge slice and one slice without a penalty.
+
 ## Regeneration and retirement
 
 Rerun the full stage only when the production models of the listed slices or units are refitted. The refit store does not track the production stores: the refits read them inside their commands, so a plain rerun after a production refit would skip every refit as up to date and keep the old matrices (the production-seed check would still show 1, because both sides would be old). Before such a rerun, remove the refit store with `targets::tar_destroy(store = "Data/targets/paleo_association_ceiling/pipeline_paleo_association_ceiling")`, then run the full stage. A run with unchanged production stores reuses its store. If a refit fails, the other refits go on, the runner lists the failed targets, and a rerun reuses every finished refit. Retire the workflow when the manuscript is submitted, or when the decision record of [#184] no longer depends on it. Related: [#184], [#183], [#238], [#186].

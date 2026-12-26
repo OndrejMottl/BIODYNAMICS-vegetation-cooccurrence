@@ -396,7 +396,122 @@ data_corrected_decay_curve <-
 
 
 #----------------------------------------------------------#
-# 3. Save the tables -----
+# 3. Sensitivity of the main result to the penalty form -----
+#----------------------------------------------------------#
+
+# Exploratory; both tables support the limits stated in the results note.
+#   A pair is grouped by how many of its two slices are ridge slices.
+
+# Similarity at comparable lags, with the ridge slices refitted with ridge
+#   or without a penalty (both variants of the recovery analysis). The
+#   group of a pair is that of the ridge variant in both.
+vec_similarity_lag_range <-
+  base::c(2000, 6000)
+
+data_recovery_pairs <-
+  resolve_latest_dated_file_path(
+    file_name_base = "paleo_association_recovery_temporal_pairs",
+    path_directory = here::here("Outputs/Tables"),
+    file_extension = "csv"
+  ) |>
+  readr::read_csv(show_col_types = FALSE)
+
+data_penalty_form_similarity <-
+  data_recovery_pairs |>
+  dplyr::filter(
+    .data[["slice_set"]] %in% base::c("ridge", "no_penalty"),
+    .data[["lag_years"]] >= vec_similarity_lag_range[[1L]],
+    .data[["lag_years"]] <= vec_similarity_lag_range[[2L]]
+  ) |>
+  dplyr::select(-"covariance_penalty_class") |>
+  dplyr::inner_join(
+    data_recovery_pairs |>
+      dplyr::filter(.data[["slice_set"]] == "ridge") |>
+      dplyr::select("pair_id", "method", "covariance_penalty_class"),
+    by = dplyr::join_by("pair_id", "method"),
+    relationship = "many-to-one"
+  ) |>
+  dplyr::summarise(
+    n_pairs = dplyr::n(),
+    lag_mean = base::mean(.data[["lag_years"]]),
+    n_shared_taxa_mean = base::mean(.data[["n_shared_taxa"]]),
+    n_sites_min_mean = base::mean(.data[["n_sites_min"]]),
+    similarity_mean = base::mean(.data[["similarity"]]),
+    similarity_corrected_mean = base::mean(
+      .data[["similarity_corrected"]]
+    ),
+    .by = base::c(
+      "continent_id",
+      "method",
+      "covariance_penalty_class",
+      "slice_set"
+    )
+  ) |>
+  dplyr::rename(refit_variant = "slice_set") |>
+  dplyr::mutate(
+    lag_min = vec_similarity_lag_range[[1L]],
+    lag_max = vec_similarity_lag_range[[2L]]
+  ) |>
+  dplyr::arrange(
+    .data[["continent_id"]],
+    .data[["method"]],
+    .data[["covariance_penalty_class"]],
+    .data[["refit_variant"]]
+  )
+
+# The corrected decay of all fitted slices without the pairs of one ridge
+#   slice and one slice without a penalty.
+data_penalty_form_decay <-
+  data_pairs_corrected |>
+  dplyr::filter(
+    .data[["slice_set"]] == "all_fitted",
+    .data[["covariance_penalty_class"]] != "mixed"
+  ) |>
+  dplyr::mutate(similarity = .data[["similarity_corrected"]]) |>
+  tidyr::nest(data_pairs = -base::c("continent_id", "method")) |>
+  dplyr::mutate(
+    data_decay_summary = purrr::map(
+      .x = .data[["data_pairs"]],
+      .f = ~ summarise_association_decay(
+        data_pairs = .x,
+        data_decay_fit = fit_association_decay(
+          data_pairs = .x,
+          min_separation = purrr::chuck(list_decay_settings, "min_separation")
+        ),
+        data_decay_bootstrap = compute_association_bootstrap(
+          data_pairs = .x,
+          fit_function = fit_association_decay,
+          n_bootstrap = purrr::chuck(list_decay_settings, "n_bootstrap"),
+          seed = purrr::chuck(list_decay_settings, "seed"),
+          min_separation = purrr::chuck(list_decay_settings, "min_separation")
+        ),
+        min_separation = purrr::chuck(list_decay_settings, "min_separation"),
+        vec_long_separation_range = purrr::chuck(
+          list_decay_settings,
+          "long_separation_range"
+        ),
+        min_share_bootstrap_converged = purrr::chuck(
+          list_decay_settings,
+          "min_share_bootstrap_converged"
+        ),
+        min_half_lives_spanned = purrr::chuck(
+          list_decay_settings,
+          "min_half_lives_spanned"
+        )
+      )
+    )
+  ) |>
+  dplyr::select("continent_id", "method", "data_decay_summary") |>
+  tidyr::unnest(cols = "data_decay_summary") |>
+  dplyr::mutate(
+    pairs_left_out = "mixed",
+    similarity_scale = "ceiling_corrected",
+    .after = "method"
+  )
+
+
+#----------------------------------------------------------#
+# 4. Save the tables -----
 #----------------------------------------------------------#
 
 list_output_tables <-
@@ -423,7 +538,9 @@ list_output_tables <-
     paleo_association_ceiling_corrected_decay_summary =
       data_decay_comparison,
     paleo_association_ceiling_corrected_decay_curve =
-      data_corrected_decay_curve
+      data_corrected_decay_curve,
+    paleo_association_penalty_form_similarity = data_penalty_form_similarity,
+    paleo_association_penalty_form_decay = data_penalty_form_decay
   )
 
 vec_table_files <-
@@ -444,7 +561,7 @@ vec_table_files <-
 
 
 #----------------------------------------------------------#
-# 4. Figures -----
+# 5. Figures -----
 #----------------------------------------------------------#
 
 vec_band_thresholds <-
@@ -708,7 +825,7 @@ vec_figure_files <-
 
 
 #----------------------------------------------------------#
-# 5. Report -----
+# 6. Report -----
 #----------------------------------------------------------#
 
 cli::cli_inform(

@@ -192,7 +192,7 @@ plot_association_decay <- function(
       separation_axis = .data[["separation_mid"]] / separation_divisor
     )
 
-  res <-
+  plot_base <-
     data_pairs_plot |>
     ggplot2::ggplot(
       mapping = ggplot2::aes(
@@ -278,26 +278,28 @@ plot_association_decay <- function(
     )
 
   if (
-    !base::is.null(data_curve_secondary)
+    base::is.null(data_curve_secondary)
   ) {
-    res <-
-      res +
-      ggplot2::geom_line(
-        data = dplyr::mutate(
-          data_curve_secondary,
-          separation_axis = .data[["separation"]] / separation_divisor
-        ),
-        mapping = ggplot2::aes(
-          x = .data[["separation_axis"]],
-          y = .data[["similarity_fitted"]]
-        ),
-        inherit.aes = FALSE,
-        colour = "black",
-        linetype = "dotted",
-        linewidth = 0.6,
-        na.rm = TRUE
-      )
+    return(plot_base)
   }
+
+  res <-
+    plot_base +
+    ggplot2::geom_line(
+      data = dplyr::mutate(
+        data_curve_secondary,
+        separation_axis = .data[["separation"]] / separation_divisor
+      ),
+      mapping = ggplot2::aes(
+        x = .data[["separation_axis"]],
+        y = .data[["similarity_fitted"]]
+      ),
+      inherit.aes = FALSE,
+      colour = "black",
+      linetype = "dotted",
+      linewidth = 0.6,
+      na.rm = TRUE
+    )
 
   return(res)
 }

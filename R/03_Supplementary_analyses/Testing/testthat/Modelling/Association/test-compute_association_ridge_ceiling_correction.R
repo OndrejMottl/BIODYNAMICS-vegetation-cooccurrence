@@ -54,10 +54,7 @@ testthat::test_that(
 )
 
 testthat::test_that(
-  stringr::str_c(
-    "compute_association_ridge_ceiling_correction() corrects unpenalised ",
-    "pairs as the set without ridge slices"
-  ),
+  "compute_association_ridge_ceiling_correction() works without ridge",
   {
     list_fixture <-
       build_association_ridge_ceiling_fixture()
