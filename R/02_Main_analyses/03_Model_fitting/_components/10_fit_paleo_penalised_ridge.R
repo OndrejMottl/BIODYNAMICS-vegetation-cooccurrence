@@ -21,17 +21,18 @@
 #     store of the full run; refused once that store holds the full
 #     design, because it would replace the summaries of all models;
 #   - "full": every penalised model whose production cross-validation is
-#     complete; reuses the fold scores of the smoke run and its refits,
-#     except the ridge refits of models with seed replicates.
+#     complete; reuses every finished fold score and refit whose design
+#     row is unchanged. 01_run_model_fitting.R calls this stage.
 #   The production stores are only read: their metadata checksums are
 #   taken before and after the run, also when a target fails, and any
 #   change stops the script.
 # Workflow contract:
-#   Requires the fitted fossil stores of this stage and the pinned
-#   association records of 19 December 2026 in Outputs/Data/ (written by
-#   R/02_Main_analyses/04_Synthesis/_components/
-#   05_build_association_matrix_records.R). It is not yet called by
-#   01_run_model_fitting.R; it runs on its own, one GPU job at a time.
+#   The last component of stage 03. Requires the fitted fossil stores of
+#   this stage and the pinned association records of 19 December 2026 in
+#   Outputs/Data/, which hold the production fits only. They were written
+#   by R/02_Main_analyses/04_Synthesis/_components/
+#   05_build_association_matrix_records.R before that component put the
+#   ridge refits of this store in their place. One GPU job at a time.
 #
 # Usage, from the repository root:
 #   rig run -r 4.5.1 R/02_Main_analyses/03_Model_fitting/_components/
@@ -269,13 +270,11 @@ if (
       vec_store_paths = vec_production_store_paths
     )
 
-  # Every column of the checksum table is a key, so `by` takes its names
-  #   rather than a dplyr::join_by() listing them.
   data_checksums_changed <-
     dplyr::anti_join(
       data_checksums_before,
       data_checksums_after,
-      by = base::names(data_checksums_before)
+      by = dplyr::join_by("store_path", "meta_md5")
     )
 
   if (

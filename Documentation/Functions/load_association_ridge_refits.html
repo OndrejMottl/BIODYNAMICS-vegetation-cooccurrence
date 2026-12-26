@@ -1,0 +1,124 @@
+<!DOCTYPE html><html><head><title>R: Load the Ridge Refits of the Penalised Fossil Models</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>load_association_ridge_refits</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Load the Ridge Refits of the Penalised Fossil Models</h2>
+
+<h3>Description</h3>
+
+<p>Reads from the store of the ridge refits everything that the
+association records and the variance tables take from it: the refits
+with the production seed, with their variance partitions and the
+provenance of their targets, and the cross-validation comparison of the
+ridge penalty.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>load_association_ridge_refits(
+  store_path,
+  vec_regularization_variants = base::c("ridge", "no_penalty"),
+  read_target_fn = targets::tar_read_raw,
+  meta_fn = targets::tar_meta
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="store_path">store_path</code></td>
+<td>
+<p>A single character string, the path to the store of
+'R/Pipelines/pipeline_paleo_penalised_ridge.R'.</p>
+</td></tr>
+<tr><td><code id="vec_regularization_variants">vec_regularization_variants</code></td>
+<td>
+<p>Character vector of the refit variants to load. Default
+'c(&quot;ridge&quot;, &quot;no_penalty&quot;)'.</p>
+</td></tr>
+<tr><td><code id="read_target_fn">read_target_fn</code></td>
+<td>
+<p>Function with the arguments 'name' and 'store' that reads one target.
+Default [targets::tar_read_raw()]; injected in tests.</p>
+</td></tr>
+<tr><td><code id="meta_fn">meta_fn</code></td>
+<td>
+<p>Function used to load target metadata, with the arguments 'fields',
+'complete_only' and 'store'. Default [targets::tar_meta()].</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The refits are read branch by branch, because the whole target holds
+about 700 MB. The branches of 'data_penalised_ridge_fit' follow the rows
+of 'data_penalised_ridge_design'; the function checks this for every
+branch it reads by comparing the 'replicate_id' of the refit with that
+of the design row. It stops when the numbers of branches and design
+rows differ, when a requested branch failed or has no metadata, or when
+a requested variant has no refit. The store is only read.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A list with two tibbles:
+</p>
+
+<dl>
+<dt>'data_refits'</dt><dd><p>One row per production-seed refit of the
+requested variants, with the columns of
+[fit_association_penalised_ridge_model()] and three more:
+'refit_target_name', 'refit_target_hash' and 'refit_built_at',
+the name, content hash and build time of the branch target that
+holds the refit.</p>
+</dd>
+<dt>'data_rescore_comparison'</dt><dd><p>The cross-validation comparison from
+[summarise_association_ridge_cv_comparison()], as stored.</p>
+</dd>
+</dl>
+
+
+
+<h3>See Also</h3>
+
+<p>[resolve_association_penalty_form()],
+[build_association_ridge_record_set()],
+[build_association_ridge_variance_table()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+load_association_ridge_refits(
+  store_path = here::here(
+    "Data/targets/paleo_penalised_ridge",
+    "pipeline_paleo_penalised_ridge"
+  )
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

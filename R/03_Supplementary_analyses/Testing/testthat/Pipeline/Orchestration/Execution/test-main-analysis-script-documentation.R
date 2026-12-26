@@ -179,3 +179,50 @@ testthat::test_that(
     )
   }
 )
+
+testthat::test_that(
+  "model fitting ends with the full stage of the ridge refits",
+  {
+    text_master <-
+      readr::read_file(
+        here::here(
+          "R/02_Main_analyses/03_Model_fitting/01_run_model_fitting.R"
+        )
+      )
+
+    testthat::expect_match(
+      text_master,
+      "\"10_fit_paleo_penalised_ridge.R\" = \"full\"",
+      fixed = TRUE
+    )
+    testthat::expect_match(
+      text_master,
+      "arguments = vec_component_files",
+      fixed = TRUE
+    )
+  }
+)
+
+testthat::test_that(
+  "synthesis builds the association records before the paleo patterns",
+  {
+    vec_components <-
+      readr::read_file(
+        here::here("R/02_Main_analyses/04_Synthesis/01_run_synthesis.R")
+      ) |>
+      stringr::str_extract_all(pattern = "0[1-6]_(?!run_)[a-z_]+[.]R") |>
+      purrr::chuck(1L)
+
+    testthat::expect_equal(
+      vec_components,
+      base::c(
+        "05_build_association_matrix_records.R",
+        "01_analyse_paleo_spatial_patterns.R",
+        "02_analyse_modern_spatial_patterns.R",
+        "03_compare_paleo_modern.R",
+        "04_analyse_paleo_temporal_patterns.R",
+        "06_analyse_paleo_temporal_association_decay.R"
+      )
+    )
+  }
+)

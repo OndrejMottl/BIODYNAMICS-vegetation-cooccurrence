@@ -1,0 +1,132 @@
+---
+format: html
+title: build_association_ridge_variance_table()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_association_ridge_variance_table</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Build a Variance Table with Ridge Partitions Substituted</h2>
+
+<h3>Description</h3>
+
+<p>Replaces the variance components of every model whose penalty form is
+'&quot;ridge&quot;' by those of its refit, and labels every row with the penalty
+form of its record.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_association_ridge_variance_table(
+  data_variance,
+  data_penalty_form,
+  data_ridge_refits,
+  regularization_variant = "ridge",
+  vec_columns_not_refitted = base::character()
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_variance">data_variance</code></td>
+<td>
+<p>A data frame with one row per model and component, with 'record_id',
+'component' ('&quot;Abiotic&quot;', '&quot;Associations&quot;', '&quot;Spatial&quot;') and at least
+one of 'R2_Nagelkerke_adjusted', 'R2_Nagelkerke_percentage',
+'R2_Nagelkerke_predictor_inclusive' and
+'R2_Nagelkerke_predictor_inclusive_percentage'.</p>
+</td></tr>
+<tr><td><code id="data_penalty_form">data_penalty_form</code></td>
+<td>
+<p>A data frame with one row per association record and the columns
+'record_id' and 'penalty_form' ('NA' for a record that is not fitted or
+not read).</p>
+</td></tr>
+<tr><td><code id="data_ridge_refits">data_ridge_refits</code></td>
+<td>
+<p>A data frame of production-seed refits from
+[load_association_ridge_refits()], with 'source_model_id',
+'regularization_variant', 'candidate_id', 'refit_built_at' and
+'list_variance_partition'.</p>
+</td></tr>
+<tr><td><code id="regularization_variant">regularization_variant</code></td>
+<td>
+<p>A single character string, the refit variant whose partitions are used.
+Default '&quot;ridge&quot;'; '&quot;no_penalty&quot;' gives the same table with the refits
+without a covariance penalty.</p>
+</td></tr>
+<tr><td><code id="vec_columns_not_refitted">vec_columns_not_refitted</code></td>
+<td>
+<p>Character vector of columns that describe the production fit and have no
+counterpart in the refit (for example its predictive AUC). They become
+'NA' in the replaced rows. Default none.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The components are computed from the stored partition exactly as for the
+production models: [extract_jsdm_variance_fractions()] with negative
+fractions set to 0, then [compute_shapley_variance_components()] and
+[compute_predictor_inclusive_variance_components()]. When the table has
+the columns 'candidate_id', 'final_model_built_at' or
+'variance_partition_built_at', they take the values of the refit; both
+build times are the time of the refit target, which holds the model and
+its partition.
+</p>
+<p>'penalty_form' is always the form of the record in the association
+analyses, also when 'regularization_variant' is not '&quot;ridge&quot;'. The
+function stops when a row has no association record or a replaced model
+has no refit.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with the rows, the order and the columns of 'data_variance'
+and the column 'penalty_form'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_ridge_record_set()],
+[load_association_ridge_refits()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_association_ridge_variance_table(
+  data_variance = data_paleo_unit,
+  data_penalty_form = data_association_matrix_records,
+  data_ridge_refits = purrr::chuck(list_ridge_refits, "data_refits"),
+  vec_columns_not_refitted = "predictive_auc_mean"
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

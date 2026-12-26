@@ -17,6 +17,9 @@
 #   sjSDM::getCor() returns, up to a tolerance of 1e-5 (single-precision
 #   rounding of the Python back end is about 1e-7). A record whose matrix
 #   dimensions differ, or whose difference is not a number, also fails.
+# A record with the penalty form "ridge" is compared with its ridge refit:
+#   the target of the ridge store keeps the fitted model inside the
+#   variance partition of the refit.
 # Inputs: the latest data_association_matrix_records in Outputs/Data and
 #   the model stores it names (read-only). The metadata checksum of each
 #   store is compared before and after; any change is fatal.
@@ -65,7 +68,7 @@ data_records_fitted <-
   data_association_matrix_records |>
   dplyr::filter(.data[["record_status"]] == "fitted") |>
   dplyr::mutate(
-    store_path_absolute = here::here(.data[["store_path"]])
+    store_path_absolute = here::here(.data[["model_store_path"]])
   )
 
 vec_store_paths <-
@@ -95,13 +98,30 @@ data_getcor_check <-
     "model_family",
     "model_target_name",
     "store_path_absolute",
-    "mat_residual_correlation"
+    "mat_residual_correlation",
+    "penalty_form"
   ) |>
   purrr::pmap(
     .f = ~ {
+      target_model <-
+        targets::tar_read_raw(name = ..3, store = ..4)
+
+      mod_sjsdm <-
+        if (
+          ..6 == "ridge"
+        ) {
+          purrr::chuck(
+            target_model,
+            "list_variance_partition",
+            1L,
+            "object"
+          )
+        } else {
+          target_model
+        }
+
       mat_getcor <-
-        targets::tar_read_raw(name = ..3, store = ..4) |>
-        sjSDM::getCor() |>
+        sjSDM::getCor(mod_sjsdm) |>
         base::unname()
 
       mat_stored <-
@@ -127,6 +147,7 @@ data_getcor_check <-
       tibble::tibble(
         record_id = ..1,
         model_family = ..2,
+        penalty_form = ..6,
         n_taxa = base::nrow(mat_stored),
         flag_same_dimensions = flag_same_dimensions,
         max_abs_difference = max_abs_difference

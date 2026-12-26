@@ -14,9 +14,15 @@
 #   comparison uses modern `ft_modern` against paleo
 #   `functional_type`; modern `ft_paleo` is not part of the
 #   current modern spatial pipeline.
+# A paleo unit whose half-lasso covariance penalty is replaced by a ridge
+#   refit in the association records takes its variance partition from that
+#   refit, without the performance measures of the half-lasso fit. The
+#   summary is computed per paleo penalty form and leaves out the units
+#   that keep the half-lasso fit (production_kept).
 # Workflow contract:
 #   Run after both paleo and modern synthesis inputs have been rebuilt from
-#   accepted production stores. Target stores are read-only here.
+#   accepted production stores, and after
+#   05_build_association_matrix_records.R. Target stores are read-only here.
 #   Comparisons use an inner join on tier, unit, resolution, and component;
 #   unmatched units are excluded and must be reviewed in the coverage table.
 #   Writes dated matched-unit, summary, and compatibility CSV outputs.
@@ -58,13 +64,57 @@ data_modern_results <-
     require_non_empty = TRUE
   )
 
-data_paleo_results <-
+data_association_matrix_records <-
+  RUtilpol::get_latest_file(
+    file_name = "data_association_matrix_records",
+    dir = here::here("Outputs/Data")
+  )
+
+list_ridge_refits <-
+  load_association_ridge_refits(
+    store_path = resolve_pipeline_store_path(
+      pipeline_script = here::here(
+        "R/Pipelines/pipeline_paleo_penalised_ridge.R"
+      ),
+      target_store = load_config_value(
+        config_id = "project_paleo_penalised_ridge",
+        value = "target_store"
+      )
+    ),
+    vec_regularization_variants = "ridge"
+  )
+
+data_paleo_results_production <-
   build_spatial_model_store_index(
     data_source = "paleo"
   ) |>
   load_spatial_model_results(
     resolution_ids = c("genus", "family", "functional_type"),
     require_non_empty = TRUE
+  ) |>
+  dplyr::mutate(
+    record_id = stringr::str_c(
+      "paleo_spatial",
+      .data[["scale_id"]],
+      .data[["resolution_id"]],
+      sep = "__"
+    )
+  )
+
+data_paleo_results <-
+  build_association_ridge_variance_table(
+    data_variance = data_paleo_results_production,
+    data_penalty_form = data_association_matrix_records,
+    data_ridge_refits = purrr::chuck(list_ridge_refits, "data_refits"),
+    # Fitted and predictive performance describe the half-lasso fit.
+    vec_columns_not_refitted = base::c(
+      "fitted_auc_mean",
+      "fitted_auc_median",
+      "fitted_auc_n",
+      "predictive_tjur_r2_mean",
+      "predictive_auc_mean",
+      "predictive_log_loss_mean"
+    )
   )
 
 
@@ -128,6 +178,7 @@ data_paleo_compare <-
     comparison_id,
     comparison_resolution,
     resolution_id_paleo = resolution_id,
+    penalty_form_paleo = penalty_form,
     component,
     R2_Nagelkerke_percentage_paleo = R2_Nagelkerke_percentage,
     fitted_auc_mean_paleo = fitted_auc_mean,
@@ -242,10 +293,12 @@ if (
 
 data_paleo_modern_summary <-
   data_paleo_modern_unit |>
+  dplyr::filter(!.data[["penalty_form_paleo"]] %in% "production_kept") |>
   dplyr::group_by(
     .data$scale,
     .data$comparison_id,
     .data$comparison_resolution,
+    .data$penalty_form_paleo,
     .data$component
   ) |>
   dplyr::summarise(
@@ -331,6 +384,7 @@ data_paleo_modern_summary <-
   dplyr::arrange(
     .data$scale,
     .data$comparison_id,
+    .data$penalty_form_paleo,
     .data$component
   )
 

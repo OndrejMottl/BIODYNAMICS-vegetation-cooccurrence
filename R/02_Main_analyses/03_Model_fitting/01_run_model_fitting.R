@@ -12,6 +12,8 @@
 # Workflow contract:
 #   Requires prepared folds from stage 01 and published CV budgets from stage
 #   02. It runs tuning and final models sequentially and reuses cached targets.
+#   The ridge refits of the covariance-penalised fossil models come last,
+#   because they read the finished fossil stores.
 #   On success, continue with stage 04 synthesis.
 
 
@@ -103,12 +105,27 @@ vec_component_files <-
     "06_fit_modern_spatial_local.R",
     "07_fit_paleo_temporal_europe.R",
     "08_fit_paleo_temporal_america.R",
-    "09_fit_paleo_temporal_asia.R"
+    "09_fit_paleo_temporal_asia.R",
+    "10_fit_paleo_penalised_ridge.R"
+  )
+# Without an argument the ridge component only lists its targets and still
+#   succeeds, so its stage is given here.
+list_component_arguments <-
+  base::list(
+    "10_fit_paleo_penalised_ridge.R" = "full"
   )
 data_components <-
   tibble::tibble(
     component_id = stringr::str_remove(vec_component_files, "[.]R$"),
-    script_path = fs::path(path_component_root, vec_component_files)
+    script_path = fs::path(path_component_root, vec_component_files),
+    arguments = vec_component_files |>
+      purrr::map(
+        .f = ~ purrr::pluck(
+          list_component_arguments,
+          .x,
+          .default = base::character()
+        )
+      )
   )
 run_id <-
   base::format(base::Sys.time(), "%Y%m%d_%H%M%S")

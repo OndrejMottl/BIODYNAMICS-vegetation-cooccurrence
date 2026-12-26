@@ -10,7 +10,9 @@
 #
 #----------------------------------------------------------#
 # Workflow contract:
-#   Requires successful spatial model fitting in stage 03. It builds paleo and
+#   Requires successful model fitting in stage 03. It builds the association
+#   records first, because the paleo summaries read from them which model
+#   (production fit or ridge refit) represents each unit, then the paleo and
 #   modern summaries before their matched comparison. It never fits models.
 
 
@@ -94,11 +96,11 @@ path_component_root <-
   "R/02_Main_analyses/04_Synthesis/_components"
 vec_component_files <-
   base::c(
+    "05_build_association_matrix_records.R",
     "01_analyse_paleo_spatial_patterns.R",
     "02_analyse_modern_spatial_patterns.R",
     "03_compare_paleo_modern.R",
     "04_analyse_paleo_temporal_patterns.R",
-    "05_build_association_matrix_records.R",
     "06_analyse_paleo_temporal_association_decay.R"
   )
 data_components <-

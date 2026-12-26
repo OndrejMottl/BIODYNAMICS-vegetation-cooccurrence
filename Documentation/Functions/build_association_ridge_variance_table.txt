@@ -1,0 +1,84 @@
+Build a Variance Table with Ridge Partitions Substituted
+
+Description:
+
+     Replaces the variance components of every model whose penalty form
+     is `"ridge"` by those of its refit, and labels every row with the
+     penalty form of its record.
+
+Usage:
+
+     build_association_ridge_variance_table(
+       data_variance,
+       data_penalty_form,
+       data_ridge_refits,
+       regularization_variant = "ridge",
+       vec_columns_not_refitted = base::character()
+     )
+
+Arguments:
+
+data_variance: A data frame with one row per model and component, with
+          `record_id`, `component` (`"Abiotic"`, `"Associations"`,
+          `"Spatial"`) and at least one of `R2_Nagelkerke_adjusted`,
+          `R2_Nagelkerke_percentage`,
+          `R2_Nagelkerke_predictor_inclusive` and
+          `R2_Nagelkerke_predictor_inclusive_percentage`.
+
+data_penalty_form: A data frame with one row per association record and
+          the columns `record_id` and `penalty_form` (`NA` for a record
+          that is not fitted or not read).
+
+data_ridge_refits: A data frame of production-seed refits from
+          [load_association_ridge_refits()], with `source_model_id`,
+          `regularization_variant`, `candidate_id`, `refit_built_at`
+          and `list_variance_partition`.
+
+regularization_variant: A single character string, the refit variant
+          whose partitions are used. Default `"ridge"`; `"no_penalty"`
+          gives the same table with the refits without a covariance
+          penalty.
+
+vec_columns_not_refitted: Character vector of columns that describe the
+          production fit and have no counterpart in the refit (for
+          example its predictive AUC). They become `NA` in the replaced
+          rows. Default none.
+
+Details:
+
+     The components are computed from the stored partition exactly as
+     for the production models: [extract_jsdm_variance_fractions()]
+     with negative fractions set to 0, then
+     [compute_shapley_variance_components()] and
+     [compute_predictor_inclusive_variance_components()]. When the
+     table has the columns `candidate_id`, `final_model_built_at` or
+     `variance_partition_built_at`, they take the values of the refit;
+     both build times are the time of the refit target, which holds the
+     model and its partition.
+
+     `penalty_form` is always the form of the record in the association
+     analyses, also when `regularization_variant` is not `"ridge"`. The
+     function stops when a row has no association record or a replaced
+     model has no refit.
+
+Value:
+
+     A tibble with the rows, the order and the columns of
+     `data_variance` and the column `penalty_form`.
+
+See Also:
+
+     [build_association_ridge_record_set()],
+     [load_association_ridge_refits()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_ridge_variance_table(
+       data_variance = data_paleo_unit,
+       data_penalty_form = data_association_matrix_records,
+       data_ridge_refits = purrr::chuck(list_ridge_refits, "data_refits"),
+       vec_columns_not_refitted = "predictive_auc_mean"
+     )
+     ## End(Not run)

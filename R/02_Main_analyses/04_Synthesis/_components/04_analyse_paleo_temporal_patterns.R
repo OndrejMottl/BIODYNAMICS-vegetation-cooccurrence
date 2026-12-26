@@ -12,11 +12,22 @@
 # Publishes the cached temporal ANOVA, network, and time-slice sample-density
 # evidence needed by stage 05. It reads accepted temporal stores but never
 # runs fitting or changes target metadata.
+# A slice whose half-lasso covariance penalty is replaced by a ridge refit
+#   in the association records takes its variance partition from that refit;
+#   the column penalty_form says which model a slice uses. The penalty form
+#   changes with age, and with it the size of the association share, so a
+#   separate table gives the shares of every slice under three choices: as
+#   published, without a covariance penalty throughout, and as in the
+#   production fits. Network metrics come from the community data and do
+#   not depend on the penalty.
 # Workflow contract:
-#   Run after the paleo temporal continental runners complete in normal mode.
+#   Run after the paleo temporal continental runners and the ridge refits
+#   complete in normal mode, and after 05_build_association_matrix_records.R,
+#   whose latest records give the penalty form.
 #   Reads accepted cached targets without updating their stores or refitting.
 #   Target-level failures remain explicit availability statuses in the output.
-#   Writes dated plot-ready result, density, and model-status CSV tables.
+#   Writes dated plot-ready result, density, and model-status CSV tables,
+#   and the shares by covariance penalty.
 
 
 #----------------------------------------------------------#
@@ -138,10 +149,40 @@ data_temporal_coverage_join <-
   data_temporal_coverage |>
   dplyr::select("continent_id", "age", "model_source", "coverage_category")
 
+data_association_matrix_records <-
+  RUtilpol::get_latest_file(
+    file_name = "data_association_matrix_records",
+    dir = here::here("Outputs/Data")
+  )
+
+list_ridge_refits <-
+  load_association_ridge_refits(
+    store_path = resolve_pipeline_store_path(
+      pipeline_script = here::here(
+        "R/Pipelines/pipeline_paleo_penalised_ridge.R"
+      ),
+      target_store = load_config_value(
+        config_id = "project_paleo_penalised_ridge",
+        value = "target_store"
+      )
+    )
+  )
+
+data_temporal_penalty_form <-
+  data_association_matrix_records |>
+  dplyr::filter(.data[["model_family"]] == "paleo_temporal") |>
+  dplyr::select(
+    "continent_id",
+    "age",
+    "penalty_form",
+    candidate_id_model = "candidate_id",
+    "model_built_at"
+  )
+
 # Regularisation provenance, build times and VegVault release per slice, so
 #   published rows show which fit, partition and database they come from.
 #   Slices that rely on a low-coverage model take its provenance.
-data_temporal_provenance <-
+data_temporal_provenance_production <-
   data_temporal_stores |>
   purrr::pmap(
     function(continent_id, store_path, store_exists) {
@@ -186,7 +227,37 @@ data_temporal_provenance <-
   ) |>
   purrr::list_rbind()
 
-data_temporal_anova <-
+# A slice with a ridge refit takes the provenance of the refit; its target
+#   holds the model and the variance partition, so both share one time.
+data_temporal_provenance <-
+  data_temporal_provenance_production |>
+  dplyr::left_join(
+    data_temporal_penalty_form,
+    by = dplyr::join_by(continent_id, age),
+    relationship = "one-to-one"
+  ) |>
+  dplyr::mutate(
+    flag_ridge = .data[["penalty_form"]] %in% "ridge",
+    candidate_id = dplyr::if_else(
+      condition = .data[["flag_ridge"]],
+      true = .data[["candidate_id_model"]],
+      false = .data[["candidate_id"]]
+    ),
+    dplyr::across(
+      .cols = base::c(
+        "final_model_built_at",
+        "variance_partition_built_at"
+      ),
+      .fns = ~ dplyr::if_else(
+        condition = .data[["flag_ridge"]],
+        true = .data[["model_built_at"]],
+        false = .x
+      )
+    )
+  ) |>
+  dplyr::select(-"candidate_id_model", -"model_built_at", -"flag_ridge")
+
+data_temporal_components_production <-
   data_temporal_stores |>
   purrr::pmap(
     function(continent_id, store_path, store_exists) {
@@ -213,23 +284,40 @@ data_temporal_anova <-
       data_anova_components |>
         compute_predictor_inclusive_variance_components() |>
         dplyr::mutate(
-          age = .data$age,
           continent_id = continent_id,
-          scale = "temporal",
-          scale_id = stringr::str_glue(
-            "{continent_id}_timeslice_{.data$age}"
-          ),
-          resolution_id = "genus",
-          result_type =
-            "predictor_inclusive_variance_component",
-          series = .data$component,
-          value =
-            .data$R2_Nagelkerke_predictor_inclusive_percentage,
-          .keep = "none"
+          record_id = stringr::str_c(
+            "paleo_temporal__",
+            continent_id,
+            "__genus__timeslice_",
+            .data[["age"]]
+          )
         )
     }
   ) |>
   purrr::list_rbind()
+
+data_temporal_components <-
+  build_association_ridge_variance_table(
+    data_variance = data_temporal_components_production,
+    data_penalty_form = data_association_matrix_records,
+    data_ridge_refits = purrr::chuck(list_ridge_refits, "data_refits")
+  )
+
+data_temporal_anova <-
+  data_temporal_components |>
+  dplyr::mutate(
+    age = .data$age,
+    continent_id = .data$continent_id,
+    scale = "temporal",
+    scale_id = stringr::str_glue(
+      "{.data$continent_id}_timeslice_{.data$age}"
+    ),
+    resolution_id = "genus",
+    result_type = "predictor_inclusive_variance_component",
+    series = .data$component,
+    value = .data$R2_Nagelkerke_predictor_inclusive_percentage,
+    .keep = "none"
+  )
 
 data_temporal_network <-
   data_temporal_stores |>
@@ -298,6 +386,7 @@ data_temporal_unit <-
     "availability_status",
     "model_source",
     "coverage_category",
+    "penalty_form",
     "cv_strategy",
     "regularization_source",
     "candidate_id",
@@ -576,7 +665,59 @@ validate_manuscript_plot_data(
 
 
 #----------------------------------------------------------#
-# 4. Save synthesis tables -----
+# 4. Compare the shares by covariance penalty -----
+#----------------------------------------------------------#
+
+# The same slices with every ridge refit replaced by the refit without a
+#   covariance penalty, so that no slice is penalised.
+data_temporal_components_no_penalty <-
+  build_association_ridge_variance_table(
+    data_variance = data_temporal_components_production,
+    data_penalty_form = data_association_matrix_records,
+    data_ridge_refits = purrr::chuck(list_ridge_refits, "data_refits"),
+    regularization_variant = "no_penalty"
+  )
+
+data_temporal_share_by_penalty <-
+  base::list(
+    percentage_published = data_temporal_components,
+    percentage_no_covariance_penalty = data_temporal_components_no_penalty,
+    percentage_production = data_temporal_components_production
+  ) |>
+  purrr::map(
+    .f = ~ dplyr::select(
+      .x,
+      "continent_id",
+      "age",
+      "component",
+      percentage = "R2_Nagelkerke_predictor_inclusive_percentage"
+    )
+  ) |>
+  purrr::list_rbind(names_to = "penalty_choice") |>
+  tidyr::pivot_wider(
+    names_from = "penalty_choice",
+    values_from = "percentage"
+  ) |>
+  dplyr::left_join(
+    dplyr::select(
+      data_temporal_penalty_form,
+      "continent_id",
+      "age",
+      "penalty_form"
+    ),
+    by = dplyr::join_by(continent_id, age),
+    relationship = "many-to-one"
+  ) |>
+  dplyr::relocate("penalty_form", .after = "age") |>
+  dplyr::arrange(
+    .data[["continent_id"]],
+    dplyr::desc(.data[["age"]]),
+    .data[["component"]]
+  )
+
+
+#----------------------------------------------------------#
+# 5. Save synthesis tables -----
 #----------------------------------------------------------#
 
 file_temporal_unit <-
@@ -593,6 +734,12 @@ file_temporal_coverage <-
   base::file.path(
     path_output_tables,
     stringr::str_glue("paleo_temporal_coverage_{tag_date}.csv")
+  )
+
+file_temporal_share_by_penalty <-
+  base::file.path(
+    path_output_tables,
+    stringr::str_glue("paleo_temporal_share_by_penalty_{tag_date}.csv")
   )
 
 # The published unit and coverage tables carry the category after the
@@ -651,6 +798,15 @@ readr::write_csv(
   file = file_temporal_coverage
 )
 
+readr::write_csv(
+  x = data_temporal_share_by_penalty,
+  file = file_temporal_share_by_penalty
+)
+
 base::message("Saved paleo temporal unit table: ", file_temporal_unit)
 base::message("Saved paleo temporal density: ", file_temporal_density)
 base::message("Saved paleo temporal coverage: ", file_temporal_coverage)
+base::message(
+  "Saved paleo temporal shares by penalty: ",
+  file_temporal_share_by_penalty
+)
