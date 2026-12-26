@@ -16,6 +16,8 @@ All three are written by `R/02_Main_analyses/04_Synthesis/_components/01_analyse
 
 On 2026-12-25 the three files were rebuilt as `Outputs/Tables/paleo_patterns_unit_2026-12-25.csv`, `Outputs/Tables/paleo_patterns_summary_2026-12-25.csv` and `Outputs/Data/data_anova_results_2026-12-25__1713041441a0a4082101c6fc21e0607f__.qs`. The units are the same. In the new files, 63 of the 68 models with a covariance penalty take their variance partition from a ridge refit (same penalty strength, `alpha_cov` 1 instead of 0.5; [#252]); the column `penalty_form` says which model a unit uses. The other five keep the half-lasso fit (`production_kept`) and are left out of the summary, which is computed per penalty form. The fitted and cross-validated performance of the ridge models is missing, because it was measured on the half-lasso fits; the files of 2026-12-18 still hold it.
 
+The figures of 2026-12-26 in `Outputs/Figures/Spatial/` (`paleo_spatial_association_atlas`, `paleo_spatial_association_summary`, `paleo_variance_partitioning` and `paleo_variance_partitioning_predictor_inclusive`) show these files. They hold genus and family models only and keep models without a covariance penalty apart from ridge models, because the biotic share depends on the penalty.
+
 ## Units in the results
 
 | Scale | Genus | Family |

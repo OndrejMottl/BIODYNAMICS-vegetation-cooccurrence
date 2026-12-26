@@ -17,7 +17,8 @@ Usage:
 
 Arguments:
 
-data_unit: Paleo spatial synthesis unit table.
+data_unit: Paleo spatial synthesis unit table. Its column
+          `penalty_form`, if present, is carried along.
 
 data_spatial_grid: Spatial-grid table containing unit bounds.
 

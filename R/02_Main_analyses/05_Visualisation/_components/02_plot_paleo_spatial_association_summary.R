@@ -11,7 +11,10 @@
 #----------------------------------------------------------#
 # Replaces the categorical waffle with a distribution-aware manuscript
 # figure. Every point is one fitted spatial unit; medians, interquartile
-# ranges, and eligible-unit counts summarize each tier and resolution.
+# ranges, and eligible-unit counts summarize each tier and resolution, in
+# separate panels for models without a covariance penalty and with a ridge
+# penalty, because the association share depends on the penalty. Units that
+# keep the half-lasso fit of production are left out.
 # Workflow contract:
 #   Run after paleo spatial synthesis publishes unit-level association data.
 #   Reads and validates plot-ready tables without opening target stores.
@@ -82,6 +85,7 @@ data_association_unit <-
     percentage_source_column = "R2_Nagelkerke_percentage",
     scale_source_to_percentage = FALSE
   ) |>
+  prepare_spatial_variance_penalty_panels() |>
   dplyr::filter(
     .data$component == "Associations",
     base::is.finite(.data$component_total_percentage)
@@ -185,7 +189,16 @@ fig_paleo_association_summary <-
   ) +
   ggplot2::labs(
     x = "Spatial tier",
-    y = "Variance attributed to associations"
+    y = "Variance attributed to associations",
+    caption = stringr::str_wrap(
+      string = stringr::str_c(
+        "Panels: covariance penalty of the model. Ridge shrinks ",
+        "associations, so shares are comparable within a panel, not ",
+        "between the two penalty forms. ",
+        "Bar and line: median and interquartile range."
+      ),
+      width = 130
+    )
   ) +
   build_manuscript_theme() +
   ggplot2::theme(

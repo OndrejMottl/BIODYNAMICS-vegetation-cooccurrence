@@ -35,7 +35,7 @@ flowchart TD
 | scientific_reference | 2 |
 | sensitivity | 7 |
 | supplementary_or_processing | 60 |
-| test | 605 |
+| test | 608 |
 
 ## Function capabilities
 
@@ -49,7 +49,7 @@ flowchart TD
 | Data/Traits | 58 |
 | Data_access/Files | 1 |
 | Data_access/Vegvault | 7 |
-| Modelling/Association | 52 |
+| Modelling/Association | 53 |
 | Modelling/Cross_validation | 156 |
 | Modelling/Decomposition | 19 |
 | Modelling/Evaluation | 19 |
@@ -71,7 +71,7 @@ flowchart TD
 | Visualisation/Manuscript | 10 |
 | Visualisation/Maps | 1 |
 | Visualisation/Networks | 1 |
-| Visualisation/Spatial_variance | 9 |
+| Visualisation/Spatial_variance | 10 |
 | Visualisation/Variance_components | 3 |
 
 ## Pipe-segment capability dependencies

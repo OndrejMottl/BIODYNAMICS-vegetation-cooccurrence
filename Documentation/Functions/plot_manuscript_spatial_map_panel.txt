@@ -5,7 +5,9 @@ Description:
      Draws one continent and spatial-tier map. Each spatial unit
      contains a horizontally ordered genus, family, and functional-type
      glyph so all taxonomic resolutions remain comparable without
-     separate map panels.
+     separate map panels. When the data hold the column `penalty_form`,
+     a white dot marks the models with a ridge refit and a white cross
+     those that keep the half-lasso fit of production.
 
 Usage:
 

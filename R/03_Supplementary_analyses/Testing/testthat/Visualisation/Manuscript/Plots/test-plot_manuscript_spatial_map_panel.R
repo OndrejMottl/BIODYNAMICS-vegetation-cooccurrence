@@ -70,6 +70,47 @@ testthat::test_that(
       base::nrow(res_plot[["layers"]][[4L]][["data"]]),
       2L
     )
+
+    # Ridge refits and kept half-lasso fits carry a mark of their own;
+    #   models without a covariance penalty carry none.
+    data_map_penalty <-
+      data_map |>
+      dplyr::mutate(
+        association_percentage = base::c(30, 20, 10),
+        availability_status = "available",
+        penalty_form = base::c("none", "ridge", "production_kept")
+      )
+
+    plot_penalty <-
+      plot_manuscript_spatial_map_panel(
+        data_map = data_map_penalty,
+        sf_world = sf_world,
+        continent_id = "europe",
+        scale_id = "local",
+        panel_label = "Europe | Local"
+      )
+    plot_no_penalty_column <-
+      plot_manuscript_spatial_map_panel(
+        data_map = dplyr::select(data_map_penalty, -"penalty_form"),
+        sf_world = sf_world,
+        continent_id = "europe",
+        scale_id = "local",
+        panel_label = "Europe | Local"
+      )
+
+    testthat::expect_identical(
+      base::length(plot_penalty[["layers"]]),
+      base::length(plot_no_penalty_column[["layers"]]) + 2L
+    )
+    testthat::expect_identical(
+      plot_penalty[["layers"]] |>
+        utils::tail(2L) |>
+        purrr::map_chr(
+          .f = ~ dplyr::pull(.x[["data"]], "penalty_form")
+        ) |>
+        base::unname(),
+      base::c("ridge", "production_kept")
+    )
   }
 )
 

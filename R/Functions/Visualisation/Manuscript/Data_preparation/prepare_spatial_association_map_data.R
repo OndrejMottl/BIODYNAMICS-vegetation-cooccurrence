@@ -2,7 +2,8 @@
 #' @description
 #' Completes paleo spatial synthesis results against the intended spatial grid
 #' and preparation inventory so unavailable models are not displayed as zero.
-#' @param data_unit Paleo spatial synthesis unit table.
+#' @param data_unit Paleo spatial synthesis unit table. Its column
+#' `penalty_form`, if present, is carried along.
 #' @param data_spatial_grid Spatial-grid table containing unit bounds.
 #' @param data_preparation_inventory Stage 02 preparation inventory.
 #' @param resolution_ids Character vector of resolution identifiers to include.
@@ -71,7 +72,8 @@ prepare_spatial_association_map_data <- function(
       "scale",
       "scale_id",
       "resolution_id",
-      association_percentage = "R2_Nagelkerke_percentage"
+      association_percentage = "R2_Nagelkerke_percentage",
+      dplyr::any_of("penalty_form")
     )
 
   if (

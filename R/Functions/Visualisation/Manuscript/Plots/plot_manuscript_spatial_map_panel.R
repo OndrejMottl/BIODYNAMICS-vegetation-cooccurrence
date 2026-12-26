@@ -3,6 +3,9 @@
 #' Draws one continent and spatial-tier map. Each spatial unit contains a
 #' horizontally ordered genus, family, and functional-type glyph so all
 #' taxonomic resolutions remain comparable without separate map panels.
+#' When the data hold the column `penalty_form`, a white dot marks the
+#' models with a ridge refit and a white cross those that keep the
+#' half-lasso fit of production.
 #' @param data_map Spatial association map data returned by
 #' [prepare_spatial_association_map_data()].
 #' @param sf_world World basemap as an sf object.
@@ -326,6 +329,47 @@ plot_manuscript_spatial_map_panel <- function(
         size = point_size * 0.45,
         stroke = 0.3,
         colour = "grey20"
+      )
+  }
+
+  if (
+    "penalty_form" %in% base::names(data_available)
+  ) {
+    # Marks only, without a legend: the penalty form is not a quantity of
+    #   the map, and the atlas explains the marks in its caption.
+    data_ridge <-
+      dplyr::filter(
+        data_available,
+        .data[["penalty_form"]] %in% "ridge"
+      )
+    data_production_kept <-
+      dplyr::filter(
+        data_available,
+        .data[["penalty_form"]] %in% "production_kept"
+      )
+
+    res_plot <-
+      res_plot +
+      ggplot2::geom_point(
+        data = data_ridge,
+        mapping = ggplot2::aes(
+          x = .data[["glyph_x"]],
+          y = .data[["glyph_y"]]
+        ),
+        shape = 16,
+        size = point_size * 0.35,
+        colour = "white"
+      ) +
+      ggplot2::geom_point(
+        data = data_production_kept,
+        mapping = ggplot2::aes(
+          x = .data[["glyph_x"]],
+          y = .data[["glyph_y"]]
+        ),
+        shape = 4,
+        size = point_size * 0.6,
+        stroke = 0.45,
+        colour = "white"
       )
   }
 

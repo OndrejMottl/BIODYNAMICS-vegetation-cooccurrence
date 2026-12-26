@@ -37,7 +37,8 @@ line) with its bootstrap band (darker grey).
   vec_facet_labels = NULL,
   separation_divisor = 1,
   separation_label = "Separation",
-  base_size = 9
+  base_size = 9,
+  data_curve_secondary = NULL
 )
 </code></pre>
 
@@ -86,7 +87,21 @@ columns 'separation_mid', 'null_mean', 'null_upr_95' and
 <p>Positive number. The base font size in points, passed to
 [build_manuscript_theme()].</p>
 </td></tr>
+<tr><td><code id="data_curve_secondary">data_curve_secondary</code></td>
+<td>
+<p>'NULL' (default), or a second curve with the columns 'separation',
+'similarity_fitted' and 'facet_column', drawn as a dotted black line
+without a band (for example the decay before a correction).</p>
+</td></tr>
 </table>
+
+
+<h3>Details</h3>
+
+<p>The legend names the penalised models &quot;ridge&quot;, because in the
+association records every model with a covariance penalty that enters a
+comparison is a ridge refit.
+</p>
 
 
 <h3>Value</h3>

@@ -16,7 +16,29 @@ The tables in `Outputs/Tables/` are written by `R/02_Main_analyses/04_Synthesis/
 
 ## Tables of 2026-12-25 replace the tables above
 
-On 2026-12-25 the unit, density and coverage tables were rebuilt as `Outputs/Tables/paleo_temporal_{patterns_unit,density,coverage}_2026-12-25.csv`. In them, the 43 slices with a covariance penalty take their variance partition from a ridge refit (same penalty strength, `alpha_cov` 1 instead of 0.5; [#252]), and the column `penalty_form` of the unit table says which model a slice uses. The shares given under "Caveat: biotic share and regularisation" below describe the half-lasso fits of 2026-12-17. `Outputs/Tables/paleo_temporal_share_by_penalty_2026-12-25.csv` gives the shares of every slice with ridge, without a covariance penalty and with the half-lasso. With ridge, the biotic share is 23–30% in Europe from 16 to 12.5 ka (37% at 0 ka), 25–38% in North America from 19.5 to 12.5 ka (36% at 0 ka) and 18–21% in Northern Asia. The step near 12 ka is smaller but remains, and it disappears when no slice has a covariance penalty, so the caveat still holds. The trajectory figure and its plot tables still show the fits of 2026-12-17.
+On 2026-12-25 the unit, density and coverage tables were rebuilt as `Outputs/Tables/paleo_temporal_{patterns_unit,density,coverage}_2026-12-25.csv`. In them, the 43 slices with a covariance penalty take their variance partition from a ridge refit (same penalty strength, `alpha_cov` 1 instead of 0.5; [#252]), and the column `penalty_form` of the unit table says which model a slice uses. The shares given under "Caveat: biotic share and regularisation" below describe the half-lasso fits of 2026-12-17. `Outputs/Tables/paleo_temporal_share_by_penalty_2026-12-25.csv` gives the shares of every slice with ridge, without a covariance penalty and with the half-lasso. With ridge, the biotic share is 23–30% in Europe from 16 to 12.5 ka (37% at 0 ka), 25–38% in North America from 19.5 to 12.5 ka (36% at 0 ka) and 18–21% in Northern Asia. The step near 12 ka is smaller but remains, and it disappears when no slice has a covariance penalty, so the caveat still holds. The trajectory figure of 2026-12-26 (`Outputs/Figures/Temporal_continents/paleo_temporal_trajectories_predictor_inclusive_2026-12-26.png`) shows these shares: the ridge slices are shaded and the lines are broken where the penalty form changes.
+
+## Association decay of 2026-12-26 replaces the decay of 2026-12-19
+
+The decay of the similarity of residual association matrices with the lag between time slices was rebuilt on 2026-12-26 from the association records of 2026-12-25 (`Outputs/Tables/paleo_temporal_association_*_2026-12-26.csv`), and its correction for the reproducibility ceiling was extended to all fitted slices (`Outputs/Tables/paleo_association_ceiling_corrected_*_2026-12-26.csv`). These tables replace those of 2026-12-19 to 2026-12-21, in which the 25 slices with a covariance penalty had nearly empty matrices.
+
+- **Main result:** all fitted slices, ceiling-corrected (`slice_set` = `all_fitted`, `similarity_scale` = `ceiling_corrected`).
+- **Sensitivity analysis:** the slices without a covariance penalty (`unpenalised`). Their values are identical to those of 2026-12-19 and 2026-12-21.
+
+Half-life in years with its 95% bootstrap interval, `union_zero` similarity:
+
+| Slices | Europe | North America |
+| --- | --- | --- |
+| All fitted, ceiling-corrected (main) | 3791 (2556–7034) | 10,481 (5196–77,610), not identifiable |
+| All fitted, uncorrected | 3835 (2586–7187) | 10,736 (5166–81,329), not identifiable |
+| Without a covariance penalty, ceiling-corrected | 5544 (3132–13,669) | 26,583 (2428–338,517), not identifiable |
+| All fitted with the half-lasso fits (2026-12-19), uncorrected; replaced | 5293 (3213–33,769) | 9083 (3584–131,583), not identifiable |
+
+Three limits apply to the main result:
+
+- **Penalty form and age are tied.** The ridge slices are those from 12.5 ka on (to 16 ka in Europe and 19.5 ka in North America) and 0 ka, so pairs with one ridge slice have longer lags. In North America, pairs of two slices without a penalty are more similar than pairs of two ridge slices also at the same lag, by 0.30 (95% bootstrap interval 0.20 to 0.38; `shared` similarity, sensitivity model in the covariate table). In Europe that difference is 0.01 (-0.20 to 0.11).
+- **Only part of this gap is an effect of the penalty.** In the recovery analysis of 2026-12-22 the same slices were also refitted without a penalty (`Outputs/Tables/paleo_association_recovery_temporal_pairs_2026-12-22.csv`). At lags of 2 to 6 kyr in North America, the mean `shared` similarity is 0.72 for pairs of two slices without a penalty; for pairs of two refitted slices it is 0.33 with ridge and 0.42 without a penalty. The rest of the gap remains without any penalty; it may come from the period or from the smaller number of sites and taxa in these slices, which this comparison does not separate.
+- **The half-life in North America is not identifiable** in any slice set, because the fitted lags span fewer than two half-lives.
 
 ## These files replace the October 2026 temporal products
 

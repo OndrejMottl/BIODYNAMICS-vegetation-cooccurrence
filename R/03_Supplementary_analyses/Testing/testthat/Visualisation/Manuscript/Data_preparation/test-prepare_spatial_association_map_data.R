@@ -72,6 +72,22 @@ testthat::test_that(
       dplyr::pull(res, .data$glyph_y),
       base::c(40.5, 41.5, 42.5, 43.5)
     )
+
+    # The penalty form is carried along when the unit table has it.
+    testthat::expect_false("penalty_form" %in% base::names(res))
+
+    res_penalty <-
+      prepare_spatial_association_map_data(
+        data_unit = dplyr::mutate(data_unit, penalty_form = "ridge"),
+        data_spatial_grid = data_grid,
+        data_preparation_inventory = data_inventory,
+        resolution_ids = "genus"
+      )
+
+    testthat::expect_identical(
+      dplyr::pull(res_penalty, "penalty_form"),
+      base::c("ridge", NA_character_, NA_character_, NA_character_)
+    )
   }
 )
 

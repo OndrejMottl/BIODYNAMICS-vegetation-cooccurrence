@@ -12,6 +12,10 @@
 #' A table from [predict_association_decay()] with the columns
 #' `separation`, `similarity_fitted`, `lwr_95`, `upr_95` and
 #' `facet_column` (may have zero rows).
+#' @param data_curve_secondary
+#' `NULL` (default), or a second curve with the columns `separation`,
+#' `similarity_fitted` and `facet_column`, drawn as a dotted black line
+#' without a band (for example the decay before a correction).
 #' @param data_null_by_separation
 #' A table from [summarise_association_null_by_separation()] with the
 #' columns `separation_mid`, `null_mean`, `null_upr_95` and
@@ -34,6 +38,10 @@
 #' covariance penalty class, with the colours of
 #' `build_manuscript_palette(domain = "covariance_penalty")`, and the
 #' shared manuscript theme.
+#' @details
+#' The legend names the penalised models "ridge", because in the
+#' association records every model with a covariance penalty that enters a
+#' comparison is a ridge refit.
 #' @seealso [plot_association_exceedance()]
 #' @examples
 #' \dontrun{
@@ -55,7 +63,8 @@ plot_association_decay <- function(
   vec_facet_labels = NULL,
   separation_divisor = 1,
   separation_label = "Separation",
-  base_size = 9
+  base_size = 9,
+  data_curve_secondary = NULL
 ) {
   assertthat::assert_that(
     base::is.character(facet_column) && base::length(facet_column) == 1L,
@@ -122,14 +131,26 @@ plot_association_decay <- function(
     msg = "`separation_divisor` must be one positive number."
   )
 
+  assertthat::assert_that(
+    base::is.null(data_curve_secondary) ||
+      base::all(
+        base::c("separation", "similarity_fitted", facet_column) %in%
+          base::colnames(data_curve_secondary)
+      ),
+    msg = stringr::str_c(
+      "`data_curve_secondary` must be NULL or hold `separation`, ",
+      "`similarity_fitted` and the facet column."
+    )
+  )
+
   vec_penalty_colours <-
     build_manuscript_palette(domain = "covariance_penalty")
 
   vec_penalty_labels <-
     base::c(
-      both_unpenalised = "Neither model penalised",
-      mixed = "One model penalised",
-      both_penalised = "Both models penalised"
+      both_unpenalised = "Neither model ridge",
+      mixed = "One model ridge",
+      both_penalised = "Both models ridge"
     )
 
   vec_penalty_shapes <-
@@ -255,6 +276,28 @@ plot_association_decay <- function(
       size = 0.9,
       alpha = 0.7
     )
+
+  if (
+    !base::is.null(data_curve_secondary)
+  ) {
+    res <-
+      res +
+      ggplot2::geom_line(
+        data = dplyr::mutate(
+          data_curve_secondary,
+          separation_axis = .data[["separation"]] / separation_divisor
+        ),
+        mapping = ggplot2::aes(
+          x = .data[["separation_axis"]],
+          y = .data[["similarity_fitted"]]
+        ),
+        inherit.aes = FALSE,
+        colour = "black",
+        linetype = "dotted",
+        linewidth = 0.6,
+        na.rm = TRUE
+      )
+  }
 
   return(res)
 }

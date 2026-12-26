@@ -19,7 +19,7 @@ Status: active sensitivity workflow for the Round 1 results skeleton.
 Supported entry points:
 
 - `run_association_ceiling.R` runs the refits, with the stage as its argument: `manifest` (default, fits nothing), `smoke` (one European slice) or `full` (about 130 GPU fits, about 2 h).
-- `analyse_association_ceiling.R` writes the tables and figures from the full store, and the ceiling-corrected temporal half-life.
+- `analyse_association_ceiling.R` writes the tables and figures from the full store, and the ceiling-corrected temporal half-life. Run it after the stage 04 decay component `06_analyse_paleo_temporal_association_decay.R`, whose latest tables it reads, and before the figures of stage 05, which draw the corrected decay.
 
 Run from the repository root with the pinned R:
 
@@ -56,12 +56,13 @@ The paper-level verdict is the pooled ceiling of each continent: the median of a
 | 0.65–0.85 | `usable` | Ceiling correction is mandatory and every claim is relative to the ceiling. |
 | ≤ 0.65 | `noise_dominated` | The decay paper is not supported. |
 
-The penalised slices have near-identity matrices ([#238]). Their ceiling is a labelled contrast, not part of the verdict.
+The penalised contrast measures the half-lasso fits of production, whose matrices are nearly empty ([#238]). Its ceiling is a labelled contrast, not part of the verdict, and is not used for the correction: the association records replace these fits with ridge refits ([#252]).
 
-`analyse_association_ceiling.R` writes `Outputs/Tables/paleo_association_ceiling_*_<date>.csv` and figures in `Outputs/Figures/Association_ceiling/`. The ceiling-corrected decay applies only to the slices without a covariance penalty, and only to the `union_zero` and `shared` statistics, which have a measured ceiling:
+`analyse_association_ceiling.R` writes `Outputs/Tables/paleo_association_ceiling_*_<date>.csv` and figures in `Outputs/Figures/Association_ceiling/`. The ceiling-corrected decay is fitted for two slice sets (column `slice_set`): all fitted slices (`all_fitted`, the main result) and the slices without a covariance penalty (`unpenalised`). It applies only to the `union_zero` and `shared` statistics, which have a measured ceiling:
 
 - Each pair is divided by the square root of the product of its two ceilings.
-- Ceilings of slices that were not replicated are interpolated linearly in log(site count) between the replicated slices of the continent, and held at the nearest measured value outside that range.
+- Ceilings of slices without a covariance penalty that were not replicated are interpolated linearly in log(site count) between the replicated slices of the continent, and held at the nearest measured value outside that range.
+- Every ridge slice takes the ceiling measured on its own ridge refits (store `Data/targets/paleo_penalised_ridge`, up to ten seeds per slice) and does not enter that interpolation, because reproducibility depends on the penalty.
 - Ceiling uncertainty is reported as a range but not propagated.
 
 ## Regeneration and retirement
@@ -74,3 +75,4 @@ Rerun the full stage only when the production models of the listed slices or uni
 [#184]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/184
 [#186]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/186
 [#238]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/238
+[#252]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/252

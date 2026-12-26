@@ -1,0 +1,73 @@
+Compute Ceiling-Corrected Similarities With Ridge Slices
+
+Description:
+
+     Applies the correction for attenuation to slice pairs of which
+     some slices are represented by a ridge refit. Slices without a
+     covariance penalty and ridge slices keep separate reproducibility
+     ceilings: the reproducibility of a matrix depends on the penalty,
+     so a ceiling is never interpolated from one kind of slice to the
+     other.
+
+Usage:
+
+     compute_association_ridge_ceiling_correction(
+       data_pairs,
+       data_ceiling_unpenalised,
+       data_ceiling_ridge,
+       verbose = TRUE
+     )
+
+Arguments:
+
+data_pairs: A data frame of slice pairs with `continent_id`, `method`,
+          `age_1`, `age_2`, `n_sites_1`, `n_sites_2`, `lambda_cov_1`,
+          `lambda_cov_2` and `similarity`. A slice with `lambda_cov`
+          above 0 is a ridge slice.
+
+data_ceiling_unpenalised: A data frame of ceilings measured on slices
+          without a covariance penalty, with `continent_id`, `method`,
+          `age` and `ceiling`; at least one slice per `continent_id`
+          and `method` of `data_pairs`.
+
+data_ceiling_ridge: A data frame of ceilings measured on ridge refits,
+          with the same columns. Every ridge slice of `data_pairs`
+          needs a ceiling of its own.
+
+ verbose: Logical. Passed to
+          [compute_association_ceiling_correction()]. If `TRUE`
+          (default), it warns about ceilings that are left out.
+
+Details:
+
+     The ceilings of the slices without a covariance penalty are
+     resolved by [compute_association_ceiling_correction()] on the
+     pairs of two such slices: measured, interpolated in log(site
+     count) or held constant. A pair of two such slices is therefore
+     corrected exactly as in a set without ridge slices. The function
+     stops when a slice has no ceiling: a ridge slice that was not
+     measured, or a slice without a covariance penalty that is in no
+     pair with another one.
+
+Value:
+
+     `data_pairs`, in the same row order, with the columns added by
+     [compute_association_ceiling_correction()]: `ceiling_1`,
+     `ceiling_2`, `ceiling_source_1`, `ceiling_source_2` and
+     `similarity_corrected` (`similarity / sqrt(ceiling_1 *
+     ceiling_2)`). The source of a ridge slice is always `"measured"`.
+
+See Also:
+
+     [compute_association_ceiling_correction()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_ridge_ceiling_correction(
+       data_pairs = data_temporal_pairs,
+       data_ceiling_unpenalised = data_ceiling_unpenalised,
+       data_ceiling_ridge = data_ceiling_ridge
+     )
+     ## End(Not run)
