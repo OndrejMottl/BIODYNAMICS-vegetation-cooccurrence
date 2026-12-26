@@ -56,7 +56,8 @@ never interpolated from one kind of slice to the other.
 <td>
 <p>A data frame of ceilings measured on slices without a covariance
 penalty, with 'continent_id', 'method', 'age' and 'ceiling'; at least
-one slice per 'continent_id' and 'method' of 'data_pairs'.</p>
+one slice per 'continent_id' and 'method' with a pair of two such
+slices.</p>
 </td></tr>
 <tr><td><code id="data_ceiling_ridge">data_ceiling_ridge</code></td>
 <td>

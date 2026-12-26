@@ -399,14 +399,14 @@ data_corrected_decay_curve <-
 # 3. Sensitivity of the main result to the penalty form -----
 #----------------------------------------------------------#
 
-# Exploratory; both tables support the limits stated in the results note.
+# Exploratory; the tables support the limits stated in the results note.
 #   A pair is grouped by how many of its two slices are ridge slices.
 
 # Similarity at comparable lags, with the ridge slices refitted with ridge
 #   or without a penalty (both variants of the recovery analysis). The
 #   group of a pair is that of the ridge variant in both.
 vec_similarity_lag_range <-
-  base::c(2000, 6000)
+  purrr::chuck(config_association_ceiling_analysis, "penalty_form_lag_range")
 
 data_recovery_pairs <-
   resolve_latest_dated_file_path(
@@ -415,6 +415,42 @@ data_recovery_pairs <-
     file_extension = "csv"
   ) |>
   readr::read_csv(show_col_types = FALSE)
+
+# The ridge variant of the recovery analysis must hold the pairs of the
+#   main result; otherwise it was run on older records.
+data_recovery_check <-
+  data_pairs_corrected |>
+  dplyr::filter(.data[["slice_set"]] == "all_fitted") |>
+  dplyr::select("pair_id", "method", "similarity_corrected") |>
+  dplyr::left_join(
+    data_recovery_pairs |>
+      dplyr::filter(.data[["slice_set"]] == "ridge") |>
+      dplyr::select(
+        "pair_id",
+        "method",
+        similarity_recovery = "similarity_corrected"
+      ),
+    by = dplyr::join_by("pair_id", "method"),
+    relationship = "one-to-one"
+  ) |>
+  dplyr::mutate(
+    flag_same = dplyr::near(
+      .data[["similarity_corrected"]],
+      .data[["similarity_recovery"]]
+    )
+  )
+
+if (
+  !base::all(dplyr::pull(data_recovery_check, "flag_same") %in% TRUE)
+) {
+  cli::cli_abort(
+    c(
+      "The pairs of the recovery analysis differ from the current pairs.",
+      "i" = "Rerun {.file analyse_association_recovery.R} on the current
+      records."
+    )
+  )
+}
 
 data_penalty_form_similarity <-
   data_recovery_pairs |>
@@ -458,6 +494,68 @@ data_penalty_form_similarity <-
     .data[["covariance_penalty_class"]],
     .data[["refit_variant"]]
   )
+
+# The sensitivity covariate model of synthesis component 06 (all lags;
+#   lag, sites, shared taxa, turnover for union_zero, penalty class and
+#   data coverage), fitted to the corrected similarities. The baseline of
+#   the penalty class is the pair of two ridge slices.
+vec_penalty_form_terms <-
+  base::c("covariance_penalty_class", "flag_low_coverage_in_pair")
+
+data_penalty_form_covariates <-
+  data_pairs_corrected |>
+  dplyr::filter(.data[["slice_set"]] == "all_fitted") |>
+  dplyr::mutate(similarity = .data[["similarity_corrected"]]) |>
+  tidyr::nest(data_pairs = -base::c("continent_id", "method")) |>
+  dplyr::mutate(
+    data_covariates = purrr::map2(
+      .x = .data[["data_pairs"]],
+      .y = .data[["method"]],
+      .f = ~ {
+        data_bootstrap <-
+          compute_association_bootstrap(
+            data_pairs = .x,
+            fit_function = fit_association_covariate_model,
+            n_bootstrap = purrr::chuck(list_decay_settings, "n_bootstrap"),
+            seed = purrr::chuck(list_decay_settings, "seed"),
+            flag_turnover_share = .y == "union_zero",
+            vec_extra_terms = vec_penalty_form_terms,
+            min_separation = 0
+          ) |>
+          dplyr::filter(.data[["term_status"]] == "estimated") |>
+          dplyr::summarise(
+            n_bootstrap_estimated = dplyr::n(),
+            lwr_95_bootstrap = stats::quantile(
+              x = .data[["estimate"]],
+              probs = 0.025,
+              names = FALSE
+            ),
+            upr_95_bootstrap = stats::quantile(
+              x = .data[["estimate"]],
+              probs = 0.975,
+              names = FALSE
+            ),
+            .by = "term"
+          )
+
+        fit_association_covariate_model(
+          data_pairs = .x,
+          flag_turnover_share = .y == "union_zero",
+          vec_extra_terms = vec_penalty_form_terms,
+          min_separation = 0
+        ) |>
+          dplyr::select("term", "estimate", "r_squared", "n_pairs") |>
+          dplyr::left_join(
+            data_bootstrap,
+            by = dplyr::join_by("term"),
+            relationship = "one-to-one"
+          )
+      }
+    )
+  ) |>
+  dplyr::select("continent_id", "method", "data_covariates") |>
+  tidyr::unnest(cols = "data_covariates") |>
+  dplyr::mutate(similarity_scale = "ceiling_corrected", .after = "method")
 
 # The corrected decay of all fitted slices without the pairs of one ridge
 #   slice and one slice without a penalty.
@@ -540,6 +638,7 @@ list_output_tables <-
     paleo_association_ceiling_corrected_decay_curve =
       data_corrected_decay_curve,
     paleo_association_penalty_form_similarity = data_penalty_form_similarity,
+    paleo_association_penalty_form_covariates = data_penalty_form_covariates,
     paleo_association_penalty_form_decay = data_penalty_form_decay
   )
 

@@ -41,6 +41,13 @@ The production stores of the fossil temporal (Europe, North America) and spatial
 
 The full run needs the GPU and the `{sjSDM}` Python environment, and the go-ahead of the project lead.
 
+`analyse_association_ceiling.R` needs no GPU. Besides the refit store of this workflow and the latest tables of the stage 04 decay component, it reads:
+
+- the store `Data/targets/paleo_penalised_ridge` (last component of stage 03), for the ceilings of the ridge slices;
+- `Outputs/Tables/paleo_association_recovery_temporal_pairs_<date>.csv` (`analyse_association_recovery.R` in the folder `Association_recovery`), for the comparison of penalty forms. The script stops when these pairs differ from the current ones.
+
+Its settings are in the block `association_ceiling_analysis` of the same profiles.
+
 ## Outputs and interpretation
 
 The store `Data/targets/paleo_association_ceiling/pipeline_paleo_association_ceiling` holds every refit as a record (residual correlation matrix, taxa, regularisation, convergence and fit time), the pairwise similarities, and three summaries:
@@ -65,9 +72,10 @@ The penalised contrast measures the half-lasso fits of production, whose matrice
 - Every ridge slice takes the ceiling measured on its own ridge refits (store `Data/targets/paleo_penalised_ridge`, up to ten seeds per slice) and does not enter that interpolation, because reproducibility depends on the penalty.
 - Ceiling uncertainty is reported as a range but not propagated.
 
-Two exploratory tables show how the main result depends on the penalty form:
+Three exploratory tables show how the main result depends on the penalty form:
 
 - `paleo_association_penalty_form_similarity_<date>.csv`: mean similarity at lags of 2 to 6 kyr by the number of ridge slices in the pair, with those slices refitted with ridge or without a penalty (read from the pairs of the recovery analysis);
+- `paleo_association_penalty_form_covariates_<date>.csv`: the sensitivity covariate model of the stage 04 decay component (lag, sites, shared taxa, penalty class, data coverage), fitted to the corrected similarities; the baseline of the penalty class is the pair of two ridge slices;
 - `paleo_association_penalty_form_decay_<date>.csv`: the corrected decay of all fitted slices without the pairs of one ridge slice and one slice without a penalty.
 
 ## Regeneration and retirement

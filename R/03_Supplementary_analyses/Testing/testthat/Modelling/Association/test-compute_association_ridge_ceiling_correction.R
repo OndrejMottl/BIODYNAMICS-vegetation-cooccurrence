@@ -91,6 +91,83 @@ testthat::test_that(
 )
 
 testthat::test_that(
+  "compute_association_ridge_ceiling_correction() works with ridge only",
+  {
+    list_fixture <-
+      build_association_ridge_ceiling_fixture()
+
+    # Two ridge slices, both measured; no pair needs an interpolation.
+    data_pairs_ridge <-
+      purrr::chuck(list_fixture, "data_pairs") |>
+      dplyr::slice(3L) |>
+      dplyr::mutate(age_2 = 15000, lambda_cov_2 = 0.1)
+
+    res <-
+      compute_association_ridge_ceiling_correction(
+        data_pairs = data_pairs_ridge,
+        data_ceiling_unpenalised = purrr::chuck(
+          list_fixture,
+          "data_ceiling_unpenalised"
+        ),
+        data_ceiling_ridge = tibble::tibble(
+          continent_id = "europe",
+          method = "union_zero",
+          age = base::c(14000, 15000),
+          ceiling = base::c(0.5, 0.8)
+        )
+      )
+
+    testthat::expect_equal(dplyr::pull(res, "ceiling_1"), 0.5)
+    testthat::expect_equal(dplyr::pull(res, "ceiling_2"), 0.8)
+    testthat::expect_identical(
+      dplyr::pull(res, "ceiling_source_2"),
+      "measured"
+    )
+    testthat::expect_equal(
+      dplyr::pull(res, "similarity_corrected"),
+      dplyr::pull(data_pairs_ridge, "similarity") / base::sqrt(0.5 * 0.8)
+    )
+  }
+)
+
+testthat::test_that(
+  "compute_association_ridge_ceiling_correction() warns when verbose",
+  {
+    list_fixture <-
+      build_association_ridge_ceiling_fixture()
+
+    # The slice at 9000 has no converged seed pair.
+    data_ceiling_missing <-
+      purrr::chuck(list_fixture, "data_ceiling_unpenalised") |>
+      dplyr::bind_rows(
+        tibble::tibble(
+          continent_id = "europe",
+          method = "union_zero",
+          age = 9000,
+          ceiling = NA_real_
+        )
+      )
+
+    testthat::expect_warning(
+      compute_association_ridge_ceiling_correction(
+        data_pairs = purrr::chuck(list_fixture, "data_pairs"),
+        data_ceiling_unpenalised = data_ceiling_missing,
+        data_ceiling_ridge = purrr::chuck(list_fixture, "data_ceiling_ridge")
+      ),
+      regexp = "left out"
+    )
+    testthat::expect_no_warning(
+      compute_association_ridge_ceiling_correction(
+        data_pairs = purrr::chuck(list_fixture, "data_pairs"),
+        data_ceiling_unpenalised = data_ceiling_missing,
+        data_ceiling_ridge = purrr::chuck(list_fixture, "data_ceiling_ridge"),
+        verbose = FALSE
+      )
+    )
+  }
+)
+
+testthat::test_that(
   "compute_association_ridge_ceiling_correction() stops without a ceiling",
   {
     list_fixture <-

@@ -12,7 +12,8 @@
 #' @param data_ceiling_unpenalised
 #' A data frame of ceilings measured on slices without a covariance
 #' penalty, with `continent_id`, `method`, `age` and `ceiling`; at least
-#' one slice per `continent_id` and `method` of `data_pairs`.
+#' one slice per `continent_id` and `method` with a pair of two such
+#' slices.
 #' @param data_ceiling_ridge
 #' A data frame of ceilings measured on ridge refits, with the same
 #' columns. Every ridge slice of `data_pairs` needs a ceiling of its own.
@@ -106,16 +107,33 @@ compute_association_ridge_ceiling_correction <- function(
     msg = "`verbose` must be TRUE or FALSE."
   )
 
-  data_corrected_unpenalised <-
+  data_pairs_unpenalised <-
     data_pairs |>
     dplyr::filter(
       .data[["lambda_cov_1"]] == 0,
       .data[["lambda_cov_2"]] == 0
-    ) |>
-    compute_association_ceiling_correction(
-      data_ceiling_slices = data_ceiling_unpenalised,
-      verbose = verbose
     )
+
+  # Without such a pair there is nothing to interpolate, and the table of
+  #   resolved ceilings stays empty.
+  data_corrected_unpenalised <-
+    if (
+      base::nrow(data_pairs_unpenalised) > 0L
+    ) {
+      compute_association_ceiling_correction(
+        data_pairs = data_pairs_unpenalised,
+        data_ceiling_slices = data_ceiling_unpenalised,
+        verbose = verbose
+      )
+    } else {
+      dplyr::mutate(
+        data_pairs_unpenalised,
+        ceiling_1 = base::numeric(),
+        ceiling_2 = base::numeric(),
+        ceiling_source_1 = base::character(),
+        ceiling_source_2 = base::character()
+      )
+    }
 
   # One ceiling per slice: resolved among the slices without a penalty,
   #   or measured on the ridge refit itself.

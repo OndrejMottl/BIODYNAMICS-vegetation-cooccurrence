@@ -28,7 +28,7 @@ data_pairs: A data frame of slice pairs with `continent_id`, `method`,
 data_ceiling_unpenalised: A data frame of ceilings measured on slices
           without a covariance penalty, with `continent_id`, `method`,
           `age` and `ceiling`; at least one slice per `continent_id`
-          and `method` of `data_pairs`.
+          and `method` with a pair of two such slices.
 
 data_ceiling_ridge: A data frame of ceilings measured on ridge refits,
           with the same columns. Every ridge slice of `data_pairs`

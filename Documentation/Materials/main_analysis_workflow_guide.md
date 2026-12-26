@@ -44,7 +44,7 @@ Rscript R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ceiling/an
 Rscript R/02_Main_analyses/05_Visualisation/01_run_visualisation.R
 ```
 
-The ceiling script between stages 04 and 05 corrects the temporal decay for the reproducibility of the association matrices, which is the main decay result and is drawn in stage 05. It needs its finished refit store (`run_association_ceiling.R` in the same folder) and belongs to the supplementary analyses only by its location.
+The ceiling script between stages 04 and 05 corrects the temporal decay for the reproducibility of the association matrices, which is the main decay result and is drawn in stage 05. It needs its finished refit store (`run_association_ceiling.R` in the same folder), the ridge store of stage 03 and the pair table of the recovery analysis (`analyse_association_recovery.R` in the folder `Association_recovery`), and belongs to the supplementary analyses only by its location.
 
 Each master script starts its components sequentially in fresh R subprocesses. Scripts in `_components/` are recovery and selective-rerun entry points, not additional mandatory stages.
 
