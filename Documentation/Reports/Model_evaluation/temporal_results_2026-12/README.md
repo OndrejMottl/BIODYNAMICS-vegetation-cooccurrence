@@ -14,6 +14,10 @@ This note records decisions about the fossil temporal results of 2026-12-17 that
 
 The tables in `Outputs/Tables/` are written by `R/02_Main_analyses/04_Synthesis/_components/04_analyse_paleo_temporal_patterns.R`, which only reads the model stores. The figure and its plot tables are written by `R/02_Main_analyses/05_Visualisation/_components/07_plot_paleo_temporal_trajectories.R`, which reads the latest dated tables in `Outputs/Tables/`. The unit and density tables record the selected regularisation candidate of each slice in the column `candidate_id`.
 
+## Tables of 2026-12-25 replace the tables above
+
+On 2026-12-25 the unit, density and coverage tables were rebuilt as `Outputs/Tables/paleo_temporal_{patterns_unit,density,coverage}_2026-12-25.csv`. In them, the 43 slices with a covariance penalty take their variance partition from a ridge refit (same penalty strength, `alpha_cov` 1 instead of 0.5; [#252]), and the column `penalty_form` of the unit table says which model a slice uses. The shares given under "Caveat: biotic share and regularisation" below describe the half-lasso fits of 2026-12-17. `Outputs/Tables/paleo_temporal_share_by_penalty_2026-12-25.csv` gives the shares of every slice with ridge, without a covariance penalty and with the half-lasso. With ridge, the biotic share is 23–30% in Europe from 16 to 12.5 ka (37% at 0 ka), 25–38% in North America from 19.5 to 12.5 ka (36% at 0 ka) and 18–21% in Northern Asia. The step near 12 ka is smaller but remains, and it disappears when no slice has a covariance penalty, so the caveat still holds. The trajectory figure and its plot tables still show the fits of 2026-12-17.
+
 ## These files replace the October 2026 temporal products
 
 The 2026-12-17 tables and figure replace the temporal products dated 2026-10-22 (`paleo_temporal_*_2026-10-22.csv` and the trajectory figure of that date). The October files came from the June 2026 fits, which used no regularisation penalties and an older VegVault version. They stay in `Outputs/` as a record and should not be used for the manuscript.
@@ -51,3 +55,4 @@ All Northern Asia slices use the penalised `candidate_008`, borrowed from North 
 [#207]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/207
 [#231]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/pull/231
 [#238]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/238
+[#252]: https://github.com/OndrejMottl/BIODYNAMICS-vegetation-cooccurrence/issues/252

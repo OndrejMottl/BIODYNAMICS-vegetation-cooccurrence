@@ -287,6 +287,19 @@ testthat::test_that(
       regexp = "data_records"
     )
 
+    testthat::expect_error(
+      build_association_ridge_record_set(
+        data_records = data_records,
+        data_penalty_form = dplyr::select(
+          data_penalty_form,
+          -"penalty_form_reason"
+        ),
+        data_ridge_refits = data_ridge_refits,
+        path_ridge_store = "Data/targets/ridge"
+      ),
+      regexp = "data_penalty_form"
+    )
+
     # Every fitted record needs a penalty form.
     testthat::expect_error(
       build_association_ridge_record_set(

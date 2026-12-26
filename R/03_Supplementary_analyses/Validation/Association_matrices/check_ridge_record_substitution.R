@@ -231,7 +231,7 @@ vec_flag_matrix_same <-
 #----------------------------------------------------------#
 
 # Every numeric value of the two unit tables in long format, by model.
-data_values <-
+list_values <-
   base::list(
     spatial_new = data_spatial,
     spatial_production = data_spatial_production
@@ -280,12 +280,12 @@ data_values <-
 data_values_compared <-
   dplyr::full_join(
     dplyr::bind_rows(
-      purrr::chuck(data_values, "spatial_new"),
-      purrr::chuck(data_values, "temporal_new")
+      purrr::chuck(list_values, "spatial_new"),
+      purrr::chuck(list_values, "temporal_new")
     ),
     dplyr::bind_rows(
-      purrr::chuck(data_values, "spatial_production"),
-      purrr::chuck(data_values, "temporal_production")
+      purrr::chuck(list_values, "spatial_production"),
+      purrr::chuck(list_values, "temporal_production")
     ),
     by = dplyr::join_by(record_id, series, measure),
     suffix = base::c("_new", "_production"),
