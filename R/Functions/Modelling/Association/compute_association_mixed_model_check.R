@@ -80,26 +80,11 @@ compute_association_mixed_model_check <- function(
             mat_site_group[, .y] == .x
 
           mat_flag_taxa <-
-            list_slices |>
-            purrr::map(
-              .f = ~ {
-                mat_group <-
-                  purrr::chuck(.x, "mat_presence")[
-                    vec_flag_group[purrr::chuck(.x, "vec_site_index")], ,
-                    drop = FALSE
-                  ]
-
-                vec_n_presences <-
-                  base::colSums(mat_group)
-
-                base::pmin(
-                  vec_n_presences,
-                  base::nrow(mat_group) - vec_n_presences
-                ) >=
-                  min_n_minority
-              }
-            ) |>
-            base::do.call(what = base::cbind)
+            compute_presence_taxon_flags(
+              list_slices = list_slices,
+              vec_flag_sites = vec_flag_group,
+              min_n_minority = min_n_minority
+            )
 
           compute_presence_slice_matrix(
             list_slices = list_slices,

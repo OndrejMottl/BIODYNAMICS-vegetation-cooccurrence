@@ -38,12 +38,9 @@ testthat::test_that(
       withr::local_tempfile(fileext = ".png")
 
     testthat::expect_no_error(
-      ggplot2::ggsave(
-        filename = path_figure,
-        plot = res,
-        width = 6,
-        height = 4,
-        dpi = 50
+      ggview::save_ggplot(
+        plot = res + ggview::canvas(width = 6, height = 4, dpi = 50),
+        file = path_figure
       )
     )
     testthat::expect_true(base::file.exists(path_figure))

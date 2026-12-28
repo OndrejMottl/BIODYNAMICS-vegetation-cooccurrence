@@ -23,7 +23,9 @@
 #' The associations are the fast stand-in
 #' [compute_presence_residual_correlation()], not fitted models. The truth
 #' is the same measure from two very large sets of sites, for the taxa
-#' that the analysis uses.
+#' that the analysis uses. It is not the programmed loss of similarity:
+#' even without any programmed change, the measure of the large sets can
+#' show a small one.
 #' @seealso [summarise_association_interval_coverage()]
 #' @examples
 #' \dontrun{
@@ -98,31 +100,11 @@ compute_association_interval_check <- function(
       mat_flag_taxa = purrr::map2(
         .x = .data[["division"]],
         .y = .data[["site_group"]],
-        .f = ~ {
-          vec_flag_group <-
-            mat_site_group[, .x] == .y
-
-          list_slices |>
-            purrr::map(
-              .f = ~ {
-                mat_group <-
-                  purrr::chuck(.x, "mat_presence")[
-                    vec_flag_group[purrr::chuck(.x, "vec_site_index")], ,
-                    drop = FALSE
-                  ]
-
-                vec_n_presences <-
-                  base::colSums(mat_group)
-
-                base::pmin(
-                  vec_n_presences,
-                  base::nrow(mat_group) - vec_n_presences
-                ) >=
-                  min_n_minority
-              }
-            ) |>
-            base::do.call(what = base::cbind)
-        }
+        .f = ~ compute_presence_taxon_flags(
+          list_slices = list_slices,
+          vec_flag_sites = mat_site_group[, .x] == .y,
+          min_n_minority = min_n_minority
+        )
       ),
       mat_slices = purrr::pmap(
         .l = base::list(

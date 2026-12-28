@@ -385,9 +385,9 @@ data_decay_comparison <-
     .data[["similarity_scale"]]
   )
 
-# The speed of change: the loss of similarity per kyr over a fixed window
-#   of lags. The half-life stands beside it, but depends on the fitted
-#   floor and is not a measure of speed by itself.
+# The loss of similarity per kyr over a fixed window of lags, not
+#   corrected for shared sites. The half-life stands beside it, but
+#   depends on the fitted floor and does not measure the loss by itself.
 data_corrected_decay_loss <-
   data_corrected_decay |>
   dplyr::mutate(
@@ -443,7 +443,7 @@ data_corrected_decay_curve <-
 
 
 #----------------------------------------------------------#
-# 3. Sensitivity of the main result to the penalty form -----
+# 3. Sensitivity of the decay to the penalty form -----
 #----------------------------------------------------------#
 
 # Exploratory; the tables support the limits stated in the results note.
@@ -464,7 +464,7 @@ data_recovery_pairs <-
   readr::read_csv(show_col_types = FALSE)
 
 # The ridge variant of the recovery analysis must hold the pairs of the
-#   main result; otherwise it was run on older records.
+#   main slice set; otherwise it was run on older records.
 data_recovery_check <-
   data_pairs_corrected |>
   dplyr::filter(.data[["slice_set"]] == "all_fitted") |>
@@ -1007,7 +1007,7 @@ list_plots_corrected_decay <-
   purrr::map(
     .f = ~ {
       # Continents whose corrected decay is not identifiable are named in
-      #   the caption, as in the main decay figure.
+      #   the caption, as in the decay figure of stage 05.
       vec_continents_unidentifiable <-
         data_corrected_decay_summary |>
         dplyr::filter(
@@ -1063,7 +1063,7 @@ list_plots_corrected_decay <-
     }
   )
 
-# The shared-taxa statistic, as in the main decay figure.
+# The shared-taxa statistic, as in the decay figure of stage 05.
 plot_fixed_lag <-
   plot_association_similarity_by_age(
     data_pairs = dplyr::filter(

@@ -90,6 +90,7 @@ build_association_site_group_fixture <- function() {
       ages = base::c(1000, 2000, 3000),
       seed = 900723L,
       config_target_name = "config_model_fitting",
+      max_site_distance_km = 0,
       split_types = base::list(
         sites = base::list(
           seeds = 1:2,

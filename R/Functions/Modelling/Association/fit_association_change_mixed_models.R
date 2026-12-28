@@ -103,7 +103,8 @@ fit_association_change_mixed_models <- function(
     base::diag(n_slices)[mat_index[, 2L], , drop = FALSE]
 
   # The start values keep the log link valid. Convergence is checked
-  #   below, so the warnings of the fits are not needed.
+  #   below, so the warnings of the fits are not needed. A fit that stops
+  #   with an error is recorded as not usable.
   vec_start <-
     base::c(-0.3, -0.05)
 
@@ -118,9 +119,6 @@ fit_association_change_mixed_models <- function(
       )
     )
 
-  fit_mixed_model_safely <-
-    purrr::possibly(.f = glmmTMB::glmmTMB, otherwise = NULL)
-
   list_mixed_models <-
     base::list(
       slice_effects = similarity ~ lag +
@@ -132,12 +130,15 @@ fit_association_change_mixed_models <- function(
     purrr::map(
       .f = ~ base::suppressWarnings(
         base::suppressMessages(
-          fit_mixed_model_safely(
-            formula = .x,
-            family = stats::gaussian(link = "log"),
-            data = data_pairs,
-            start = base::list(beta = vec_start),
-            control = glmmTMB::glmmTMBControl(parallel = 1L)
+          rlang::try_fetch(
+            glmmTMB::glmmTMB(
+              formula = .x,
+              family = stats::gaussian(link = "log"),
+              data = data_pairs,
+              start = base::list(beta = vec_start),
+              control = glmmTMB::glmmTMBControl(parallel = 1L)
+            ),
+            error = function(cnd) NULL
           )
         )
       )

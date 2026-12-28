@@ -89,42 +89,42 @@ summarise_association_unchanged_check <- function(
       .by = base::c("continent_id", "data_set")
     ) |>
     dplyr::mutate(
-      data_measures = purrr::map(
-        .x = .data[["list_groups"]],
-        .f = ~ {
-          vec_taxon_names <-
-            .x |>
-            purrr::map(
-              .f = ~ dplyr::pull(.x, "vec_n_minority") |>
-                purrr::map(.f = base::names)
-            ) |>
-            base::unlist() |>
-            base::unique() |>
-            base::sort(method = "radix")
+      data_measures = .data[["list_groups"]] |>
+        purrr::map(
+          .f = ~ {
+            vec_taxon_names <-
+              .x |>
+              purrr::map(
+                .f = ~ dplyr::pull(.x, "vec_n_minority") |>
+                  purrr::map(.f = base::names)
+              ) |>
+              base::unlist() |>
+              base::unique() |>
+              base::sort(method = "radix")
 
-          list_matrices <-
-            .x |>
-            purrr::map(
-              .f = ~ build_association_slice_matrix(
-                data_records = .x,
-                vec_taxon_names = vec_taxon_names,
-                min_n_minority = min_n_minority
+            list_matrices <-
+              .x |>
+              purrr::map(
+                .f = ~ build_association_slice_matrix(
+                  data_records = .x,
+                  vec_taxon_names = vec_taxon_names,
+                  min_n_minority = min_n_minority
+                )
               )
-            )
 
-          compute_association_change_measures(
-            mat_similarity = compute_association_slice_similarity(
-              list_group_1 = list_matrices[1L],
-              list_group_2 = list_matrices[2L]
-            ),
-            vec_ages = vec_ages,
-            lag_retained = lag_retained,
-            min_lag = min_lag,
-            age_boundary = age_boundary
-          ) |>
-            tibble::enframe(name = "measure", value = "estimate")
-        }
-      )
+            compute_association_change_measures(
+              mat_similarity = compute_association_slice_similarity(
+                list_group_1 = list_matrices[1L],
+                list_group_2 = list_matrices[2L]
+              ),
+              vec_ages = vec_ages,
+              lag_retained = lag_retained,
+              min_lag = min_lag,
+              age_boundary = age_boundary
+            ) |>
+              tibble::enframe(name = "measure", value = "estimate")
+          }
+        )
     ) |>
     dplyr::select("continent_id", "data_set", "data_measures") |>
     tidyr::unnest("data_measures")

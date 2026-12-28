@@ -25,6 +25,15 @@ project_paleo_association_site_groups:
       # The seed and the fitting settings of the production models.
       seed: 900723
       config_target_name: "config_model_fitting"
+      # Datasets at most this far apart (km), directly or through datasets
+      #   between them, stay in one group and one region. Such datasets
+      #   have nearly the same community and predictors, also when they
+      #   come from different lakes, so on two sides of a division they
+      #   would again make slices close in time look alike. 10 km was
+      #   chosen on 2026-12-28 from the resemblance of datasets by
+      #   distance, without looking at the speeds. All datasets of one
+      #   Neotoma site have identical coordinates (Neotoma API, same day).
+      max_site_distance_km: 10
       # - sites: single neighbouring sites are paired and separated (main
       #   analysis, with the regions left out for the intervals);
       # - blocks: neighbouring blocks of sites are paired and separated, so

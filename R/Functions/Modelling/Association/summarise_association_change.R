@@ -116,13 +116,11 @@ summarise_association_change <- function(
     ) |>
     dplyr::mutate(
       vec_taxon_names = base::list(
-        purrr::map(
-          .x = .data[["data_reference"]],
-          .f = ~ purrr::map(
-            .x = dplyr::pull(.x, "vec_n_minority"),
-            .f = base::names
-          )
-        ) |>
+        .data[["data_reference"]] |>
+          purrr::map(
+            .f = ~ dplyr::pull(.x, "vec_n_minority") |>
+              purrr::map(.f = base::names)
+          ) |>
           base::unlist() |>
           base::unique() |>
           base::sort(method = "radix")
@@ -173,23 +171,23 @@ summarise_association_change <- function(
           method = method
         )
       ),
-      vec_measures = purrr::map(
-        .x = .data[["mat_similarity"]],
-        .f = ~ compute_association_change_measures(
-          mat_similarity = .x,
-          vec_ages = vec_ages,
-          lag_retained = lag_retained,
-          min_lag = min_lag,
-          age_boundary = age_boundary
+      vec_measures = .data[["mat_similarity"]] |>
+        purrr::map(
+          .f = ~ compute_association_change_measures(
+            mat_similarity = .x,
+            vec_ages = vec_ages,
+            lag_retained = lag_retained,
+            min_lag = min_lag,
+            age_boundary = age_boundary
+          )
+        ),
+      vec_retained = .data[["mat_similarity"]] |>
+        purrr::map(
+          .f = ~ compute_association_similarity_retained(
+            mat_similarity = .x,
+            vec_ages = vec_ages
+          )
         )
-      ),
-      vec_retained = purrr::map(
-        .x = .data[["mat_similarity"]],
-        .f = ~ compute_association_similarity_retained(
-          mat_similarity = .x,
-          vec_ages = vec_ages
-        )
-      )
     )
 
   data_intervals <-
@@ -340,25 +338,32 @@ summarise_association_change <- function(
     dplyr::select("continent_id", "data_pairs") |>
     tidyr::unnest("data_pairs")
 
+  # The empty prototype keeps the columns when no region was left out.
   data_left_out <-
     data_similarity |>
     dplyr::filter(.data[["region_id"]] > 0L) |>
     dplyr::mutate(
-      data_measures = purrr::map(
-        .x = .data[["vec_measures"]],
-        .f = ~ tibble::enframe(
-          x = .x,
-          name = "measure",
-          value = "estimate"
+      data_measures = .data[["vec_measures"]] |>
+        purrr::map(
+          .f = ~ tibble::enframe(
+            x = .x,
+            name = "measure",
+            value = "estimate"
+          )
         )
-      )
     ) |>
     dplyr::select(
       "continent_id",
       region_left_out = "region_id",
       "data_measures"
     ) |>
-    tidyr::unnest("data_measures")
+    tidyr::unnest(
+      "data_measures",
+      ptype = tibble::tibble(
+        measure = base::character(),
+        estimate = base::double()
+      )
+    )
 
   res <-
     base::list(

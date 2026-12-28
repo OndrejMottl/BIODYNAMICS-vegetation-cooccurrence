@@ -192,10 +192,10 @@ list_tables <-
 
       data_analyses |>
         dplyr::mutate(
-          data_part = purrr::map(
-            .x = .data[["list_change"]],
-            .f = ~ purrr::chuck(.x, table_name)
-          )
+          data_part = .data[["list_change"]] |>
+            purrr::map(
+              .f = ~ purrr::chuck(.x, table_name)
+            )
         ) |>
         dplyr::select(-"list_change") |>
         tidyr::unnest("data_part")

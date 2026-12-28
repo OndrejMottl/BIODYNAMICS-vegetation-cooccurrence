@@ -76,7 +76,7 @@ The penalised contrast measures the half-lasso fits of production, whose matrice
 
 **Similarity at a fixed lag through time, exploratory and not corrected for shared sites.** `paleo_association_fixed_lag_by_age_<date>.csv` and the figure `association_fixed_lag_by_age_<date>` show the corrected similarity of slices 2 kyr apart against their age, as published and with no covariance penalty in any slice. The similarity follows the number of sites of the smaller slice closely (`paleo_association_fixed_lag_correlation_<date>.csv`), and the ceiling does not correct for few sites, because it compares refits of the same data. Low values must therefore not be read as fast change until the number of sites is controlled ([#186]).
 
-Three exploratory tables show how the main result depends on the penalty form:
+Three exploratory tables show how the decay on the main slice set of this analysis depends on the penalty form:
 
 - `paleo_association_penalty_form_similarity_<date>.csv`: mean similarity at lags of 2 to 6 kyr by the number of ridge slices in the pair, with those slices refitted with ridge or without a penalty (read from the pairs of the recovery analysis);
 - `paleo_association_penalty_form_covariates_<date>.csv`: the sensitivity covariate model of the stage 04 decay component (lag, sites, shared taxa, penalty class, data coverage), fitted to the corrected similarities; the baseline of the penalty class is the pair of two ridge slices;

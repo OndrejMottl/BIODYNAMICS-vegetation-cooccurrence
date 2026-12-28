@@ -23,6 +23,7 @@ project_paleo_association_change_checks:
       ages: !expr seq(1000, 11000, by = 1000)
       seed: 900723
       config_target_name: "config_model_fitting"
+      max_site_distance_km: 10
       split_types:
         sites:
           seeds: !expr c(901001L, 901002L, 901003L, 901004L)

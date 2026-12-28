@@ -155,6 +155,10 @@ testthat::test_that(
       base::all(base::is.na(dplyr::pull(res[["change"]], "lwr_95")))
     )
     testthat::expect_identical(base::nrow(res[["left_out"]]), 0L)
+    testthat::expect_named(
+      res[["left_out"]],
+      base::c("continent_id", "region_left_out", "measure", "estimate")
+    )
   }
 )
 

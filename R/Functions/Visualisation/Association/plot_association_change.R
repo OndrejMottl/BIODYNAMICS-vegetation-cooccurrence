@@ -2,7 +2,7 @@
 #' @description
 #' Draws the similarity of associations retained with increasing lag
 #' (panel A) and the speed of change in one or more periods (panel B),
-#' with 95% intervals, for each continent.
+#' with 95 percent intervals, for each continent.
 #' @param data_retained
 #' A table with `continent_id`, `lag_years`, `estimate`, `lwr_95` and
 #' `upr_95`.

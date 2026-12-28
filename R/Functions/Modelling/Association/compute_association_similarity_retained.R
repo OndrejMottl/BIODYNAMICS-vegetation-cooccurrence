@@ -63,17 +63,21 @@ compute_association_similarity_retained <- function(
   mat_upper <-
     base::upper.tri(mat_retained)
 
-  vec_retained <-
-    base::tapply(
-      X = mat_retained[mat_upper],
-      INDEX = mat_lag[mat_upper],
-      FUN = base::mean
-    )
+  data_retained <-
+    tibble::tibble(
+      lag_years = mat_lag[mat_upper],
+      retained = mat_retained[mat_upper]
+    ) |>
+    dplyr::summarise(
+      retained = base::mean(.data[["retained"]]),
+      .by = "lag_years"
+    ) |>
+    dplyr::arrange(.data[["lag_years"]])
 
   res <-
     rlang::set_names(
-      base::as.numeric(vec_retained),
-      base::names(vec_retained)
+      dplyr::pull(data_retained, "retained"),
+      base::as.character(dplyr::pull(data_retained, "lag_years"))
     )
 
   return(res)

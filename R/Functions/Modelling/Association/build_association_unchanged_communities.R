@@ -271,12 +271,14 @@ build_association_unchanged_communities <- function(
                   mat_noise
 
                 mat_rank <-
-                  base::apply(
-                    X = -mat_value,
-                    MARGIN = 2L,
-                    FUN = base::rank,
-                    ties.method = "first"
-                  )
+                  base::seq_len(base::ncol(mat_value)) |>
+                  purrr::map(
+                    .f = ~ base::rank(
+                      -mat_value[, .x],
+                      ties.method = "first"
+                    )
+                  ) |>
+                  base::do.call(what = base::cbind)
 
                 mat_presence <-
                   base::sweep(

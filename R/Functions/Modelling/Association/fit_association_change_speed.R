@@ -22,7 +22,7 @@
 #' `NA` when the fit does not converge.
 #' @details
 #' The model is `similarity = exp(a - speed * lag)`: with a speed of 0.05
-#' the similarity falls by about 5 % of its value per kyr. With an age
+#' the similarity falls by about 5 percent of its value per kyr. With an age
 #' boundary, the lag of a pair is divided into the part of the interval
 #' younger and the part older than the boundary, each with its own speed.
 #' The function gives no interval, because pairs of slices are not

@@ -9,18 +9,18 @@ testthat::test_that(
     data_slice_inputs <-
       data_source_records |>
       dplyr::mutate(
-        mat_abiotic = purrr::map(
-          .x = .data[["data_site_coords"]],
-          .f = ~ base::cbind(
-            bio1 = base::as.numeric(
-              base::scale(dplyr::pull(.x, "coord_lat"))
+        mat_abiotic = .data[["data_site_coords"]] |>
+          purrr::map(
+            .f = ~ base::cbind(
+              bio1 = base::as.numeric(
+                base::scale(dplyr::pull(.x, "coord_lat"))
+              )
             )
+          ),
+        vec_sites = .data[["data_site_coords"]] |>
+          purrr::map(
+            .f = ~ dplyr::pull(.x, "dataset_name")
           )
-        ),
-        vec_sites = purrr::map(
-          .x = .data[["data_site_coords"]],
-          .f = ~ dplyr::pull(.x, "dataset_name")
-        )
       )
 
     list_arguments <-

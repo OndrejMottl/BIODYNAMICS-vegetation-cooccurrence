@@ -169,55 +169,22 @@ base::list(
   # The invented communities of one data set, one row per slice.
   targets::tar_target(
     name = "data_association_unchanged_communities",
-    command = dplyr::mutate(
-      build_association_unchanged_communities(
-        data_slice_inputs = dplyr::semi_join(
-          data_association_slice_inputs,
-          data_association_unchanged_data_sets,
-          by = dplyr::join_by("continent_id")
-        ),
-        data_coords = dplyr::distinct(
-          dplyr::semi_join(
-            data_association_change_checks_site_groups,
-            data_association_unchanged_data_sets,
-            by = dplyr::join_by("continent_id")
-          ),
-          .data[["dataset_name"]],
-          .data[["coord_long"]],
-          .data[["coord_lat"]]
-        ),
-        seed = dplyr::pull(
-          data_association_unchanged_data_sets,
-          "seed_data_set"
-        ),
-        loading_strength = purrr::chuck(
-          config_association_invented_data,
-          "loading_strength"
-        ),
-        climate_effect = purrr::chuck(
-          config_association_unchanged_check,
-          "climate_effect"
-        ),
-        n_factors = purrr::chuck(
-          config_association_invented_data,
-          "n_factors"
-        ),
-        persistence = purrr::chuck(
-          config_association_invented_data,
-          "persistence"
-        ),
-        spatial_share = purrr::chuck(
-          config_association_unchanged_check,
-          "spatial_share"
-        ),
-        spatial_range = purrr::chuck(
-          config_association_invented_data,
-          "spatial_range"
-        )
-      ),
-      data_set = dplyr::pull(
-        data_association_unchanged_data_sets,
-        "data_set"
+    command = build_association_unchanged_data_set(
+      data_data_set = data_association_unchanged_data_sets,
+      data_slice_inputs = data_association_slice_inputs,
+      data_site_groups = data_association_change_checks_site_groups,
+      list_settings = base::c(
+        config_association_invented_data[
+          base::c(
+            "loading_strength",
+            "n_factors",
+            "persistence",
+            "spatial_range"
+          )
+        ],
+        config_association_unchanged_check[
+          base::c("climate_effect", "spatial_share")
+        ]
       )
     ),
     pattern = map(data_association_unchanged_data_sets)

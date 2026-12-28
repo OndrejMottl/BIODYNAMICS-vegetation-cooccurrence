@@ -24,18 +24,18 @@ build_association_change_records_fixture <- function(
         value = "rate"
       ) |>
         dplyr::mutate(
-          mat_true = purrr::map(
-            .x = .data[["rate"]],
-            .f = ~ base::matrix(stats::rnorm(45L * 7L), ncol = 7L) %*%
-              base::chol(
-                base::exp(
-                  -.x *
-                    base::abs(base::outer(vec_ages, vec_ages, FUN = "-")) /
-                    1000
-                ) +
-                  base::diag(1e-8, nrow = 7L)
-              )
-          )
+          mat_true = .data[["rate"]] |>
+            purrr::map(
+              .f = ~ base::matrix(stats::rnorm(45L * 7L), ncol = 7L) %*%
+                base::chol(
+                  base::exp(
+                    -.x *
+                      base::abs(base::outer(vec_ages, vec_ages, FUN = "-")) /
+                      1000
+                  ) +
+                    base::diag(1e-8, nrow = 7L)
+                )
+            )
         ) |>
         tidyr::expand_grid(
           division = 1:2,

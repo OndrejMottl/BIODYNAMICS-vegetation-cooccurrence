@@ -95,7 +95,7 @@ run_association_refit_pipeline <- function(
     dplyr::anti_join(
       data_checksums_before,
       checksum_fn(vec_store_paths = vec_production_store_paths),
-      by = base::names(data_checksums_before)
+      by = dplyr::join_by("store_path", "meta_md5")
     )
 
   if (

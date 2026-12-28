@@ -22,13 +22,12 @@ testthat::test_that(
 
     # Each pair has one member in each group, whatever the seed.
     testthat::expect_true(
-      base::all(
+      vec_groups |>
         purrr::map_lgl(
-          .x = vec_groups,
           .f = ~ base::all(.x[base::c(1, 3, 5, 7)] !=
             .x[base::c(2, 4, 6, 8)])
-        )
-      )
+        ) |>
+        base::all()
     )
     testthat::expect_gt(base::length(base::unique(vec_groups)), 1L)
   }
@@ -95,13 +94,92 @@ testthat::test_that(
     )
     # A block that k-means did not cut lies in one group.
     vec_n_groups <-
-      base::tapply(
-        X = dplyr::pull(res, "site_group"),
-        INDEX = dplyr::pull(data_coords, "index_block"),
-        FUN = dplyr::n_distinct
-      )
+      res |>
+      dplyr::mutate(
+        index_block = dplyr::pull(data_coords, "index_block")
+      ) |>
+      dplyr::summarise(
+        n_groups = dplyr::n_distinct(.data[["site_group"]]),
+        .by = "index_block"
+      ) |>
+      dplyr::pull("n_groups")
 
     testthat::expect_gte(base::sum(vec_n_groups == 1L), 4L)
+  }
+)
+
+testthat::test_that(
+  "build_association_site_groups() keeps cores of one site together",
+  {
+    # Ten sites on a line; sites 3 and 7 have several cores, one of them
+    #   0.36 km away from the others (0.005 degrees at 50 degrees north).
+    data_coords <-
+      tibble::tibble(
+        dataset_name = stringr::str_c("core_", 1:14),
+        index_site = base::c(1:10, 3L, 3L, 7L, 7L),
+        coord_long = .data[["index_site"]] +
+          base::c(base::rep(0, 13L), 0.005),
+        coord_lat = 50
+      )
+
+    data_n_groups <-
+      tidyr::expand_grid(
+        split_type = base::c("sites", "blocks"),
+        max_distance_km = base::c(0, 1),
+        seed = 1:20
+      ) |>
+      dplyr::mutate(
+        data_groups = purrr::pmap(
+          .l = base::list(
+            .data[["split_type"]],
+            .data[["max_distance_km"]],
+            .data[["seed"]]
+          ),
+          .f = ~ build_association_site_groups(
+            data_coords = data_coords,
+            split_type = ..1,
+            seed = ..3,
+            n_blocks = 4L,
+            max_distance_km = ..2
+          )
+        )
+      ) |>
+      tidyr::unnest("data_groups") |>
+      dplyr::left_join(
+        dplyr::select(data_coords, "dataset_name", "index_site"),
+        by = dplyr::join_by("dataset_name"),
+        relationship = "many-to-one"
+      ) |>
+      dplyr::summarise(
+        n_groups = dplyr::n_distinct(.data[["site_group"]]),
+        .by = base::c("split_type", "max_distance_km", "seed", "index_site")
+      )
+
+    # Identical coordinates always stay together.
+    testthat::expect_true(
+      data_n_groups |>
+        dplyr::filter(.data[["index_site"]] == 3L) |>
+        dplyr::pull("n_groups") |>
+        base::max() ==
+        1L
+    )
+
+    # The core close by stays with its site only within the distance.
+    data_site_close <-
+      data_n_groups |>
+      dplyr::filter(
+        .data[["index_site"]] == 7L,
+        .data[["split_type"]] == "sites"
+      ) |>
+      dplyr::summarise(
+        n_groups_max = base::max(.data[["n_groups"]]),
+        .by = "max_distance_km"
+      )
+
+    testthat::expect_identical(
+      dplyr::pull(data_site_close, "n_groups_max"),
+      base::c(2L, 1L)
+    )
   }
 )
 
@@ -141,6 +219,13 @@ testthat::test_that(
         n_blocks = 4L
       ),
       "n_blocks"
+    )
+    testthat::expect_error(
+      build_association_site_groups(
+        data_coords = dplyr::mutate(data_coords, coord_long = 1),
+        seed = 1L
+      ),
+      "two or more locations"
     )
   }
 )

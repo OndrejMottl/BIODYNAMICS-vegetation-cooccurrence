@@ -53,16 +53,16 @@ load_association_slice_inputs <- function(
           store = .y
         )
       ),
-      mat_community = purrr::map(
-        .x = .data[["list_model_input"]],
-        .f = ~ purrr::chuck(.x, "data_community_to_fit")
-      ),
-      mat_abiotic = purrr::map(
-        .x = .data[["list_model_input"]],
-        .f = ~ purrr::chuck(.x, "data_abiotic_to_fit") |>
-          dplyr::select(-dplyr::any_of("age")) |>
-          base::as.matrix()
-      ),
+      mat_community = .data[["list_model_input"]] |>
+        purrr::map(
+          .f = ~ purrr::chuck(.x, "data_community_to_fit")
+        ),
+      mat_abiotic = .data[["list_model_input"]] |>
+        purrr::map(
+          .f = ~ purrr::chuck(.x, "data_abiotic_to_fit") |>
+            dplyr::select(-dplyr::any_of("age")) |>
+            base::as.matrix()
+        ),
       vec_sites = purrr::map2(
         .x = .data[["target_suffix"]],
         .y = .data[["store_path"]],

@@ -61,7 +61,8 @@ build_association_site_group_table <- function(
       "continents",
       "ages",
       "split_types",
-      "regions"
+      "regions",
+      "max_site_distance_km"
     )
 
   assertthat::assert_that(
@@ -79,6 +80,9 @@ build_association_site_group_table <- function(
 
   vec_ages <-
     purrr::chuck(list_config, "ages")
+
+  max_site_distance_km <-
+    purrr::chuck(list_config, "max_site_distance_km")
 
   data_records_selected <-
     data_source_records |>
@@ -133,7 +137,8 @@ build_association_site_group_table <- function(
           list_config,
           "regions",
           "n_regions_per_strip"
-        )
+        ),
+        max_distance_km = max_site_distance_km
       )
     ) |>
     purrr::list_rbind(names_to = "continent_id")
@@ -169,7 +174,8 @@ build_association_site_group_table <- function(
           ),
           split_type = ..2,
           seed = ..3,
-          n_blocks = ..4
+          n_blocks = ..4,
+          max_distance_km = max_site_distance_km
         )
       )
     ) |>

@@ -42,11 +42,7 @@ testthat::test_that(
 
     mat_left_out <-
       base::matrix(
-        base::vapply(
-          X = 1:5,
-          FUN = function(index) base::mean(vec_values[-index]),
-          FUN.VALUE = base::numeric(1)
-        ),
+        purrr::map_dbl(1:5, ~ base::mean(vec_values[-.x])),
         nrow = 1L,
         dimnames = base::list("mean", NULL)
       )

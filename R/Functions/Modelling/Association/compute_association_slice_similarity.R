@@ -22,7 +22,7 @@
 #' pair has two values (older slice in the first or in the second group),
 #' which are averaged. Slices of one group share chance patterns of their
 #' sites, which makes slices close in time look alike; slices of different
-#' groups share no site.
+#' groups share no site (see [build_association_site_groups()]).
 #' @seealso [fit_association_change_speed()],
 #'   [compute_association_similarity_retained()]
 #' @examples
@@ -104,7 +104,7 @@ compute_association_slice_similarity <- function(
     )
 
   res <-
-    base::Reduce(f = `+`, x = list_similarity) /
+    purrr::reduce(.x = list_similarity, .f = `+`) /
     base::length(list_similarity)
 
   return(res)
