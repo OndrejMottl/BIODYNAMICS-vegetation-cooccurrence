@@ -1,0 +1,61 @@
+Fit Mixed Models of the Speed at Which Associations Change
+
+Description:
+
+     Fits three models of the similarity of slices against their lag
+     and returns the loss rate per kyr with the standard error of each
+     model.
+
+Usage:
+
+     fit_association_change_mixed_models(mat_similarity, vec_ages, min_lag = 2000)
+
+Arguments:
+
+mat_similarity: Symmetric matrix, slices x slices, from
+          [compute_association_slice_similarity()].
+
+vec_ages: Numeric vector. The ages of the slices in years, in matrix
+          order.
+
+ min_lag: Non-negative number. The shortest lag used, in years (default
+          2000).
+
+Details:
+
+     All models are Gaussian with a log link, as in
+     [fit_association_change_speed()]:
+
+        * `curve`: the curve alone, with the standard error of the GLM;
+
+        * `slice_effects`: one random effect per slice, to which both
+          slices of a pair contribute;
+
+        * `slice_effects_time`: the same and an exponential correlation
+          between pairs of similar ages.
+
+     A fit is usable when it converges and, for the mixed models, when
+     its Hessian is positive definite. The models serve as a comparison
+     only: their intervals are too narrow, because they do not describe
+     the errors that slices share through their sites.
+
+Value:
+
+     A tibble with one row per model: `model_id`, `estimate`,
+     `standard_error`, `df`, `lwr_95`, `upr_95` and `flag_usable`. The
+     numbers are `NA` when the fit is not usable.
+
+See Also:
+
+     [compute_association_mixed_model_check()],
+     [compute_association_region_jackknife()]
+
+Examples:
+
+     ## Not run:
+
+     fit_association_change_mixed_models(
+       mat_similarity = mat_similarity,
+       vec_ages = seq(1000, 11000, 1000)
+     )
+     ## End(Not run)

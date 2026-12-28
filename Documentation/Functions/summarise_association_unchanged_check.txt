@@ -1,0 +1,67 @@
+Summarise the False Change Found in Unchanged Associations
+
+Description:
+
+     Computes the measures of change of every invented data set, their
+     mean with a t interval per continent, and whether the false change
+     stays within the limits.
+
+Usage:
+
+     summarise_association_unchanged_check(
+       data_records,
+       lag_retained,
+       min_lag,
+       age_boundary,
+       max_false_speed,
+       min_false_retained,
+       min_n_minority = 5
+     )
+
+Arguments:
+
+data_records: Refit records of [fit_association_site_group_model()]
+          with the columns `continent_id`, `data_set`, `site_group`,
+          `age`, `mat_residual_correlation` and `vec_n_minority`.
+
+lag_retained, min_lag, age_boundary: Passed to
+          [compute_association_change_measures()].
+
+max_false_speed: Positive number. The largest acceptable mean false
+          speed per kyr.
+
+min_false_retained: Number. The smallest acceptable mean retained
+          similarity.
+
+min_n_minority: Passed to [build_association_slice_matrix()] (default
+          5).
+
+Details:
+
+     The true speed is 0 and the true retained similarity is 1. The
+     speed passes when its mean is at most `max_false_speed`.
+
+Value:
+
+     A list with `data_sets` (one row per continent, data set and
+     measure) and `summary` (one row per continent and measure:
+     `n_data_sets`, `estimate`, `lwr_95`, `upr_95` and `flag_passed`,
+     which is `NA` for measures without a limit).
+
+See Also:
+
+     [build_association_unchanged_communities()]
+
+Examples:
+
+     ## Not run:
+
+     summarise_association_unchanged_check(
+       data_records = data_records,
+       lag_retained = 5000,
+       min_lag = 2000,
+       age_boundary = 6000,
+       max_false_speed = 0.005,
+       min_false_retained = 0.97
+     )
+     ## End(Not run)

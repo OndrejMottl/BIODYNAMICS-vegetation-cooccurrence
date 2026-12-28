@@ -1,0 +1,119 @@
+<!DOCTYPE html><html><head><title>R: Run a Pipeline of Association Refits</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>run_association_refit_pipeline</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Run a Pipeline of Association Refits</h2>
+
+<h3>Description</h3>
+
+<p>Runs a pipeline that refits production models, checks that the
+production stores did not change, and stops when a target failed.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>run_association_refit_pipeline(
+  path_pipeline,
+  vec_production_store_paths,
+  run_fn = run_pipeline,
+  checksum_fn = compute_store_metadata_checksums,
+  store_path = resolve_pipeline_store_path(pipeline_script = here::here(path_pipeline),
+    target_store = load_active_config_value("target_store")),
+  meta_fn = targets::tar_meta,
+  verbose = TRUE
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="path_pipeline">path_pipeline</code></td>
+<td>
+<p>Character scalar. The path of the pipeline script, from the project
+root.</p>
+</td></tr>
+<tr><td><code id="vec_production_store_paths">vec_production_store_paths</code></td>
+<td>
+<p>Character vector. The production stores that the refits read.</p>
+</td></tr>
+<tr><td><code id="run_fn">run_fn</code></td>
+<td>
+<p>The function that runs the pipeline. Default [run_pipeline()];
+injected in tests.</p>
+</td></tr>
+<tr><td><code id="checksum_fn">checksum_fn</code></td>
+<td>
+<p>The function that takes the checksums of the stores. Default
+[compute_store_metadata_checksums()]; injected in tests.</p>
+</td></tr>
+<tr><td><code id="store_path">store_path</code></td>
+<td>
+<p>Character scalar. The store of the pipeline. Default: the store of the
+active profile.</p>
+</td></tr>
+<tr><td><code id="meta_fn">meta_fn</code></td>
+<td>
+<p>The function that reads the metadata of the store. Default
+[targets::tar_meta()]; injected in tests.</p>
+</td></tr>
+<tr><td><code id="verbose">verbose</code></td>
+<td>
+<p>Logical. If 'TRUE' (default), progress messages are printed to the
+console via 'cli'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The pipelines go on after a failed refit, so the failed targets are
+listed here; a rerun reuses every finished refit. The stores are also
+compared when the pipeline stopped with an error. Only errors of the
+latest run count: the metadata keeps the records of branches that the
+pipeline no longer has.
+</p>
+
+
+<h3>Value</h3>
+
+<p>The path of the store, invisibly.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[run_pipeline()], [compute_store_metadata_checksums()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+run_association_refit_pipeline(
+  path_pipeline = "R/Pipelines/pipeline_paleo_association_site_groups.R",
+  vec_production_store_paths = vec_production_store_paths
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

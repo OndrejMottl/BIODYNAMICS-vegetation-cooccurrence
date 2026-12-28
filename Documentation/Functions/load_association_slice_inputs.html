@@ -1,0 +1,78 @@
+<!DOCTYPE html><html><head><title>R: Load the Presence Data and Predictors of Production Models</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>load_association_slice_inputs</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Load the Presence Data and Predictors of Production Models</h2>
+
+<h3>Description</h3>
+
+<p>Reads the community, the abiotic predictors and the sites of production
+models from their stores.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>load_association_slice_inputs(
+  data_models,
+  read_target_fn = targets::tar_read_raw
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_models">data_models</code></td>
+<td>
+<p>A data frame with one row per model and the columns 'continent_id',
+'age', 'store_path' and 'target_suffix'.</p>
+</td></tr>
+<tr><td><code id="read_target_fn">read_target_fn</code></td>
+<td>
+<p>Function with the arguments 'name' and 'store' that reads one target.
+Default [targets::tar_read_raw()]; injected in tests.</p>
+</td></tr>
+</table>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per model: 'continent_id', 'age' and the list
+columns 'mat_community' (presence/absence), 'mat_abiotic' (predictors
+as fitted, without age) and 'vec_sites'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_unchanged_communities()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+load_association_slice_inputs(data_models = data_models)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

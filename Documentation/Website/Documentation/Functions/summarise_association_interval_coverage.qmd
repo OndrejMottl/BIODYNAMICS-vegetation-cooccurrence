@@ -1,0 +1,116 @@
+---
+format: html
+title: summarise_association_interval_coverage()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>summarise_association_interval_coverage</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Summarise How Often the Intervals Hold the True Value</h2>
+
+<h3>Description</h3>
+
+<p>Gives, for every scenario, continent and measure, the coverage of the
+intervals and the median error, for each continent and for the
+difference between them, and applies the pass rule.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>summarise_association_interval_coverage(
+  data_runs,
+  min_coverage,
+  max_relative_error,
+  vec_max_absolute_error,
+  vec_measures_absolute_only = "similarity_retained",
+  vec_continents_difference = base::c("europe", "america")
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_runs">data_runs</code></td>
+<td>
+<p>Rows of [compute_association_interval_check()] with the columns
+'scenario_id', 'continent_id' and 'run_index'.</p>
+</td></tr>
+<tr><td><code id="min_coverage">min_coverage</code></td>
+<td>
+<p>Number between 0 and 1. The smallest coverage that passes.</p>
+</td></tr>
+<tr><td><code id="max_relative_error">max_relative_error</code></td>
+<td>
+<p>Positive number. The largest median error as a share of the truth.</p>
+</td></tr>
+<tr><td><code id="vec_max_absolute_error">vec_max_absolute_error</code></td>
+<td>
+<p>Named numeric vector: per measure, the median error that always
+passes. Only these measures are judged.</p>
+</td></tr>
+<tr><td><code id="vec_measures_absolute_only">vec_measures_absolute_only</code></td>
+<td>
+<p>Character vector. Measures for which the relative limit does not apply.</p>
+</td></tr>
+<tr><td><code id="vec_continents_difference">vec_continents_difference</code></td>
+<td>
+<p>Two continents; the second is subtracted from the first.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Runs of the two continents are independent; they are paired by their
+index to obtain differences. A run without an interval does not cover.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per scenario, continent (or 'difference') and
+measure: 'n_runs', 'truth_median', 'error_median', 'coverage',
+'half_width_median', 'max_error' and 'flag_passed' ('NA' for measures
+that are not judged).
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_interval_check()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+summarise_association_interval_coverage(
+  data_runs = data_runs,
+  min_coverage = 0.9,
+  max_relative_error = 0.1,
+  vec_max_absolute_error = c(speed = 0.005)
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

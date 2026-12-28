@@ -1,0 +1,108 @@
+<!DOCTYPE html><html><head><title>R: Check the Intervals of Change on One Invented World</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_interval_check</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Check the Intervals of Change on One Invented World</h2>
+
+<h3>Description</h3>
+
+<p>Builds one invented world with a known speed of change, analyses it as
+the real data are analysed (two groups of sites, regions left out in
+turn), and returns the estimates beside the truth.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_interval_check(
+  list_presence_slices,
+  seed,
+  list_world,
+  list_measures,
+  min_n_minority = 5
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="list_presence_slices">list_presence_slices</code></td>
+<td>
+<p>The list from [prepare_association_presence_slices()].</p>
+</td></tr>
+<tr><td><code id="seed">seed</code></td>
+<td>
+<p>Integer scalar. The seed of the world.</p>
+</td></tr>
+<tr><td><code id="list_world">list_world</code></td>
+<td>
+<p>Named list with the other arguments of
+[build_association_interval_check_world()].</p>
+</td></tr>
+<tr><td><code id="list_measures">list_measures</code></td>
+<td>
+<p>Named list with 'lag_retained', 'min_lag' and 'age_boundary', passed to
+[compute_association_change_measures()].</p>
+</td></tr>
+<tr><td><code id="min_n_minority">min_n_minority</code></td>
+<td>
+<p>Positive number. A taxon is used in a slice and group with at least
+this many presences and absences (default 5).</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The associations are the fast stand-in
+[compute_presence_residual_correlation()], not fitted models. The truth
+is the same measure from two very large sets of sites, for the taxa
+that the analysis uses.
+</p>
+
+
+<h3>Value</h3>
+
+<p>The table of [compute_association_region_jackknife()] with the columns
+'truth' and 'seed'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[summarise_association_interval_coverage()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_interval_check(
+  list_presence_slices = list_presence_slices,
+  seed = 1001L,
+  list_world = list_world,
+  list_measures = list_measures
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html><html><head><title>R: Prepare the Model Input of a Refit on a Group of Sites</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>prepare_association_site_group_input</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Prepare the Model Input of a Refit on a Group of Sites</h2>
+
+<h3>Description</h3>
+
+<p>Keeps the selected samples of a production model input and drops the
+taxa that are present in all or in none of them.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>prepare_association_site_group_input(
+  data_model_input,
+  vec_sample_index,
+  mat_community = NULL
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_model_input">data_model_input</code></td>
+<td>
+<p>The production model input: a list with 'data_community_to_fit' (a
+presence/absence matrix, samples x taxa), 'data_abiotic_to_fit' and
+'data_spatial_to_fit', in the same sample order.</p>
+</td></tr>
+<tr><td><code id="vec_sample_index">vec_sample_index</code></td>
+<td>
+<p>Integer vector. The rows to keep.</p>
+</td></tr>
+<tr><td><code id="mat_community">mat_community</code></td>
+<td>
+<p>Presence/absence matrix that replaces the production community, with
+the same samples and named taxa, or 'NULL' (default). Used for checks
+on invented data.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The predictors keep their production values and scaling. A taxon that
+does not vary among the kept samples holds no information about
+associations and cannot be fitted.
+</p>
+
+
+<h3>Value</h3>
+
+<p>The list 'data_model_input' with the selected samples and taxa.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[fit_association_site_group_model()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+prepare_association_site_group_input(
+  data_model_input = data_model_input,
+  vec_sample_index = 1:100
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -1,0 +1,52 @@
+Arrange the Associations of Several Slices as One Matrix
+
+Description:
+
+     Puts the associations of the refits of several slices into one
+     matrix with one row per pair of taxa and one column per slice.
+
+Usage:
+
+     build_association_slice_matrix(
+       data_records,
+       data_records_reference = data_records,
+       vec_taxon_names,
+       min_n_minority = 5
+     )
+
+Arguments:
+
+data_records: Refit records with one row per slice and the columns
+          `age`, `mat_residual_correlation` and `vec_n_minority` (see
+          [fit_association_site_group_model()]).
+
+data_records_reference: Records with the same slices that decide which
+          taxa are used. Default `data_records`. For refits with a
+          region left out, this is the refit of the whole group, so
+          that the taxa stay the same.
+
+vec_taxon_names: Character vector. All taxa, in the order of the pairs.
+
+min_n_minority: Positive number. A taxon is used in a slice when it has
+          at least this many presences and this many absences in the
+          reference (default 5).
+
+Value:
+
+     A numeric matrix with the ages as column names. Pairs with a taxon
+     that is not used, or not fitted, in a slice are `NA` in that
+     column.
+
+See Also:
+
+     [compute_association_slice_similarity()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_slice_matrix(
+       data_records = data_records,
+       vec_taxon_names = vec_taxon_names
+     )
+     ## End(Not run)

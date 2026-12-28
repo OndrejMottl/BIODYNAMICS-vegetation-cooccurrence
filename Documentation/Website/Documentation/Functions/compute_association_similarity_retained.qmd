@@ -1,0 +1,90 @@
+---
+format: html
+title: compute_association_similarity_retained()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_similarity_retained</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute the Similarity of Associations Retained With Lag</h2>
+
+<h3>Description</h3>
+
+<p>Divides the similarity of each pair of slices by the agreement of the
+two groups of sites about these slices, and averages it by lag.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_similarity_retained(mat_similarity, vec_ages)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="mat_similarity">mat_similarity</code></td>
+<td>
+<p>Symmetric matrix, slices x slices, between groups, from
+[compute_association_slice_similarity()].</p>
+</td></tr>
+<tr><td><code id="vec_ages">vec_ages</code></td>
+<td>
+<p>Numeric vector. The ages of the slices in years, in matrix order.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Two groups of sites do not agree fully even about the same slice. The
+similarity of slices t and u is therefore divided by the square root of
+the product of their agreements (the diagonal of 'mat_similarity'). A
+value of 1 means no change; chance can give values above 1. An
+agreement of 0 or below gives 'NA' for the pairs of that slice.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A named numeric vector: the mean retained similarity, with the lags in
+years (above 0) as names.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_change_measures()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_similarity_retained(
+  mat_similarity = mat_similarity,
+  vec_ages = seq(1000, 11000, 1000)
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

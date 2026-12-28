@@ -1,0 +1,57 @@
+Compare the Associations of All Pairs of Slices
+
+Description:
+
+     Correlates the associations of every slice in one group of sites
+     with those of every slice in the other group, and averages over
+     divisions of the sites.
+
+Usage:
+
+     compute_association_slice_similarity(
+       list_group_1,
+       list_group_2,
+       comparison = base::c("between_groups", "within_groups"),
+       method = base::c("pearson", "spearman")
+     )
+
+Arguments:
+
+list_group_1, list_group_2: Lists with one matrix per division, from
+          [build_association_slice_matrix()]: pairs of taxa in rows,
+          slices in columns. Both lists hold the divisions, pairs and
+          slices in the same order.
+
+comparison: `"between_groups"` (default) compares slices of different
+          groups; `"within_groups"` compares slices of the same group,
+          for reference only, because they share their sites.
+
+  method: `"pearson"` (default) or `"spearman"`.
+
+Details:
+
+     Each pair of slices uses the taxa that both hold. Between groups,
+     a pair has two values (older slice in the first or in the second
+     group), which are averaged. Slices of one group share chance
+     patterns of their sites, which makes slices close in time look
+     alike; slices of different groups share no site.
+
+Value:
+
+     A symmetric matrix, slices x slices. Between groups, the diagonal
+     is the agreement of the two groups about the same slice.
+
+See Also:
+
+     [fit_association_change_speed()],
+     [compute_association_similarity_retained()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_slice_similarity(
+       list_group_1 = list_group_1,
+       list_group_2 = list_group_2
+     )
+     ## End(Not run)

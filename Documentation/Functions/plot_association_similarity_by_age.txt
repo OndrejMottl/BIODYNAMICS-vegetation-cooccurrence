@@ -1,0 +1,63 @@
+Plot Association Similarity at a Fixed Lag Against Age
+
+Description:
+
+     Draws the similarity of slice pairs with one fixed lag against the
+     mean age of the pair, one column per continent, for one or more
+     variants of the models, with the site count of the smaller slice
+     in a second row.
+
+Usage:
+
+     plot_association_similarity_by_age(
+       data_pairs,
+       vec_variant_labels,
+       vec_facet_labels,
+       caption = NULL,
+       base_size = 9
+     )
+
+Arguments:
+
+data_pairs: A table with one row per pair and variant and the columns
+          `continent_id`, `age_mean` (years), `model_variant`,
+          `similarity` and `n_sites_min`. The site count must not
+          differ between variants.
+
+vec_variant_labels: Named character vector of one or two variant
+          labels, in legend order (names are the values of
+          `model_variant`). The first is drawn solid with filled
+          points, the second dotted with open points.
+
+vec_facet_labels: Named character vector of continent labels, in panel
+          order (names are the values of `continent_id`).
+
+ caption: Character scalar or `NULL` (default). The figure caption.
+
+base_size: Positive number. The base font size in points, passed to
+          [build_manuscript_theme()].
+
+Details:
+
+     Low similarity at a fixed lag means fast change only when it is
+     not caused by sparse data, so the site count is part of the
+     figure.
+
+Value:
+
+     A `ggplot` object (not saved). Age runs from old to young.
+
+See Also:
+
+     [plot_association_decay()]
+
+Examples:
+
+     ## Not run:
+
+     plot_association_similarity_by_age(
+       data_pairs = data_fixed_lag,
+       vec_variant_labels = c(published = "As published"),
+       vec_facet_labels = c(europe = "Europe")
+     )
+     ## End(Not run)

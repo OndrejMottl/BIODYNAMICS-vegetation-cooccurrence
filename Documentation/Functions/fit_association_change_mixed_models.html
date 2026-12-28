@@ -1,0 +1,108 @@
+<!DOCTYPE html><html><head><title>R: Fit Mixed Models of the Speed at Which Associations Change</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>fit_association_change_mixed_models</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Fit Mixed Models of the Speed at Which Associations Change</h2>
+
+<h3>Description</h3>
+
+<p>Fits three models of the similarity of slices against their lag and
+returns the loss rate per kyr with the standard error of each model.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>fit_association_change_mixed_models(mat_similarity, vec_ages, min_lag = 2000)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="mat_similarity">mat_similarity</code></td>
+<td>
+<p>Symmetric matrix, slices x slices, from
+[compute_association_slice_similarity()].</p>
+</td></tr>
+<tr><td><code id="vec_ages">vec_ages</code></td>
+<td>
+<p>Numeric vector. The ages of the slices in years, in matrix order.</p>
+</td></tr>
+<tr><td><code id="min_lag">min_lag</code></td>
+<td>
+<p>Non-negative number. The shortest lag used, in years (default 2000).</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>All models are Gaussian with a log link, as in
+[fit_association_change_speed()]:
+</p>
+
+<ul>
+<li><p> 'curve': the curve alone, with the standard error of the GLM;
+</p>
+</li>
+<li><p> 'slice_effects': one random effect per slice, to which both
+slices of a pair contribute;
+</p>
+</li>
+<li><p> 'slice_effects_time': the same and an exponential correlation
+between pairs of similar ages.
+</p>
+</li></ul>
+
+<p>A fit is usable when it converges and, for the mixed models, when its
+Hessian is positive definite. The models serve as a comparison only:
+their intervals are too narrow, because they do not describe the
+errors that slices share through their sites.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per model: 'model_id', 'estimate',
+'standard_error', 'df', 'lwr_95', 'upr_95' and 'flag_usable'. The
+numbers are 'NA' when the fit is not usable.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_mixed_model_check()],
+[compute_association_region_jackknife()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+fit_association_change_mixed_models(
+  mat_similarity = mat_similarity,
+  vec_ages = seq(1000, 11000, 1000)
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -1,0 +1,69 @@
+Plot the Change of Plant Associations Through Time
+
+Description:
+
+     Draws the similarity of associations retained with increasing lag
+     (panel A) and the speed of change in one or more periods (panel
+     B), with 95
+
+Usage:
+
+     plot_association_change(
+       data_retained,
+       data_change,
+       vec_measure_labels,
+       vec_continent_labels,
+       lag_marked = NULL,
+       caption = NULL,
+       base_size = 9
+     )
+
+Arguments:
+
+data_retained: A table with `continent_id`, `lag_years`, `estimate`,
+          `lwr_95` and `upr_95`.
+
+data_change: A table with `continent_id`, `measure`, `estimate`,
+          `lwr_95` and `upr_95`. The measures named in
+          `vec_measure_labels` are drawn.
+
+vec_measure_labels: Named character vector: the labels of the speeds in
+          panel B, in axis order (names are values of `measure`).
+
+vec_continent_labels: Named character vector: the labels of the
+          continents, in legend order (names are values of
+          `continent_id` and of the continent palette).
+
+lag_marked: Number or `NULL` (default). A lag in years marked in panel
+          A.
+
+ caption: Character scalar or `NULL` (default). The figure caption.
+
+base_size: Positive number. The base font size in points, passed to
+          [build_manuscript_theme()].
+
+Details:
+
+     Every curve starts at a lag of 0 with a similarity of 1, because
+     the values are relative to the agreement about the same slice. The
+     line at 1 (panel A) and at 0 (panel B) means no change.
+
+Value:
+
+     A figure from [cowplot::plot_grid()] (not saved).
+
+See Also:
+
+     [summarise_association_change()]
+
+Examples:
+
+     ## Not run:
+
+     plot_association_change(
+       data_retained = data_retained,
+       data_change = data_change,
+       vec_measure_labels = c(speed = "1-11"),
+       vec_continent_labels = c(europe = "Europe")
+     )
+     ## End(Not run)

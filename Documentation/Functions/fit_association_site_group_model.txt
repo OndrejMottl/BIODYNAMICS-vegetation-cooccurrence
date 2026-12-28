@@ -1,0 +1,73 @@
+Refit a Production Association Model on One Group of Sites
+
+Description:
+
+     Refits a production sjSDM model on the sites of one group,
+     optionally without one region, with the production regularisation,
+     fitting budget and seed, and returns the record of the refit.
+
+Usage:
+
+     fit_association_site_group_model(
+       data_design_row,
+       data_site_groups,
+       max_linear_trend_slope = 0.01,
+       max_median_diff = 1,
+       mat_community = NULL,
+       device = "gpu",
+       read_target_fn = targets::tar_read_raw,
+       fit_fn = fit_jsdm_model
+     )
+
+Arguments:
+
+data_design_row: A one-row data frame from
+          [build_association_site_group_design()].
+
+data_site_groups: The table from
+          [build_association_site_group_table()].
+
+max_linear_trend_slope, max_median_diff: Convergence thresholds passed
+          to [fit_association_replicate_model()]. Defaults `0.01` and
+          `1`.
+
+mat_community: Presence/absence matrix that replaces the production
+          community of the slice, or `NULL` (default). Used for checks
+          on invented data.
+
+  device: Character scalar, the device of the fit. Default `"gpu"`.
+
+read_target_fn: Function with the arguments `name` and `store` that
+          reads one target. Default [targets::tar_read_raw()]; injected
+          in tests.
+
+  fit_fn: The model-fitting function. Default [fit_jsdm_model()];
+          injected in tests.
+
+Details:
+
+     [fit_association_replicate_model()] does the refit unchanged; only
+     the samples it reads are restricted. The production store is only
+     read.
+
+Value:
+
+     A one-row tibble from [fit_association_replicate_model()], with
+     `model_source` `"association_site_groups"` and the list column
+     `vec_n_minority`: per fitted taxon, the smaller of its number of
+     presences and its number of absences in the group.
+
+See Also:
+
+     [prepare_association_site_group_input()],
+     [compute_association_slice_similarity()]
+
+Examples:
+
+     ## Not run:
+
+     fit_association_site_group_model(
+       data_design_row = data_design[1, ],
+       data_site_groups = data_site_groups
+     )
+     ## End(Not run)

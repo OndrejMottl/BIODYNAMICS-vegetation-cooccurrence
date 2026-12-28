@@ -1,0 +1,90 @@
+<!DOCTYPE html><html><head><title>R: Build the Table of Site Groups and Regions</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_association_site_group_table</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Build the Table of Site Groups and Regions</h2>
+
+<h3>Description</h3>
+
+<p>Divides the sites of every continent into two groups, once per division
+and split type of the design, and adds the region of each site.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_association_site_group_table(data_source_records, list_config)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_source_records">data_source_records</code></td>
+<td>
+<p>Association records with one row per model and the columns
+'model_family', 'continent_id', 'resolution_id', 'age' and the list
+column 'data_site_coords'.</p>
+</td></tr>
+<tr><td><code id="list_config">list_config</code></td>
+<td>
+<p>The design block of the profile, with 'model_family', 'resolution_id',
+'continents', 'ages', 'split_types' (per split type 'seeds', and
+'n_blocks' for blocks) and 'regions' ('n_strips',
+'n_regions_per_strip').</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>All slices of a continent share one division, so that a site stays in
+its group through time. The sites are taken in the order in which they
+first appear from the youngest slice on; the random draw of
+[build_association_site_groups()] depends on that order.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per continent, split type, division and site:
+'continent_id', 'split_type', 'division', 'dataset_name', 'coord_long',
+'coord_lat', 'site_group' and 'site_region'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_site_group_design()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_association_site_group_table(
+  data_source_records = data_source_records,
+  list_config = list_config
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

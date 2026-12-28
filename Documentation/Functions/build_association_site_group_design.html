@@ -1,0 +1,94 @@
+<!DOCTYPE html><html><head><title>R: Build the Design of the Refits on Groups of Sites</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_association_site_group_design</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Build the Design of the Refits on Groups of Sites</h2>
+
+<h3>Description</h3>
+
+<p>Lists one refit per slice, division and group of sites, and one more
+per region that is left out.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_association_site_group_design(data_source_records, list_config)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_source_records">data_source_records</code></td>
+<td>
+<p>Association records with one row per model and the columns 'record_id',
+'model_family', 'continent_id', 'resolution_id', 'age', 'store_path',
+'related_target_suffix', 'regularization_target_name', 'record_status'
+and 'lambda_cov'.</p>
+</td></tr>
+<tr><td><code id="list_config">list_config</code></td>
+<td>
+<p>The design block of the profile; see
+[build_association_site_group_table()]. It also holds 'seed',
+'config_target_name', 'flag_regions_left_out' per split type, and
+'left_out' in the block 'regions': the regions to leave out. The
+optional 'ages_refitted' restricts the refits to some of the 'ages',
+while all ages define the sites.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Every slice must be fitted without a covariance penalty in production,
+because association strength is comparable only within one penalty form;
+any other slice stops the function.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per refit and the columns that
+[fit_association_site_group_model()] reads. 'region_left_out' is 'NA'
+for the refit on all sites of the group. Refits with a region left out
+exist only for split types with 'flag_regions_left_out'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_site_group_table()],
+[fit_association_site_group_model()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_association_site_group_design(
+  data_source_records = data_source_records,
+  list_config = list_config
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

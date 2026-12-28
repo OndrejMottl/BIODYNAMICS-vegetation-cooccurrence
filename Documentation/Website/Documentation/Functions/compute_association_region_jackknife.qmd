@@ -1,0 +1,98 @@
+---
+format: html
+title: compute_association_region_jackknife()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_region_jackknife</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute Intervals by Leaving Out One Region of Sites at a Time</h2>
+
+<h3>Description</h3>
+
+<p>Gives the standard error and the confidence interval of estimates from
+the same estimates with each region of sites left out in turn.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_region_jackknife(vec_estimate, mat_left_out, level = 0.95)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="vec_estimate">vec_estimate</code></td>
+<td>
+<p>Named numeric vector. The estimates from all sites.</p>
+</td></tr>
+<tr><td><code id="mat_left_out">mat_left_out</code></td>
+<td>
+<p>Numeric matrix with the same row names and one column per region: the
+estimates without that region.</p>
+</td></tr>
+<tr><td><code id="level">level</code></td>
+<td>
+<p>Number between 0 and 1. The confidence level (default 0.95).</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>This is the delete-one-group jackknife. With G regions, the variance is
+(G - 1) / G times the sum of squared deviations of the G estimates from
+their mean, and the interval uses the t distribution with G - 1 degrees
+of freedom. A whole region leaves all slices and both groups at once,
+so that the dependence between slices is carried through. The regions
+must be of about equal size. An estimate with a missing value in any
+region has no interval.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per estimate: 'measure', 'estimate',
+'standard_error', 'df', 'lwr_95' and 'upr_95' (named after 'level'),
+'n_regions'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_site_regions()],
+[compute_association_continent_difference()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_region_jackknife(
+  vec_estimate = vec_estimate,
+  mat_left_out = mat_left_out
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

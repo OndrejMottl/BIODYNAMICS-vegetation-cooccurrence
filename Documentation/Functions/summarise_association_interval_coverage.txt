@@ -1,0 +1,67 @@
+Summarise How Often the Intervals Hold the True Value
+
+Description:
+
+     Gives, for every scenario, continent and measure, the coverage of
+     the intervals and the median error, for each continent and for the
+     difference between them, and applies the pass rule.
+
+Usage:
+
+     summarise_association_interval_coverage(
+       data_runs,
+       min_coverage,
+       max_relative_error,
+       vec_max_absolute_error,
+       vec_measures_absolute_only = "similarity_retained",
+       vec_continents_difference = base::c("europe", "america")
+     )
+
+Arguments:
+
+data_runs: Rows of [compute_association_interval_check()] with the
+          columns `scenario_id`, `continent_id` and `run_index`.
+
+min_coverage: Number between 0 and 1. The smallest coverage that
+          passes.
+
+max_relative_error: Positive number. The largest median error as a
+          share of the truth.
+
+vec_max_absolute_error: Named numeric vector: per measure, the median
+          error that always passes. Only these measures are judged.
+
+vec_measures_absolute_only: Character vector. Measures for which the
+          relative limit does not apply.
+
+vec_continents_difference: Two continents; the second is subtracted
+          from the first.
+
+Details:
+
+     Runs of the two continents are independent; they are paired by
+     their index to obtain differences. A run without an interval does
+     not cover.
+
+Value:
+
+     A tibble with one row per scenario, continent (or `difference`)
+     and measure: `n_runs`, `truth_median`, `error_median`, `coverage`,
+     `half_width_median`, `max_error` and `flag_passed` (`NA` for
+     measures that are not judged).
+
+See Also:
+
+     [compute_association_interval_check()]
+
+Examples:
+
+     ## Not run:
+
+     summarise_association_interval_coverage(
+       data_runs = data_runs,
+       min_coverage = 0.9,
+       max_relative_error = 0.1,
+       vec_max_absolute_error = c(speed = 0.005)
+     )
+     ## End(Not run)

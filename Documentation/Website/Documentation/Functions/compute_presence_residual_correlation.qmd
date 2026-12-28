@@ -1,0 +1,87 @@
+---
+format: html
+title: compute_presence_residual_correlation()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_presence_residual_correlation</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute Fast Stand-In Associations From Presence Data</h2>
+
+<h3>Description</h3>
+
+<p>Correlates the presence/absence of taxa after removing a quadratic
+spatial trend. It stands in for the residual correlation of a fitted
+sjSDM model where thousands of matrices are needed.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_presence_residual_correlation(mat_presence, mat_position)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="mat_presence">mat_presence</code></td>
+<td>
+<p>Presence/absence matrix, sites x taxa, with named taxa.</p>
+</td></tr>
+<tr><td><code id="mat_position">mat_position</code></td>
+<td>
+<p>Numeric matrix with two columns, the position of each site.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The stand-in follows the similarity between slices of the fitted
+models closely, but not the single associations. It must not be used
+to report associations.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A taxa x taxa correlation matrix. A taxon without variation gives 'NA'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_interval_check()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_presence_residual_correlation(
+  mat_presence = mat_presence,
+  mat_position = mat_position
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

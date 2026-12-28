@@ -1,0 +1,103 @@
+<!DOCTYPE html><html><head><title>R: Compute All Measures of Change From One Similarity Matrix</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_change_measures</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute All Measures of Change From One Similarity Matrix</h2>
+
+<h3>Description</h3>
+
+<p>Gives the similarity retained after a fixed lag, the speed of change
+for the whole period and for a younger and an older part, and the
+agreement of the two groups of sites, as one vector.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_change_measures(
+  mat_similarity,
+  vec_ages,
+  lag_retained,
+  min_lag,
+  age_boundary
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="mat_similarity">mat_similarity</code></td>
+<td>
+<p>Symmetric matrix, slices x slices, between groups, from
+[compute_association_slice_similarity()].</p>
+</td></tr>
+<tr><td><code id="vec_ages">vec_ages</code></td>
+<td>
+<p>Numeric vector. The ages of the slices in years, in matrix order.</p>
+</td></tr>
+<tr><td><code id="lag_retained">lag_retained</code></td>
+<td>
+<p>Positive number. The lag of the retained similarity, in years.</p>
+</td></tr>
+<tr><td><code id="min_lag">min_lag</code></td>
+<td>
+<p>Non-negative number. The shortest lag used for the speed, in years.</p>
+</td></tr>
+<tr><td><code id="age_boundary">age_boundary</code></td>
+<td>
+<p>Number. The age in years that separates the two parts.</p>
+</td></tr>
+</table>
+
+
+<h3>Value</h3>
+
+<p>A named numeric vector with 'similarity_retained', 'speed',
+'speed_younger', 'speed_older', 'speed_older_minus_younger',
+'speed_slice_quality' (the speed from the model with one term per
+slice) and 'agreement_same_slice' (mean agreement of the groups about
+the same slice).
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[fit_association_change_speed()],
+[compute_association_similarity_retained()],
+[compute_association_region_jackknife()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_change_measures(
+  mat_similarity = mat_similarity,
+  vec_ages = seq(1000, 11000, 1000),
+  lag_retained = 5000,
+  min_lag = 2000,
+  age_boundary = 6000
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

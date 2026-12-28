@@ -1,0 +1,110 @@
+---
+format: html
+title: compute_association_mixed_model_check()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_mixed_model_check</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Fit the Mixed Models to One Invented World</h2>
+
+<h3>Description</h3>
+
+<p>Builds one invented world with a known speed of change, compares the
+slices between two groups of sites as in the main analysis, and fits
+the models of [fit_association_change_mixed_models()].
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_mixed_model_check(
+  list_presence_slices,
+  seed,
+  list_world,
+  min_lag = 2000,
+  min_n_minority = 5
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="list_presence_slices">list_presence_slices</code></td>
+<td>
+<p>The list from [prepare_association_presence_slices()].</p>
+</td></tr>
+<tr><td><code id="seed">seed</code></td>
+<td>
+<p>Integer scalar. The seed of the world.</p>
+</td></tr>
+<tr><td><code id="list_world">list_world</code></td>
+<td>
+<p>Named list with the other arguments of
+[build_association_interval_check_world()].</p>
+</td></tr>
+<tr><td><code id="min_lag">min_lag</code></td>
+<td>
+<p>Non-negative number. The shortest lag used, in years (default 2000).</p>
+</td></tr>
+<tr><td><code id="min_n_minority">min_n_minority</code></td>
+<td>
+<p>Positive number. A taxon is used in a slice and group with at least
+this many presences and absences (default 5).</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>With the same seed and settings, the world and the similarities are
+those of [compute_association_interval_check()], so that the truth can
+be taken from its results. The world does not depend on the number of
+sites that define the truth.
+</p>
+
+
+<h3>Value</h3>
+
+<p>The table of [fit_association_change_mixed_models()] with the column
+'seed'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_interval_check()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_mixed_model_check(
+  list_presence_slices = list_presence_slices,
+  seed = 1001L,
+  list_world = list_world
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

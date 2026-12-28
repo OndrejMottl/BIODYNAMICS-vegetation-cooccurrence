@@ -1,0 +1,69 @@
+Run a Pipeline of Association Refits
+
+Description:
+
+     Runs a pipeline that refits production models, checks that the
+     production stores did not change, and stops when a target failed.
+
+Usage:
+
+     run_association_refit_pipeline(
+       path_pipeline,
+       vec_production_store_paths,
+       run_fn = run_pipeline,
+       checksum_fn = compute_store_metadata_checksums,
+       store_path = resolve_pipeline_store_path(pipeline_script = here::here(path_pipeline),
+         target_store = load_active_config_value("target_store")),
+       meta_fn = targets::tar_meta,
+       verbose = TRUE
+     )
+
+Arguments:
+
+path_pipeline: Character scalar. The path of the pipeline script, from
+          the project root.
+
+vec_production_store_paths: Character vector. The production stores
+          that the refits read.
+
+  run_fn: The function that runs the pipeline. Default
+          [run_pipeline()]; injected in tests.
+
+checksum_fn: The function that takes the checksums of the stores.
+          Default [compute_store_metadata_checksums()]; injected in
+          tests.
+
+store_path: Character scalar. The store of the pipeline. Default: the
+          store of the active profile.
+
+ meta_fn: The function that reads the metadata of the store. Default
+          [targets::tar_meta()]; injected in tests.
+
+ verbose: Logical. If `TRUE` (default), progress messages are printed
+          to the console via `cli`.
+
+Details:
+
+     The pipelines go on after a failed refit, so the failed targets
+     are listed here; a rerun reuses every finished refit. The stores
+     are also compared when the pipeline stopped with an error. Only
+     errors of the latest run count: the metadata keeps the records of
+     branches that the pipeline no longer has.
+
+Value:
+
+     The path of the store, invisibly.
+
+See Also:
+
+     [run_pipeline()], [compute_store_metadata_checksums()]
+
+Examples:
+
+     ## Not run:
+
+     run_association_refit_pipeline(
+       path_pipeline = "R/Pipelines/pipeline_paleo_association_site_groups.R",
+       vec_production_store_paths = vec_production_store_paths
+     )
+     ## End(Not run)
