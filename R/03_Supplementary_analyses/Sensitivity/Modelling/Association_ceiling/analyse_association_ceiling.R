@@ -12,9 +12,10 @@
 #----------------------------------------------------------#
 # Reads the refit store of run_association_ceiling.R, writes
 #   the ceiling and matrix-size tables, and refits the temporal decay on
-#   ceiling-corrected similarities, for all fitted slices (the main
-#   result) and for the slices without a covariance penalty. Run it after
-#   synthesis component 06, whose latest tables it reads.
+#   ceiling-corrected similarities, for all fitted slices and for the
+#   slices without a covariance penalty. The decay is supplementary: it is
+#   not corrected for the sites that slices share (synthesis component 07
+#   is). Run it after synthesis component 06, whose latest tables it reads.
 #   The profile is the first command-line argument (default
 #   project_paleo_association_ceiling; the smoke profile checks the code).
 #
@@ -384,6 +385,52 @@ data_decay_comparison <-
     .data[["similarity_scale"]]
   )
 
+# The speed of change: the loss of similarity per kyr over a fixed window
+#   of lags. The half-life stands beside it, but depends on the fitted
+#   floor and is not a measure of speed by itself.
+data_corrected_decay_loss <-
+  data_corrected_decay |>
+  dplyr::mutate(
+    data_decay_loss = purrr::pmap(
+      .l = base::list(
+        .data[["data_pairs"]],
+        .data[["data_decay_fit"]],
+        .data[["data_decay_bootstrap"]]
+      ),
+      .f = ~ compute_association_decay_loss(
+        data_pairs = ..1,
+        data_decay_fit = ..2,
+        data_decay_bootstrap = ..3,
+        min_separation = purrr::chuck(list_decay_settings, "min_separation"),
+        vec_separation_window = purrr::chuck(
+          list_decay_settings,
+          "loss_separation_window"
+        )
+      )
+    )
+  ) |>
+  dplyr::select(
+    "continent_id",
+    "slice_set",
+    "method",
+    "data_decay_loss"
+  ) |>
+  tidyr::unnest(cols = "data_decay_loss") |>
+  dplyr::left_join(
+    dplyr::select(
+      data_corrected_decay_summary,
+      "continent_id",
+      "slice_set",
+      "method",
+      "half_life",
+      "half_life_lwr_95",
+      "half_life_upr_95",
+      flag_half_life_identifiable = "flag_identifiable"
+    ),
+    by = dplyr::join_by("continent_id", "slice_set", "method"),
+    relationship = "one-to-one"
+  )
+
 data_corrected_decay_curve <-
   data_corrected_decay |>
   dplyr::select(
@@ -557,32 +604,74 @@ data_penalty_form_covariates <-
   tidyr::unnest(cols = "data_covariates") |>
   dplyr::mutate(similarity_scale = "ceiling_corrected", .after = "method")
 
-# The corrected decay of all fitted slices without the pairs of one ridge
-#   slice and one slice without a penalty.
+# The corrected decay of all fitted slices for two other sets of pairs:
+#   without the pairs of one ridge slice and one slice without a penalty,
+#   and with the ridge slices refitted without a penalty.
 data_penalty_form_decay <-
-  data_pairs_corrected |>
-  dplyr::filter(
-    .data[["slice_set"]] == "all_fitted",
-    .data[["covariance_penalty_class"]] != "mixed"
+  dplyr::bind_rows(
+    without_mixed_pairs = data_pairs_corrected |>
+      dplyr::filter(
+        .data[["slice_set"]] == "all_fitted",
+        .data[["covariance_penalty_class"]] != "mixed"
+      ),
+    no_penalty_refits = data_recovery_pairs |>
+      dplyr::filter(
+        .data[["slice_set"]] == "no_penalty",
+        .data[["flag_comparable"]]
+      ) |>
+      dplyr::rename(separation = "lag_years"),
+    .id = "pair_set"
   ) |>
   dplyr::mutate(similarity = .data[["similarity_corrected"]]) |>
-  tidyr::nest(data_pairs = -base::c("continent_id", "method")) |>
+  tidyr::nest(
+    data_pairs = -base::c("continent_id", "pair_set", "method")
+  ) |>
   dplyr::mutate(
-    data_decay_summary = purrr::map(
+    data_decay_fit = purrr::map(
       .x = .data[["data_pairs"]],
-      .f = ~ summarise_association_decay(
+      .f = ~ fit_association_decay(
         data_pairs = .x,
-        data_decay_fit = fit_association_decay(
-          data_pairs = .x,
-          min_separation = purrr::chuck(list_decay_settings, "min_separation")
-        ),
-        data_decay_bootstrap = compute_association_bootstrap(
-          data_pairs = .x,
-          fit_function = fit_association_decay,
-          n_bootstrap = purrr::chuck(list_decay_settings, "n_bootstrap"),
-          seed = purrr::chuck(list_decay_settings, "seed"),
-          min_separation = purrr::chuck(list_decay_settings, "min_separation")
-        ),
+        min_separation = purrr::chuck(list_decay_settings, "min_separation")
+      )
+    ),
+    data_decay_bootstrap = purrr::map(
+      .x = .data[["data_pairs"]],
+      .f = ~ compute_association_bootstrap(
+        data_pairs = .x,
+        fit_function = fit_association_decay,
+        n_bootstrap = purrr::chuck(list_decay_settings, "n_bootstrap"),
+        seed = purrr::chuck(list_decay_settings, "seed"),
+        min_separation = purrr::chuck(list_decay_settings, "min_separation")
+      )
+    ),
+    data_decay_loss = purrr::pmap(
+      .l = base::list(
+        .data[["data_pairs"]],
+        .data[["data_decay_fit"]],
+        .data[["data_decay_bootstrap"]]
+      ),
+      .f = ~ compute_association_decay_loss(
+        data_pairs = ..1,
+        data_decay_fit = ..2,
+        data_decay_bootstrap = ..3,
+        min_separation = purrr::chuck(list_decay_settings, "min_separation"),
+        vec_separation_window = purrr::chuck(
+          list_decay_settings,
+          "loss_separation_window"
+        )
+      ) |>
+        dplyr::select(-"n_bootstrap", -"n_bootstrap_converged")
+    ),
+    data_decay_summary = purrr::pmap(
+      .l = base::list(
+        .data[["data_pairs"]],
+        .data[["data_decay_fit"]],
+        .data[["data_decay_bootstrap"]]
+      ),
+      .f = ~ summarise_association_decay(
+        data_pairs = ..1,
+        data_decay_fit = ..2,
+        data_decay_bootstrap = ..3,
         min_separation = purrr::chuck(list_decay_settings, "min_separation"),
         vec_long_separation_range = purrr::chuck(
           list_decay_settings,
@@ -599,17 +688,88 @@ data_penalty_form_decay <-
       )
     )
   ) |>
-  dplyr::select("continent_id", "method", "data_decay_summary") |>
-  tidyr::unnest(cols = "data_decay_summary") |>
+  dplyr::select(
+    "continent_id",
+    "pair_set",
+    "method",
+    "data_decay_summary",
+    "data_decay_loss"
+  ) |>
+  tidyr::unnest(cols = base::c("data_decay_summary", "data_decay_loss")) |>
   dplyr::mutate(
-    pairs_left_out = "mixed",
     similarity_scale = "ceiling_corrected",
     .after = "method"
   )
 
 
 #----------------------------------------------------------#
-# 4. Save the tables -----
+# 4. Similarity at a fixed lag against age -----
+#----------------------------------------------------------#
+
+# Exploratory: whether change was faster in some periods. The similarity
+#   follows the number of sites closely, so it is not read as speed until
+#   the number of sites is controlled.
+data_fixed_lag <-
+  dplyr::bind_rows(
+    published = data_pairs_corrected |>
+      dplyr::filter(.data[["slice_set"]] == "all_fitted"),
+    no_penalty = data_recovery_pairs |>
+      dplyr::filter(
+        .data[["slice_set"]] == "no_penalty",
+        .data[["flag_comparable"]]
+      ) |>
+      dplyr::rename(separation = "lag_years"),
+    .id = "model_variant"
+  ) |>
+  dplyr::filter(
+    .data[["separation"]] ==
+      purrr::chuck(config_association_ceiling_analysis, "fixed_lag_by_age")
+  ) |>
+  dplyr::mutate(age_mean = (.data[["age_1"]] + .data[["age_2"]]) / 2) |>
+  dplyr::select(
+    "continent_id",
+    "method",
+    "model_variant",
+    "pair_id",
+    "age_1",
+    "age_2",
+    "age_mean",
+    "separation",
+    "n_sites_1",
+    "n_sites_2",
+    "n_sites_min",
+    "n_shared_taxa",
+    "covariance_penalty_class",
+    similarity_uncorrected = "similarity",
+    similarity = "similarity_corrected"
+  ) |>
+  dplyr::arrange(
+    .data[["continent_id"]],
+    .data[["method"]],
+    .data[["model_variant"]],
+    .data[["age_mean"]]
+  )
+
+data_fixed_lag_correlation <-
+  data_fixed_lag |>
+  dplyr::summarise(
+    n_pairs = dplyr::n(),
+    correlation_sites = stats::cor(
+      x = .data[["similarity"]],
+      y = .data[["n_sites_min"]],
+      method = "spearman"
+    ),
+    correlation_shared_taxa = stats::cor(
+      x = .data[["similarity"]],
+      y = .data[["n_shared_taxa"]],
+      method = "spearman"
+    ),
+    .by = base::c("continent_id", "method", "model_variant", "separation")
+  )
+
+
+#----------------------------------------------------------#
+# 5. Save the tables -----
 #----------------------------------------------------------#
 
 list_output_tables <-
@@ -637,6 +797,10 @@ list_output_tables <-
       data_decay_comparison,
     paleo_association_ceiling_corrected_decay_curve =
       data_corrected_decay_curve,
+    paleo_association_ceiling_corrected_decay_loss =
+      data_corrected_decay_loss,
+    paleo_association_fixed_lag_by_age = data_fixed_lag,
+    paleo_association_fixed_lag_correlation = data_fixed_lag_correlation,
     paleo_association_penalty_form_similarity = data_penalty_form_similarity,
     paleo_association_penalty_form_covariates = data_penalty_form_covariates,
     paleo_association_penalty_form_decay = data_penalty_form_decay
@@ -660,7 +824,7 @@ vec_table_files <-
 
 
 #----------------------------------------------------------#
-# 5. Figures -----
+# 6. Figures -----
 #----------------------------------------------------------#
 
 vec_band_thresholds <-
@@ -889,7 +1053,8 @@ list_plots_corrected_decay <-
           string = stringr::str_c(
             purrr::chuck(vec_slice_set_captions, .x),
             "Curve and band: decay fitted to the ceiling-corrected ",
-            "similarity (95 % bootstrap interval).",
+            "similarity (95 % bootstrap interval). Not corrected for ",
+            "shared sites.",
             text_unidentifiable
           ),
           width = 130
@@ -898,9 +1063,38 @@ list_plots_corrected_decay <-
     }
   )
 
+# The shared-taxa statistic, as in the main decay figure.
+plot_fixed_lag <-
+  plot_association_similarity_by_age(
+    data_pairs = dplyr::filter(
+      data_fixed_lag,
+      .data[["method"]] == "shared"
+    ),
+    vec_variant_labels = base::c(
+      published = "As published (ridge penalty where chosen)",
+      no_penalty = "No covariance penalty in any slice"
+    ),
+    vec_facet_labels = vec_continent_labels,
+    caption = stringr::str_wrap(
+      string = stringr::str_c(
+        "Similarity, corrected for the ceiling, of time slices ",
+        purrr::chuck(config_association_ceiling_analysis, "fixed_lag_by_age") /
+          1000,
+        " kyr apart (shared taxa), and number of sites in the smaller ",
+        "slice. Not corrected for shared sites. Exploratory: similarity ",
+        "follows the number of sites closely, so low values are not ",
+        "evidence of faster change."
+      ),
+      width = 120
+    )
+  )
+
 vec_figure_files <-
   base::c(
-    base::list(association_ceiling_replicates = plot_replicates),
+    base::list(
+      association_ceiling_replicates = plot_replicates,
+      association_fixed_lag_by_age = plot_fixed_lag
+    ),
     list_plots_corrected_decay
   ) |>
   purrr::imap(
@@ -924,7 +1118,7 @@ vec_figure_files <-
 
 
 #----------------------------------------------------------#
-# 6. Report -----
+# 7. Report -----
 #----------------------------------------------------------#
 
 cli::cli_inform(

@@ -1,0 +1,30 @@
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Smoke run of the refits on groups of sites: the slice of 1 cal ka BP on
+#   both continents, one division, both groups, on all their sites and
+#   without one region (8 refits), in a separate store. The sites are
+#   divided as in the full run, so the refits are those of the full run.
+project_paleo_association_site_groups_smoke:
+  inherits: project_paleo_association_site_groups
+  target_store: Data/targets/paleo_association_site_groups_smoke
+  association_site_groups:
+    design:
+      ages_refitted: 1000
+      split_types:
+        sites:
+          seeds: !expr c(901001L)
+        blocks:
+          seeds: !expr integer(0)
+      regions:
+        left_out: 1
+  _profile:
+    role: smoke
+    status: active
+    selectable: true
+    pipeline: paleo_association_site_groups
+    description: "Smoke run of the refits on groups of sites, one slice per continent."
+    related_issue: 186
+    retirement: ~
+    supported_runners:
+      - R/02_Main_analyses/03_Model_fitting/_components/11_fit_paleo_association_site_groups.R

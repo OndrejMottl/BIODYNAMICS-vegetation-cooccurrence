@@ -1,0 +1,28 @@
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Smoke run of the three checks on invented data, in a separate store: four
+#   runs per scenario for the intervals and the mixed models, and two
+#   invented data sets per continent (88 refits) for unchanged
+#   associations. The results have no meaning beyond the code path.
+project_paleo_association_change_checks_smoke:
+  inherits: project_paleo_association_change_checks
+  target_store: Data/targets/paleo_association_change_checks_smoke
+  association_change_checks:
+    interval_check:
+      n_runs: 4
+      max_workers: 4
+    unchanged_check:
+      n_data_sets: 2
+  _profile:
+    role: smoke
+    status: active
+    selectable: true
+    pipeline: paleo_association_change_checks
+    description: "Smoke run of the checks of the speed of change on invented data."
+    related_issue: 186
+    retirement: ~
+    supported_runners:
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_change_checks/run_association_interval_check.R
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_change_checks/run_association_mixed_model_check.R
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_change_checks/run_association_unchanged_check.R

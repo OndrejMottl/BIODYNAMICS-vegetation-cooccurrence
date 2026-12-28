@@ -44,7 +44,7 @@ Rscript R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ceiling/an
 Rscript R/02_Main_analyses/05_Visualisation/01_run_visualisation.R
 ```
 
-The ceiling script between stages 04 and 05 corrects the temporal decay for the reproducibility of the association matrices, which is the main decay result and is drawn in stage 05. It needs its finished refit store (`run_association_ceiling.R` in the same folder), the ridge store of stage 03 and the pair table of the recovery analysis (`analyse_association_recovery.R` in the folder `Association_recovery`), and belongs to the supplementary analyses only by its location.
+The ceiling script between stages 04 and 05 corrects the temporal decay for the reproducibility of the association matrices, which stage 05 draws as a supplementary figure. The main result on the speed of change compares refits on separate groups of sites and does not depend on that script. It needs its finished refit store (`run_association_ceiling.R` in the same folder), the ridge store of stage 03 and the pair table of the recovery analysis (`analyse_association_recovery.R` in the folder `Association_recovery`), and belongs to the supplementary analyses only by its location.
 
 Each master script starts its components sequentially in fresh R subprocesses. Scripts in `_components/` are recovery and selective-rerun entry points, not additional mandatory stages.
 
@@ -273,7 +273,7 @@ After fitting, the pipeline:
 
 The local spatial component also runs the representative common-regularization sensitivity after all three tier artifacts exist.
 
-The master fitting order is paleo spatial continental, regional, and local; modern spatial continental, regional, and local; then paleo temporal Europe, America, and Asia; and last the ridge refits of the fossil models for which cross-validation chose a covariance penalty. Within a spatial tier, tuning rounds finish before final per-unit pipelines resolve regularization and fit final models.
+The master fitting order is paleo spatial continental, regional, and local; modern spatial continental, regional, and local; then paleo temporal Europe, America, and Asia; then the ridge refits of the fossil models for which cross-validation chose a covariance penalty; and last the refits of the temporal models on separate groups of sites, for the speed of change of associations. Within a spatial tier, tuning rounds finish before final per-unit pipelines resolve regularization and fit final models.
 
 ## Stage 04: synthesis
 

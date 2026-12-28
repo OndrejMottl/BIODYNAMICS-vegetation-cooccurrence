@@ -113,7 +113,11 @@ data_pipeline_scripts <-
     "paleo_association_ridge_cv",
     "R/Pipelines/pipeline_paleo_association_ridge_cv.R",
     "paleo_penalised_ridge",
-    "R/Pipelines/pipeline_paleo_penalised_ridge.R"
+    "R/Pipelines/pipeline_paleo_penalised_ridge.R",
+    "paleo_association_site_groups",
+    "R/Pipelines/pipeline_paleo_association_site_groups.R",
+    "paleo_association_change_checks",
+    "R/Pipelines/pipeline_paleo_association_change_checks.R"
   )
 
 data_profile_scripts <-

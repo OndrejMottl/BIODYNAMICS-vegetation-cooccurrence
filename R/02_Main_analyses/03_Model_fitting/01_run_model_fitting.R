@@ -106,13 +106,15 @@ vec_component_files <-
     "07_fit_paleo_temporal_europe.R",
     "08_fit_paleo_temporal_america.R",
     "09_fit_paleo_temporal_asia.R",
-    "10_fit_paleo_penalised_ridge.R"
+    "10_fit_paleo_penalised_ridge.R",
+    "11_fit_paleo_association_site_groups.R"
   )
-# Without an argument the ridge component only lists its targets and still
-#   succeeds, so its stage is given here.
+# Without an argument the two refit components only list their targets and
+#   still succeed, so their stage is given here.
 list_component_arguments <-
   base::list(
-    "10_fit_paleo_penalised_ridge.R" = "full"
+    "10_fit_paleo_penalised_ridge.R" = "full",
+    "11_fit_paleo_association_site_groups.R" = "full"
   )
 data_components <-
   tibble::tibble(
