@@ -16,7 +16,7 @@ build_sjsdm_tuning_round_plan <- function(
   assertthat::assert_that(
     base::is.character(tuning_strategy),
     base::length(tuning_strategy) == 1L,
-    tuning_strategy %in% base::c("exhaustive", "staged"),
+    tuning_strategy %in% base::c("exhaustive", "staged", "ladder"),
     base::is.numeric(n_rounds),
     base::length(n_rounds) == 1L,
     base::is.finite(n_rounds),
@@ -50,7 +50,7 @@ build_sjsdm_tuning_round_plan <- function(
 
   vec_tier_target_names <-
     if (
-      tuning_strategy == "exhaustive"
+      tuning_strategy != "staged"
     ) {
       base::rep(NA_character_, base::length(vec_round_ids))
     } else {

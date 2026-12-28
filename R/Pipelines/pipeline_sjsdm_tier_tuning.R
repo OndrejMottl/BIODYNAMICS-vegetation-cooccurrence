@@ -199,40 +199,68 @@ list_sjsdm_tier_common_targets <-
       base::force(data_sjsdm_tier_tuning_summaries)
       base::Sys.time()
     }
-  ),
-  targets::tar_target(
-    description = "Validate the tier-wide tuning schedule",
-    name = data_sjsdm_tier_tuning_schedule,
-    command = build_sjsdm_tuning_schedule(
-      tuning_strategy = load_active_config_value(
-        base::c(
-          "model_fitting",
-          "cross_validation",
-          "tuning_strategy"
-        )
+  )
+)
+
+# The ladder search has no tier-wide rounds: every unit records its own
+#   schedule. Its pooled choice needs the number of sites per unit instead.
+list_sjsdm_tier_strategy_targets <-
+  if (
+    active_tuning_strategy == "ladder"
+  ) {
+    base::list(
+      targets::tar_target(
+        description = "Rules of the ladder search",
+        name = config_sjsdm_ladder_search,
+        command = load_active_config_value(
+          base::c("model_fitting", "cross_validation", "ladder_search")
+        ),
+        cue = targets::tar_cue(mode = "always")
       ),
-      n_candidates = dplyr::n_distinct(
-        data_sjsdm_tier_tuning_summaries[["candidate_id"]]
-      ),
-      repeat_ids = load_active_config_value(
-        base::c(
-          "model_fitting",
-          "cross_validation",
-          "staged_search",
-          "repeat_order"
-        )
-      ),
-      survivor_counts = load_active_config_value(
-        base::c(
-          "model_fitting",
-          "cross_validation",
-          "staged_search",
-          "survivor_counts"
+      targets::tar_target(
+        description = "Number of sites of every tuned unit",
+        name = data_sjsdm_tier_unit_sites,
+        command = load_sjsdm_tuning_unit_sites(
+          data_tuning_summary = data_sjsdm_tier_tuning_summaries
         )
       )
     )
-  )
-)
+  } else {
+    base::list(
+      targets::tar_target(
+        description = "Validate the tier-wide tuning schedule",
+        name = data_sjsdm_tier_tuning_schedule,
+        command = build_sjsdm_tuning_schedule(
+          tuning_strategy = load_active_config_value(
+            base::c(
+              "model_fitting",
+              "cross_validation",
+              "tuning_strategy"
+            )
+          ),
+          n_candidates = dplyr::n_distinct(
+            data_sjsdm_tier_tuning_summaries[["candidate_id"]]
+          ),
+          repeat_ids = load_active_config_value(
+            base::c(
+              "model_fitting",
+              "cross_validation",
+              "staged_search",
+              "repeat_order"
+            )
+          ),
+          survivor_counts = load_active_config_value(
+            base::c(
+              "model_fitting",
+              "cross_validation",
+              "staged_search",
+              "survivor_counts"
+            )
+          )
+        )
+      )
+    )
+  }
 
 list_sjsdm_tier_round_targets <-
   if (
@@ -325,6 +353,30 @@ target_sjsdm_tier_tuning_artifacts <-
         created_at = sjsdm_tier_artifact_created_at
       )
     )
+  } else if (
+    active_tuning_strategy == "ladder"
+  ) {
+    targets::tar_target(
+      description = "Build the pooled penalty choice of the ladder search",
+      name = list_sjsdm_tier_tuning_artifacts,
+      command = build_sjsdm_ladder_tier_artifacts(
+        data_tuning_summary = data_sjsdm_tier_tuning_summaries,
+        data_unit_sites = data_sjsdm_tier_unit_sites,
+        common_lambda_max = purrr::chuck(
+          config_sjsdm_ladder_search,
+          "common_lambda_max"
+        ),
+        n_sites_max = purrr::chuck(
+          config_sjsdm_ladder_search,
+          "pooled_n_sites_max"
+        ),
+        n_units_min = purrr::chuck(
+          config_sjsdm_ladder_search,
+          "pooled_n_units_min"
+        ),
+        created_at = sjsdm_tier_artifact_created_at
+      )
+    )
   } else {
     targets::tar_target(
       description = "Build exhaustive tier regularization artifacts",
@@ -405,6 +457,7 @@ list_sjsdm_tier_public_targets <-
 
 base::c(
   list_sjsdm_tier_common_targets,
+  list_sjsdm_tier_strategy_targets,
   list_sjsdm_tier_round_targets,
   list_sjsdm_tier_public_targets
 )

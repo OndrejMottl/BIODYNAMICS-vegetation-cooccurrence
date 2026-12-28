@@ -34,6 +34,26 @@ project_paleo_temporal_europe:
   model_fitting:
     cross_validation:
       tier_id: "paleo_temporal_europe"
+      # Every slice chooses its penalties from its own losses. Each round
+      #   compares strengths of a pure ridge penalty (alpha 1): first the
+      #   same strength on associations, climate and space up to
+      #   common_lambda_max, then one step up or down in one part, then
+      #   the n_finalists best. A slice without its own cross-validation
+      #   takes the common strength that suits the slices with fewer than
+      #   pooled_n_sites_max sites (at least pooled_n_units_min slices).
+      tuning_strategy: "ladder"
+      ladder_search:
+        common_lambda_max: 0.3
+        n_finalists: 2
+        pooled_n_sites_max: 200
+        pooled_n_units_min: 3
+      regularization:
+        alpha_cov: 1
+        alpha_coef: 1
+        alpha_spatial: 1
+        lambda_cov: !expr c(0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1)
+        lambda_coef: !expr c(0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1)
+        lambda_spatial: !expr c(0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1)
       fit_budget:
         calibration_status: "calibrated"
         n_iter_initial: 500
@@ -90,6 +110,20 @@ project_paleo_temporal_america:
   model_fitting:
     cross_validation:
       tier_id: "paleo_temporal_america"
+      # Penalty search; see the European profile.
+      tuning_strategy: "ladder"
+      ladder_search:
+        common_lambda_max: 0.3
+        n_finalists: 2
+        pooled_n_sites_max: 200
+        pooled_n_units_min: 3
+      regularization:
+        alpha_cov: 1
+        alpha_coef: 1
+        alpha_spatial: 1
+        lambda_cov: !expr c(0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1)
+        lambda_coef: !expr c(0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1)
+        lambda_spatial: !expr c(0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1)
       fit_budget:
         calibration_status: "calibrated"
         n_iter_initial: 1000
@@ -148,6 +182,20 @@ project_paleo_temporal_asia:
   model_fitting:
     cross_validation:
       tier_id: "paleo_temporal_asia"
+      # Penalty search; see the European profile.
+      tuning_strategy: "ladder"
+      ladder_search:
+        common_lambda_max: 0.3
+        n_finalists: 2
+        pooled_n_sites_max: 200
+        pooled_n_units_min: 3
+      regularization:
+        alpha_cov: 1
+        alpha_coef: 1
+        alpha_spatial: 1
+        lambda_cov: !expr c(0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1)
+        lambda_coef: !expr c(0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1)
+        lambda_spatial: !expr c(0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3, 1)
       fit_budget:
         calibration_status: "calibrated"
         n_iter_initial: 1000

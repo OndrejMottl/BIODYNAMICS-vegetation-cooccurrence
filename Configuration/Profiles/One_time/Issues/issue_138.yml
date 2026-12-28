@@ -54,6 +54,15 @@ project_paleo_temporal_issue138_europe_staged:
     cross_validation:
       tier_id: "issue138_temporal_europe_6500"
       tuning_strategy: "staged"
+      # Frozen grid of the staged benchmark; the main temporal profiles use
+      #   the ladder search.
+      regularization:
+        alpha_cov: 0.5
+        alpha_coef: 0.5
+        alpha_spatial: 0.5
+        lambda_cov: !expr c(0, 0.1)
+        lambda_coef: !expr c(0, 0.1)
+        lambda_spatial: !expr c(0, 0.1)
       tuning_context:
         resolution_ids: !expr c("timeslice_6500")
   _profile:
@@ -76,6 +85,15 @@ project_paleo_temporal_issue138_america_staged:
     cross_validation:
       tier_id: "issue138_temporal_america_6500"
       tuning_strategy: "staged"
+      # Frozen grid of the staged benchmark; the main temporal profiles use
+      #   the ladder search.
+      regularization:
+        alpha_cov: 0.5
+        alpha_coef: 0.5
+        alpha_spatial: 0.5
+        lambda_cov: !expr c(0, 0.1)
+        lambda_coef: !expr c(0, 0.1)
+        lambda_spatial: !expr c(0, 0.1)
       tuning_context:
         resolution_ids: !expr c("timeslice_6500")
   _profile:
@@ -98,6 +116,15 @@ project_paleo_temporal_issue138_asia_staged:
     cross_validation:
       tier_id: "issue138_temporal_asia_6500"
       tuning_strategy: "staged"
+      # Frozen grid of the staged benchmark; the main temporal profiles use
+      #   the ladder search.
+      regularization:
+        alpha_cov: 0.5
+        alpha_coef: 0.5
+        alpha_spatial: 0.5
+        lambda_cov: !expr c(0, 0.1)
+        lambda_coef: !expr c(0, 0.1)
+        lambda_spatial: !expr c(0, 0.1)
       tuning_context:
         resolution_ids: !expr c("timeslice_6500")
   _profile:

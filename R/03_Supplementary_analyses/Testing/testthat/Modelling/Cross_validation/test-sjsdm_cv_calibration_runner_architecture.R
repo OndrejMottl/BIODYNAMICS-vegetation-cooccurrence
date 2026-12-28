@@ -79,7 +79,7 @@ testthat::test_that(
 
     testthat::expect_match(
       text_component,
-      "build_sjsdm_regularization_candidates(",
+      "build_sjsdm_calibration_candidates(",
       fixed = TRUE
     )
     testthat::expect_match(

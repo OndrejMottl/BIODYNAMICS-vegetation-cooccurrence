@@ -114,7 +114,7 @@ validate_sjsdm_cv_tuning_payload <- function(payload = NULL) {
           ),
           keys = base::c("round_id", "repeat_id"),
           statuses = base::list(
-            tuning_strategy = base::c("exhaustive", "staged")
+            tuning_strategy = base::c("exhaustive", "staged", "ladder")
           )
         ),
         data_candidate_fold_metrics = base::list(
