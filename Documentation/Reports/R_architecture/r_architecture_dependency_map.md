@@ -29,13 +29,13 @@ flowchart TD
 | issue_reproduction | 6 |
 | main_analysis | 41 |
 | one_time | 4 |
-| pipeline_definition | 55 |
+| pipeline_definition | 56 |
 | project_setup | 3 |
 | reference | 14 |
 | scientific_reference | 2 |
-| sensitivity | 7 |
+| sensitivity | 8 |
 | supplementary_or_processing | 60 |
-| test | 608 |
+| test | 628 |
 
 ## Function capabilities
 
@@ -50,7 +50,7 @@ flowchart TD
 | Data_access/Files | 1 |
 | Data_access/Vegvault | 7 |
 | Modelling/Association | 53 |
-| Modelling/Cross_validation | 156 |
+| Modelling/Cross_validation | 171 |
 | Modelling/Decomposition | 19 |
 | Modelling/Evaluation | 19 |
 | Modelling/Fit_inputs | 11 |
@@ -110,12 +110,12 @@ flowchart TD
 | `R/Pipelines/_pipes/pipe_segment_model_assemble.R` | Modelling/Fit_inputs | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation.R` | Modelling/Cross_validation | 10 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation.R` | Pipeline/Configuration | 1 |
-| `R/Pipelines/_pipes/pipe_segment_model_cross_validation_branch_for_slice.R` | Modelling/Cross_validation | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation_execution.R` | Modelling/Cross_validation | 28 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation_execution.R` | Pipeline/Configuration | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation_execution.R` | Pipeline/Stores | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation_from_shared.R` | Modelling/Cross_validation | 8 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation_from_shared.R` | Pipeline/Configuration | 1 |
+| `R/Pipelines/_pipes/pipe_segment_model_cross_validation_ladder.R` | Modelling/Cross_validation | 12 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation_shared.R` | Data/Samples | 1 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation_shared.R` | Modelling/Cross_validation | 6 |
 | `R/Pipelines/_pipes/pipe_segment_model_cross_validation_shared.R` | Pipeline/Configuration | 1 |
@@ -193,8 +193,8 @@ flowchart TD
 
 | Contract type | Scope | Contracts |
 |---|---|---:|
-| literal_target | persisted_internal | 482 |
-| literal_target | public_or_frozen_cv_review | 73 |
+| literal_target | persisted_internal | 502 |
+| literal_target | public_or_frozen_cv_review | 78 |
 
 ## Architecture exceptions
 
