@@ -16,7 +16,7 @@
 #' Logical. When true, destroys unit stores on their first round and the tier
 #' store before its first aggregation. Later rounds always resume.
 #' @param tuning_strategy
-#' Character scalar, `"exhaustive"` or `"staged"`.
+#' Character scalar, `"exhaustive"`, `"staged"` or `"ladder"`.
 #' @param n_rounds
 #' Positive integer configured repeat/tuning-round count.
 #' @param run_pipeline_function
@@ -132,8 +132,8 @@ run_sjsdm_tuning_sequence <- function(
   assertthat::assert_that(
     base::is.character(tuning_strategy),
     base::length(tuning_strategy) == 1L,
-    tuning_strategy %in% base::c("exhaustive", "staged"),
-    msg = "tuning_strategy must be exhaustive or staged."
+    tuning_strategy %in% base::c("exhaustive", "staged", "ladder"),
+    msg = "tuning_strategy must be exhaustive, staged or ladder."
   )
 
   flag_valid_round_count <-

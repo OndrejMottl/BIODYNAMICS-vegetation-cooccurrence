@@ -238,7 +238,7 @@ Stage 03 verifies stage-01 evidence and published stage-02 budget provenance.
 
 ### Production regularization tuning
 
-The default staged search is:
+The fossil time slices use the ladder search described below. The spatial and modern models still use the staged search:
 
 | Round | CV repeat | Candidates entering | Tier-wide survivors |
 |---|---:|---:|---:|
@@ -253,6 +253,21 @@ After each round, successful evidence is aggregated across compatible units in t
 For feasible units, unit CV evidence supplies regularization within the staged process. A full-model-feasible unit without valid holdouts inherits compatible tier-pooled regularization. A full-model-infeasible unit produces no model.
 
 Candidate-fold models are temporary. Held-out metrics, predictions, convergence diagnostics, actual budgets, seeds, timings, and errors are retained.
+
+### Ladder search of the fossil time slices
+
+Every slice chooses its penalties from its own held-out losses. All three parts of the model (associations, climate, space) have a pure ridge penalty with a strength from 0, 0.001, 0.003, 0.01, 0.03, 0.1, 0.3 and 1.
+
+| Round | Division into folds | Settings compared |
+|---|---:|---|
+| 1 | 1 | The same strength on all three parts, 0 to 0.3 (7 settings) |
+| 2 | 2 | The best of round 1, and each part moved one step weaker or stronger (up to 7) |
+| 3 | 3 | The best two of round 2; the lower mean loss over rounds 2 and 3 wins |
+| 4 | as needed | The winner on the divisions where it was not scored yet |
+
+With five folds this is at most 85 fits per slice. The rounds follow from each other inside the slice's own pipeline (`pipe_segment_model_cross_validation_ladder.R`), so no slice influences another. A slice without its own cross-validation takes one common strength from the slices of its continent with fewer than 200 sites, or from North America in the case of Asia.
+
+The reason for the change is documented in `Documentation/Reports/Model_evaluation/penalty_selection_2026-12/README.md`.
 
 ### Out-of-fold evaluation
 

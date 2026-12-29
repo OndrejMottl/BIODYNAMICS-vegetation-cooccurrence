@@ -45,9 +45,11 @@ validate_sjsdm_cv_calibration_evidence <- function(
     ))
   }
   data_candidates <-
-    base::do.call(
-      build_sjsdm_regularization_candidates,
-      purrr::chuck(config_model_fitting, "cross_validation", "regularization")
+    build_sjsdm_calibration_candidates(
+      config_cross_validation = purrr::chuck(
+        config_model_fitting,
+        "cross_validation"
+      )
     )
   formula_environment <-
     build_jsdm_environment_formula(

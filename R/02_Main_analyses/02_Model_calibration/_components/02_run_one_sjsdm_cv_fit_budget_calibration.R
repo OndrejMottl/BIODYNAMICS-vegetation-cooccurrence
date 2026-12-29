@@ -243,22 +243,11 @@ config_model_fitting <-
 # Preparation intentionally persists the expensive fold cache and its fitting
 # configuration, while disposable formula and candidate targets may be pruned.
 # Rebuild both with the same production functions and configuration values.
-config_regularization <-
-  purrr::chuck(
-    config_model_fitting,
-    "cross_validation",
-    "regularization"
-  )
 data_candidates <-
-  build_sjsdm_regularization_candidates(
-    alpha_cov = purrr::chuck(config_regularization, "alpha_cov"),
-    alpha_coef = purrr::chuck(config_regularization, "alpha_coef"),
-    alpha_spatial = purrr::chuck(config_regularization, "alpha_spatial"),
-    lambda_cov = purrr::chuck(config_regularization, "lambda_cov"),
-    lambda_coef = purrr::chuck(config_regularization, "lambda_coef"),
-    lambda_spatial = purrr::chuck(
-      config_regularization,
-      "lambda_spatial"
+  build_sjsdm_calibration_candidates(
+    config_cross_validation = purrr::chuck(
+      config_model_fitting,
+      "cross_validation"
     )
   )
 list_usable_folds <-
