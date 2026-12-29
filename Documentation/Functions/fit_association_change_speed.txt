@@ -1,0 +1,63 @@
+Fit the Speed at Which Associations Change
+
+Description:
+
+     Fits a Gaussian GLM with a log link of the similarity of slices
+     against their lag and returns the loss rate per kyr, for the whole
+     period or for a younger and an older part.
+
+Usage:
+
+     fit_association_change_speed(
+       mat_similarity,
+       vec_ages,
+       min_lag = 2000,
+       age_boundary = NULL,
+       flag_slice_quality = FALSE
+     )
+
+Arguments:
+
+mat_similarity: Symmetric matrix, slices x slices, from
+          [compute_association_slice_similarity()].
+
+vec_ages: Numeric vector. The ages of the slices in years, in matrix
+          order.
+
+ min_lag: Non-negative number. The shortest lag used, in years (default
+          2000).
+
+age_boundary: `NULL` (default) for one speed, or the age in years that
+          separates the younger from the older part.
+
+flag_slice_quality: Logical. If `TRUE`, the model has one term per
+          slice for the quality of its associations and uses all lags,
+          including 0; `min_lag` is then ignored. Default `FALSE`.
+
+Details:
+
+     The model is `similarity = exp(a - speed * lag)`: with a speed of
+     0.05 the similarity falls by about 5 boundary, the lag of a pair
+     is divided into the part of the interval younger and the part
+     older than the boundary, each with its own speed. The function
+     gives no interval, because pairs of slices are not independent;
+     see [compute_association_region_jackknife()].
+
+Value:
+
+     A named numeric vector: `speed`, or `speed_younger` and
+     `speed_older`. `NA` when the fit does not converge.
+
+See Also:
+
+     [compute_association_change_measures()]
+
+Examples:
+
+     ## Not run:
+
+     fit_association_change_speed(
+       mat_similarity = mat_similarity,
+       vec_ages = seq(1000, 11000, 1000)
+     )
+     ## End(Not run)

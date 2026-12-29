@@ -1,0 +1,118 @@
+<!DOCTYPE html><html><head><title>R: Plot the Change of Plant Associations Through Time</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>plot_association_change</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Plot the Change of Plant Associations Through Time</h2>
+
+<h3>Description</h3>
+
+<p>Draws the similarity of associations retained with increasing lag
+(panel A) and the speed of change in one or more periods (panel B),
+with 95
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>plot_association_change(
+  data_retained,
+  data_change,
+  vec_measure_labels,
+  vec_continent_labels,
+  lag_marked = NULL,
+  caption = NULL,
+  base_size = 9
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_retained">data_retained</code></td>
+<td>
+<p>A table with 'continent_id', 'lag_years', 'estimate', 'lwr_95' and
+'upr_95'.</p>
+</td></tr>
+<tr><td><code id="data_change">data_change</code></td>
+<td>
+<p>A table with 'continent_id', 'measure', 'estimate', 'lwr_95' and
+'upr_95'. The measures named in 'vec_measure_labels' are drawn.</p>
+</td></tr>
+<tr><td><code id="vec_measure_labels">vec_measure_labels</code></td>
+<td>
+<p>Named character vector: the labels of the speeds in panel B, in axis
+order (names are values of 'measure').</p>
+</td></tr>
+<tr><td><code id="vec_continent_labels">vec_continent_labels</code></td>
+<td>
+<p>Named character vector: the labels of the continents, in legend order
+(names are values of 'continent_id' and of the continent palette).</p>
+</td></tr>
+<tr><td><code id="lag_marked">lag_marked</code></td>
+<td>
+<p>Number or 'NULL' (default). A lag in years marked in panel A.</p>
+</td></tr>
+<tr><td><code id="caption">caption</code></td>
+<td>
+<p>Character scalar or 'NULL' (default). The figure caption.</p>
+</td></tr>
+<tr><td><code id="base_size">base_size</code></td>
+<td>
+<p>Positive number. The base font size in points, passed to
+[build_manuscript_theme()].</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Every curve starts at a lag of 0 with a similarity of 1, because the
+values are relative to the agreement about the same slice. The line at
+1 (panel A) and at 0 (panel B) means no change.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A figure from [cowplot::plot_grid()] (not saved).
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[summarise_association_change()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+plot_association_change(
+  data_retained = data_retained,
+  data_change = data_change,
+  vec_measure_labels = c(speed = "1-11"),
+  vec_continent_labels = c(europe = "Europe")
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

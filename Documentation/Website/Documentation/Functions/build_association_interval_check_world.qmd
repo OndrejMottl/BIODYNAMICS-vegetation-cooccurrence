@@ -1,0 +1,131 @@
+---
+format: html
+title: build_association_interval_check_world()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_association_interval_check_world</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Build One Invented World With a Known Speed of Change</h2>
+
+<h3>Description</h3>
+
+<p>Draws associations that change at a known rate, presence data at the
+real sites and slices, and the true associations from two very large
+independent sets of sites.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_association_interval_check_world(
+  list_presence_slices,
+  seed,
+  change_rate,
+  loading_floor = 0,
+  spatial_share,
+  spatial_range,
+  persistence,
+  loading_strength,
+  n_factors,
+  n_sites_truth
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="list_presence_slices">list_presence_slices</code></td>
+<td>
+<p>The list from [prepare_association_presence_slices()].</p>
+</td></tr>
+<tr><td><code id="seed">seed</code></td>
+<td>
+<p>Integer scalar. The seed of the world.</p>
+</td></tr>
+<tr><td><code id="change_rate">change_rate</code></td>
+<td>
+<p>Non-negative number. The programmed loss of similarity per kyr.</p>
+</td></tr>
+<tr><td><code id="loading_floor">loading_floor</code></td>
+<td>
+<p>Number from 0 to below 1. The share of the loadings that never
+changes, so that the similarity levels off (default 0).</p>
+</td></tr>
+<tr><td><code id="spatial_share">spatial_share</code>, <code id="spatial_range">spatial_range</code>, <code id="persistence">persistence</code></td>
+<td>
+<p>Passed to [build_invented_presence_slices()] for the real sites.</p>
+</td></tr>
+<tr><td><code id="loading_strength">loading_strength</code></td>
+<td>
+<p>Positive number. The standard deviation of the loadings.</p>
+</td></tr>
+<tr><td><code id="n_factors">n_factors</code></td>
+<td>
+<p>Positive integer. The number of latent factors.</p>
+</td></tr>
+<tr><td><code id="n_sites_truth">n_sites_truth</code></td>
+<td>
+<p>Positive integer. The number of sites of each large set.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The large sets have no spatial structure and random positions, so that
+their associations reflect the loadings only.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A list with 'list_slices' (as in 'list_presence_slices', with invented
+presences) and 'mat_truth_1' and 'mat_truth_2' (associations of the two
+large sets, pairs of taxa x slices).
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_interval_check()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_association_interval_check_world(
+  list_presence_slices = list_presence_slices,
+  seed = 1001L,
+  change_rate = 0.07,
+  spatial_share = 0.3,
+  spatial_range = 500,
+  persistence = 15000,
+  loading_strength = 0.7,
+  n_factors = 6L,
+  n_sites_truth = 6000L
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

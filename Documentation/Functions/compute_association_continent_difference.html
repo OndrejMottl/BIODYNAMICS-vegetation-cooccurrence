@@ -1,0 +1,84 @@
+<!DOCTYPE html><html><head><title>R: Compute the Difference of Two Continents With Its Interval</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_continent_difference</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute the Difference of Two Continents With Its Interval</h2>
+
+<h3>Description</h3>
+
+<p>Subtracts the estimates of a second continent from those of a first
+one, with a Welch interval from their standard errors.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_continent_difference(data_first, data_second, level = 0.95)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_first">data_first</code>, <code id="data_second">data_second</code></td>
+<td>
+<p>Tables from [compute_association_region_jackknife()] with the columns
+'measure', 'estimate', 'standard_error' and 'df'.</p>
+</td></tr>
+<tr><td><code id="level">level</code></td>
+<td>
+<p>Number between 0 and 1. The confidence level (default 0.95).</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The two continents share no sites, so the variances add. The degrees of
+freedom follow Welch and Satterthwaite.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per measure held by both tables: 'measure',
+'estimate' (first minus second), 'standard_error', 'df', 'lwr_95' and
+'upr_95' (named after 'level').
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_region_jackknife()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_continent_difference(
+  data_first = data_europe,
+  data_second = data_america
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

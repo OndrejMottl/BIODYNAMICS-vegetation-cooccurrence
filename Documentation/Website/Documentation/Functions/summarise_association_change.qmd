@@ -1,0 +1,118 @@
+---
+format: html
+title: summarise_association_change()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>summarise_association_change</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Summarise the Change of Associations for Each Continent</h2>
+
+<h3>Description</h3>
+
+<p>Computes the measures of change of every continent from the refits on
+groups of sites, with intervals from the regions left out, and the
+difference between two continents.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>summarise_association_change(
+  data_records,
+  lag_retained,
+  min_lag,
+  age_boundary,
+  min_n_minority = 5,
+  method = "pearson",
+  vec_continents_difference = base::c("europe", "america")
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_records">data_records</code></td>
+<td>
+<p>Refit records of one split type from
+[fit_association_site_group_model()], with the columns 'continent_id',
+'age', 'division', 'site_group', 'region_left_out',
+'mat_residual_correlation' and 'vec_n_minority'.</p>
+</td></tr>
+<tr><td><code id="lag_retained">lag_retained</code>, <code id="min_lag">min_lag</code>, <code id="age_boundary">age_boundary</code></td>
+<td>
+<p>Passed to [compute_association_change_measures()].</p>
+</td></tr>
+<tr><td><code id="min_n_minority">min_n_minority</code></td>
+<td>
+<p>Passed to [build_association_slice_matrix()] (default 5).</p>
+</td></tr>
+<tr><td><code id="method">method</code></td>
+<td>
+<p>Passed to [compute_association_slice_similarity()].</p>
+</td></tr>
+<tr><td><code id="vec_continents_difference">vec_continents_difference</code></td>
+<td>
+<p>Two continents; the second is subtracted from the first. Default
+Europe minus North America.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Without refits that leave a region out, the intervals are 'NA'.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A list with
+- 'change': one row per continent (and 'difference') and measure, with
+intervals where regions were left out;
+- 'retained': similarity retained by lag, with intervals;
+- 'pairs': the similarity of every pair of slices between and within
+groups, with the numbers of shared taxa;
+- 'left_out': the measures without each region.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_region_jackknife()],
+[compute_association_continent_difference()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+summarise_association_change(
+  data_records = data_records,
+  lag_retained = 5000,
+  min_lag = 2000,
+  age_boundary = 6000
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

@@ -1,0 +1,129 @@
+<!DOCTYPE html><html><head><title>R: Build Invented Presence Data for a Series of Slices</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_invented_presence_slices</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Build Invented Presence Data for a Series of Slices</h2>
+
+<h3>Description</h3>
+
+<p>Draws presence/absence of taxa at sites through time from latent
+factors with given loadings, so that the associations between taxa are
+known.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_invented_presence_slices(
+  array_loadings,
+  mat_prevalence,
+  vec_ages,
+  persistence,
+  n_sites,
+  mat_position = NULL,
+  spatial_share = 0,
+  spatial_range = 500
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="array_loadings">array_loadings</code></td>
+<td>
+<p>Numeric array, slices x taxa x factors: the loadings.</p>
+</td></tr>
+<tr><td><code id="mat_prevalence">mat_prevalence</code></td>
+<td>
+<p>Numeric matrix, taxa x slices: the expected share of sites with the
+taxon, between 0 and 1.</p>
+</td></tr>
+<tr><td><code id="vec_ages">vec_ages</code></td>
+<td>
+<p>Numeric vector. The ages of the slices in years.</p>
+</td></tr>
+<tr><td><code id="persistence">persistence</code></td>
+<td>
+<p>Positive number, in years. The correlation of the values of a site in
+two slices is 'exp(-lag / persistence)'.</p>
+</td></tr>
+<tr><td><code id="n_sites">n_sites</code></td>
+<td>
+<p>Positive integer. The number of sites.</p>
+</td></tr>
+<tr><td><code id="mat_position">mat_position</code></td>
+<td>
+<p>'NULL' (default) for sites without spatial structure, or a matrix with
+the position of each site in degrees (longitude already multiplied by
+the cosine of the latitude).</p>
+</td></tr>
+<tr><td><code id="spatial_share">spatial_share</code></td>
+<td>
+<p>Number from 0 to 1. The share of the factor variance that is spatial.
+Default 0; needs 'mat_position' when above 0.</p>
+</td></tr>
+<tr><td><code id="spatial_range">spatial_range</code></td>
+<td>
+<p>Positive number. The range of the spatial correlation in km (default
+500).</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>A taxon is present where its value, factors plus independent noise of
+variance 1, exceeds the threshold that gives its prevalence. The
+function uses the current random-number state; the caller sets the
+seed.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A list with one presence/absence matrix (sites x taxa) per slice.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_interval_check_world()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+withr::with_seed(
+  900723,
+  build_invented_presence_slices(
+    array_loadings = array_loadings,
+    mat_prevalence = mat_prevalence,
+    vec_ages = c(1000, 2000),
+    persistence = 15000,
+    n_sites = 100
+  )
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

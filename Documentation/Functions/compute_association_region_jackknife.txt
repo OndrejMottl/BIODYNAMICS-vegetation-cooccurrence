@@ -1,0 +1,52 @@
+Compute Intervals by Leaving Out One Region of Sites at a Time
+
+Description:
+
+     Gives the standard error and the confidence interval of estimates
+     from the same estimates with each region of sites left out in
+     turn.
+
+Usage:
+
+     compute_association_region_jackknife(vec_estimate, mat_left_out, level = 0.95)
+
+Arguments:
+
+vec_estimate: Named numeric vector. The estimates from all sites.
+
+mat_left_out: Numeric matrix with the same row names and one column per
+          region: the estimates without that region.
+
+   level: Number between 0 and 1. The confidence level (default 0.95).
+
+Details:
+
+     This is the delete-one-group jackknife. With G regions, the
+     variance is (G - 1) / G times the sum of squared deviations of the
+     G estimates from their mean, and the interval uses the t
+     distribution with G - 1 degrees of freedom. A whole region leaves
+     all slices and both groups at once, so that the dependence between
+     slices is carried through. The regions must be of about equal
+     size. An estimate with a missing value in any region has no
+     interval.
+
+Value:
+
+     A tibble with one row per estimate: `measure`, `estimate`,
+     `standard_error`, `df`, `lwr_95` and `upr_95` (named after
+     `level`), `n_regions`.
+
+See Also:
+
+     [build_association_site_regions()],
+     [compute_association_continent_difference()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_region_jackknife(
+       vec_estimate = vec_estimate,
+       mat_left_out = mat_left_out
+     )
+     ## End(Not run)

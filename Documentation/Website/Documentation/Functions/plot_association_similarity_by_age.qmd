@@ -1,0 +1,111 @@
+---
+format: html
+title: plot_association_similarity_by_age()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>plot_association_similarity_by_age</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Plot Association Similarity at a Fixed Lag Against Age</h2>
+
+<h3>Description</h3>
+
+<p>Draws the similarity of slice pairs with one fixed lag against the mean
+age of the pair, one column per continent, for one or more variants of
+the models, with the site count of the smaller slice in a second row.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>plot_association_similarity_by_age(
+  data_pairs,
+  vec_variant_labels,
+  vec_facet_labels,
+  caption = NULL,
+  base_size = 9
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_pairs">data_pairs</code></td>
+<td>
+<p>A table with one row per pair and variant and the columns
+'continent_id', 'age_mean' (years), 'model_variant', 'similarity' and
+'n_sites_min'. The site count must not differ between variants.</p>
+</td></tr>
+<tr><td><code id="vec_variant_labels">vec_variant_labels</code></td>
+<td>
+<p>Named character vector of one or two variant labels, in legend order
+(names are the values of 'model_variant'). The first is drawn solid
+with filled points, the second dotted with open points.</p>
+</td></tr>
+<tr><td><code id="vec_facet_labels">vec_facet_labels</code></td>
+<td>
+<p>Named character vector of continent labels, in panel order (names are
+the values of 'continent_id').</p>
+</td></tr>
+<tr><td><code id="caption">caption</code></td>
+<td>
+<p>Character scalar or 'NULL' (default). The figure caption.</p>
+</td></tr>
+<tr><td><code id="base_size">base_size</code></td>
+<td>
+<p>Positive number. The base font size in points, passed to
+[build_manuscript_theme()].</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Low similarity at a fixed lag means fast change only when it is not
+caused by sparse data, so the site count is part of the figure.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A 'ggplot' object (not saved). Age runs from old to young.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[plot_association_decay()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+plot_association_similarity_by_age(
+  data_pairs = data_fixed_lag,
+  vec_variant_labels = c(published = "As published"),
+  vec_facet_labels = c(europe = "Europe")
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

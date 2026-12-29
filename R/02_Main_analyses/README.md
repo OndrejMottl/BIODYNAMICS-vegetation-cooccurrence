@@ -13,7 +13,7 @@ Rscript R/03_Supplementary_analyses/Sensitivity/Modelling/Association_ceiling/an
 Rscript R/02_Main_analyses/05_Visualisation/01_run_visualisation.R
 ```
 
-The ceiling script between stages 04 and 05 corrects the temporal decay for the reproducibility of the association matrices, which is the main decay result and is drawn in stage 05. It needs its finished refit store (`run_association_ceiling.R` in the same folder), the ridge store of stage 03 and the pair table of the recovery analysis (`analyse_association_recovery.R` in the folder `Association_recovery`), and belongs to the supplementary analyses only by its location.
+The ceiling script between stages 04 and 05 corrects the temporal decay for the reproducibility of the association matrices, which stage 05 draws as a supplementary figure. The main result on the speed of change compares refits on separate groups of sites (stage 03 component 11, stage 04 component 07, stage 05 component 09) and does not depend on that script. It needs its finished refit store (`run_association_ceiling.R` in the same folder), the ridge store of stage 03 and the pair table of the recovery analysis (`analyse_association_recovery.R` in the folder `Association_recovery`), and belongs to the supplementary analyses only by its location.
 
 The stages are deliberately action-specific. Preparation never fits a model. Calibration consumes only cached folds and publishes independent CV budgets. Model fitting uses those budgets and resumes existing target stores. Synthesis never launches fitting, and visualisation consumes completed model and synthesis products.
 

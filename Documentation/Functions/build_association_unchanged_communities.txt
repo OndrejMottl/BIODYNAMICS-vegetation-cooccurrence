@@ -1,0 +1,78 @@
+Build Invented Communities Whose Associations Never Change
+
+Description:
+
+     Draws presence/absence for all slices of one continent from latent
+     factors and responses to climate that are the same in every slice.
+
+Usage:
+
+     build_association_unchanged_communities(
+       data_slice_inputs,
+       data_coords,
+       seed,
+       loading_strength,
+       climate_effect,
+       n_factors,
+       persistence,
+       spatial_share,
+       spatial_range
+     )
+
+Arguments:
+
+data_slice_inputs: Rows of [load_association_slice_inputs()] of one
+          continent.
+
+data_coords: A data frame with `dataset_name`, `coord_long` and
+          `coord_lat` of all sites.
+
+    seed: Integer scalar. The seed of the data set.
+
+loading_strength, climate_effect: Positive numbers. The standard
+          deviations of the loadings and of the responses to climate.
+
+n_factors: Positive integer. The number of latent factors.
+
+persistence: Positive number, in years. The correlation of the values
+          of a site in two slices is `exp(-lag / persistence)`.
+
+spatial_share: Number from 0 to 1. The share of the factor variance
+          that is spatial.
+
+spatial_range: Positive number. The range of the spatial correlation in
+          km.
+
+Details:
+
+     Every taxon has exactly as many presences in a slice as in the
+     real data: it is present at the sites with its highest values. The
+     true similarity of the associations of any two slices is 1, so a
+     method that finds change in these data creates it.
+
+Value:
+
+     A tibble with one row per slice: `continent_id`, `age` and the
+     list column `mat_community`, with the samples and taxa of the real
+     slice.
+
+See Also:
+
+     [summarise_association_unchanged_check()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_unchanged_communities(
+       data_slice_inputs = data_slice_inputs,
+       data_coords = data_coords,
+       seed = 5101L,
+       loading_strength = 0.7,
+       climate_effect = 0.5,
+       n_factors = 6L,
+       persistence = 15000,
+       spatial_share = 0.3,
+       spatial_range = 500
+     )
+     ## End(Not run)

@@ -581,6 +581,12 @@ project_paleo_association_ceiling:
       min_half_lives_spanned: 2
       long_separation_range: !expr c(13500, 20000)
       curve_step: 100
+      # Window of lags (years) for the loss of similarity per kyr. Every
+      #   slice set has data over the whole window.
+      loss_separation_window: !expr c(2000, 10000)
+    # Lag (years) at which the similarity is shown against age: the
+    #   shortest lag of the decay fit.
+    fixed_lag_by_age: 2000
     # Lags (years) at which the similarity is compared between penalty
     #   forms (exploratory).
     penalty_form_lag_range: !expr c(2000, 6000)
@@ -931,6 +937,217 @@ project_paleo_penalised_ridge:
     supported_runners:
       - R/02_Main_analyses/03_Model_fitting/_components/10_fit_paleo_penalised_ridge.R
 
+# Source: Configuration/Profiles/Main/Paleo/association_site_groups.yml
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Refits of the fossil temporal genus models on two separate groups of
+#   sites, for the speed at which plant associations change. Slices share
+#   most of their sites, and chance patterns at shared sites make slices
+#   close in time look alike. The sites of a continent are therefore
+#   divided into two groups that both cover it, every slice is refitted in
+#   each group, and slices are compared only between groups. The production
+#   stores are only read. Agreed on 2026-12-26 and 2026-12-27.
+project_paleo_association_site_groups:
+  target_store: Data/targets/paleo_association_site_groups
+  continent_id: "europe"
+  association_site_groups:
+    # The pinned production records: models, sites and stores.
+    source_records_file: "Outputs/Data/data_association_matrix_records_2026-12-19__488ad7669edccbb74892f7c288eb4453__.qs"
+    design:
+      model_family: "paleo_temporal"
+      resolution_id: "genus"
+      continents: !expr c("europe", "america")
+      # 1 to 11 cal ka BP in steps of 1 kyr. These slices have no
+      #   covariance penalty and enough sites in both groups. All of them
+      #   define the sites that are divided.
+      ages: !expr seq(1000, 11000, by = 1000)
+      # The seed and the fitting settings of the production models.
+      seed: 900723
+      config_target_name: "config_model_fitting"
+      # Datasets at most this far apart (km), directly or through datasets
+      #   between them, stay in one group and one region. Such datasets
+      #   have nearly the same community and predictors, also when they
+      #   come from different lakes, so on two sides of a division they
+      #   would again make slices close in time look alike. 10 km was
+      #   chosen on 2026-12-28 from the resemblance of datasets by
+      #   distance, without looking at the speeds. All datasets of one
+      #   Neotoma site have identical coordinates (Neotoma API, same day).
+      max_site_distance_km: 10
+      # - sites: single neighbouring sites are paired and separated (main
+      #   analysis, with the regions left out for the intervals);
+      # - blocks: neighbouring blocks of sites are paired and separated, so
+      #   that the groups lie further apart (check).
+      # One division per seed.
+      split_types:
+        sites:
+          seeds: !expr c(901001L, 901002L, 901003L, 901004L)
+          flag_regions_left_out: true
+        blocks:
+          seeds: !expr c(901101L, 901102L, 901103L, 901104L)
+          n_blocks: 60
+          flag_regions_left_out: false
+      # Contiguous regions of equal size, left out in turn.
+      regions:
+        n_strips: 5
+        n_regions_per_strip: 2
+        left_out: !expr 1:10
+    fitting:
+      # Thresholds of diagnose_jsdm_convergence() on the loss tail.
+      convergence:
+        max_linear_trend_slope: 0.01
+        max_median_diff: 1
+  # Settings of the synthesis component 07, outside the block above so that
+  #   the refits do not depend on them.
+  association_change:
+    measures:
+      # Lag (years) of the main measure, the similarity retained.
+      lag_retained: 5000
+      # Shortest lag (years) of the regression that gives the speed.
+      min_lag: 2000
+      # Age (years) between the two parts of the exploratory comparison.
+      age_boundary: 6000
+    # Smallest number of presences and of absences of a taxon in a group.
+    min_n_minority: 5
+    sensitivity:
+      min_n_minority: !expr c(3, 10)
+      methods: !expr c("spearman")
+    # The largest share of refits that may fail to converge before the
+    #   analysis stops.
+    max_share_not_converged: 0.02
+  _profile:
+    role: main
+    status: active
+    selectable: true
+    pipeline: paleo_association_site_groups
+    description: "Refits of the fossil temporal genus models on two separate groups of sites, for the speed at which plant associations change."
+    related_issue: 186
+    retirement: ~
+    supported_runners:
+      - R/02_Main_analyses/03_Model_fitting/_components/11_fit_paleo_association_site_groups.R
+
+# Source: Configuration/Profiles/Main/Paleo/association_change_checks.yml
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Three checks of the speed of change of plant associations on invented data:
+#   - interval_check: do the 95 % intervals hold the true value? Processor
+#     only, with a fast stand-in for the fitted models;
+#   - unchanged_check: does sjSDM itself find change where there is none?
+#     440 refits on the GPU;
+#   - mixed_model_check: would a mixed model of the pairs give valid
+#     intervals by itself? Same invented data as interval_check.
+#   The rules were fixed before the runs, on 2026-12-27.
+project_paleo_association_change_checks:
+  target_store: Data/targets/paleo_association_change_checks
+  continent_id: "europe"
+  association_change_checks:
+    source_records_file: "Outputs/Data/data_association_matrix_records_2026-12-19__488ad7669edccbb74892f7c288eb4453__.qs"
+    # The design of the main analysis (profile
+    #   project_paleo_association_site_groups), neighbouring sites paired.
+    design:
+      model_family: "paleo_temporal"
+      resolution_id: "genus"
+      continents: !expr c("europe", "america")
+      ages: !expr seq(1000, 11000, by = 1000)
+      seed: 900723
+      config_target_name: "config_model_fitting"
+      max_site_distance_km: 10
+      split_types:
+        sites:
+          seeds: !expr c(901001L, 901002L, 901003L, 901004L)
+          flag_regions_left_out: false
+      regions:
+        n_strips: 5
+        n_regions_per_strip: 2
+        left_out: !expr 1:10
+    measures:
+      lag_retained: 5000
+      min_lag: 2000
+      age_boundary: 6000
+    min_n_minority: 5
+    # Settings of the invented data. Loading strength and persistence were
+    #   chosen on 24 separate seeds, because they reproduce the agreement
+    #   of the two groups in the same slice (0.71 and 0.73 in the real data
+    #   with the stand-in) and the gap between pairs of the same group and
+    #   of different groups at a lag of 1 kyr.
+    invented_data:
+      loading_strength: 0.7
+      n_factors: 6
+      persistence: 15000
+      spatial_range: 500
+    interval_check:
+      n_runs: 300
+      seed_first:
+        europe: 1001
+        america: 2001
+      n_sites_truth: 6000
+      # change_rate: programmed loss of similarity per kyr. loading_floor:
+      #   share of the associations that never changes.
+      scenarios:
+        no_change:
+          change_rate: !expr c(europe = 0, america = 0)
+          loading_floor: 0
+          spatial_share: 0.3
+        slow_change:
+          change_rate: !expr c(europe = 0.07, america = 0.015)
+          loading_floor: 0
+          spatial_share: 0.3
+        fast_change:
+          change_rate: !expr c(europe = 0.12, america = 0.03)
+          loading_floor: 0
+          spatial_share: 0.3
+        strong_spatial_structure:
+          change_rate: !expr c(europe = 0.07, america = 0.015)
+          loading_floor: 0
+          spatial_share: 0.7
+        change_levels_off:
+          change_rate: !expr c(europe = 0.15, america = 0.05)
+          loading_floor: 0.4
+          spatial_share: 0.3
+      # A measure passes a scenario when at least min_coverage of its
+      #   intervals hold the true value and its median error is at most
+      #   the absolute limit or, for speeds, max_relative_error of the
+      #   truth, whichever is larger. The limits of the two periods were
+      #   added before their first test.
+      pass_rule:
+        min_coverage: 0.9
+        max_relative_error: 0.1
+        max_absolute_error: !expr c(similarity_retained = 0.03, speed = 0.005, speed_younger = 0.005, speed_older = 0.005, speed_older_minus_younger = 0.005)
+      max_workers: 14
+    # Three models with their own standard errors, judged by the pass rule of
+    #   interval_check for the speed. In addition, at least this share of the
+    #   fits must be usable (converged, positive definite Hessian). Runs
+    #   without a usable fit are left out of the coverage.
+    mixed_model_check:
+      min_share_usable: 0.95
+    unchanged_check:
+      n_data_sets: 10
+      seed_offsets: !expr c(europe = 5100L, america = 5200L)
+      climate_effect: 0.5
+      spatial_share: 0.3
+      # Per continent, the mean false speed per kyr may be at most
+      #   max_false_speed and the mean retained similarity at least
+      #   min_false_retained. Otherwise the false change is reported beside
+      #   the real one.
+      max_false_speed: 0.005
+      min_false_retained: 0.97
+      convergence:
+        max_linear_trend_slope: 0.01
+        max_median_diff: 1
+  _profile:
+    role: main
+    status: active
+    selectable: true
+    pipeline: paleo_association_change_checks
+    description: "Checks of the speed of change of plant associations on invented data: coverage of the intervals, mixed models as an alternative, and false change from sjSDM."
+    related_issue: 186
+    retirement: ~
+    supported_runners:
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_change_checks/run_association_interval_check.R
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_change_checks/run_association_mixed_model_check.R
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_change_checks/run_association_unchanged_check.R
+
 # Source: Configuration/Profiles/Main/Modern/spatial.yml
 # Human-authored configuration source.
 # Regenerate config.yml; do not copy this fragment manually.
@@ -1189,6 +1406,12 @@ project_paleo_association_ceiling_smoke:
       min_half_lives_spanned: 2
       long_separation_range: !expr c(13500, 20000)
       curve_step: 100
+      # Window of lags (years) for the loss of similarity per kyr. Every
+      #   slice set has data over the whole window.
+      loss_separation_window: !expr c(2000, 10000)
+    # Lag (years) at which the similarity is shown against age: the
+    #   shortest lag of the decay fit.
+    fixed_lag_by_age: 2000
     # Lags (years) at which the similarity is compared between penalty
     #   forms (exploratory).
     penalty_form_lag_range: !expr c(2000, 6000)
@@ -1308,6 +1531,68 @@ project_paleo_penalised_ridge_smoke:
     retirement: ~
     supported_runners:
       - R/02_Main_analyses/03_Model_fitting/_components/10_fit_paleo_penalised_ridge.R
+
+# Source: Configuration/Profiles/Validation/association_site_groups_smoke.yml
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Smoke run of the refits on groups of sites: the slice of 1 cal ka BP on
+#   both continents, one division, both groups, on all their sites and
+#   without one region (8 refits), in a separate store. The sites are
+#   divided as in the full run, so the refits are those of the full run.
+project_paleo_association_site_groups_smoke:
+  inherits: project_paleo_association_site_groups
+  target_store: Data/targets/paleo_association_site_groups_smoke
+  association_site_groups:
+    design:
+      ages_refitted: 1000
+      split_types:
+        sites:
+          seeds: !expr c(901001L)
+        blocks:
+          seeds: !expr integer(0)
+      regions:
+        left_out: 1
+  _profile:
+    role: smoke
+    status: active
+    selectable: true
+    pipeline: paleo_association_site_groups
+    description: "Smoke run of the refits on groups of sites, one slice per continent."
+    related_issue: 186
+    retirement: ~
+    supported_runners:
+      - R/02_Main_analyses/03_Model_fitting/_components/11_fit_paleo_association_site_groups.R
+
+# Source: Configuration/Profiles/Validation/association_change_checks_smoke.yml
+# Human-authored configuration source.
+# Regenerate config.yml; do not copy this fragment manually.
+
+# Smoke run of the three checks on invented data, in a separate store: four
+#   runs per scenario for the intervals and the mixed models, and two
+#   invented data sets per continent (88 refits) for unchanged
+#   associations. The results have no meaning beyond the code path.
+project_paleo_association_change_checks_smoke:
+  inherits: project_paleo_association_change_checks
+  target_store: Data/targets/paleo_association_change_checks_smoke
+  association_change_checks:
+    interval_check:
+      n_runs: 4
+      max_workers: 4
+    unchanged_check:
+      n_data_sets: 2
+  _profile:
+    role: smoke
+    status: active
+    selectable: true
+    pipeline: paleo_association_change_checks
+    description: "Smoke run of the checks of the speed of change on invented data."
+    related_issue: 186
+    retirement: ~
+    supported_runners:
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_change_checks/run_association_interval_check.R
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_change_checks/run_association_mixed_model_check.R
+      - R/03_Supplementary_analyses/Sensitivity/Modelling/Association_change_checks/run_association_unchanged_check.R
 
 # Source: Configuration/Profiles/References/cross_validation.yml
 # Human-authored configuration source.

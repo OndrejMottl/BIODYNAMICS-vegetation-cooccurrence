@@ -1,0 +1,75 @@
+Compute the Loss of Association Similarity Over a Lag Window
+
+Description:
+
+     Gives the speed at which similarity decays as the average loss per
+     unit of separation between two fixed separations of a fitted decay
+     curve, with percentile intervals from the bootstrap fits.
+
+Usage:
+
+     compute_association_decay_loss(
+       data_pairs,
+       data_decay_fit,
+       data_decay_bootstrap,
+       min_separation,
+       vec_separation_window,
+       separation_unit = 1000
+     )
+
+Arguments:
+
+data_pairs: A data frame with the numeric columns `separation` and
+          `similarity`, the pairs the decay was fitted to.
+
+data_decay_fit: One row from [fit_association_decay()].
+
+data_decay_bootstrap: Draws of [fit_association_decay()] from
+          [compute_association_bootstrap()].
+
+min_separation: Non-negative number. The smallest separation used in
+          the fit.
+
+vec_separation_window: Two increasing numbers: the start and the end of
+          the window.
+
+separation_unit: Positive number. The loss is given per this many units
+          of separation (default 1000, that is per kyr for separations
+          in years).
+
+Details:
+
+     The half-life of the decay model is the separation over which the
+     similarity *above the floor* halves. Half-life and floor
+     compensate each other in the fit, so the half-life is a poor
+     measure of speed. The loss over a fixed window uses only the
+     fitted curve where there are data. The intervals use the converged
+     draws only.
+
+Value:
+
+     A one-row tibble with `separation_start`, `separation_end`,
+     `similarity_start` and `similarity_end` (fitted similarity at the
+     two separations), `loss_per_unit`, `share_retained` (end divided
+     by start), the limits `*_lwr_95` and `*_upr_95` of the last four,
+     `n_bootstrap`, `n_bootstrap_converged` and `flag_window_in_fit`
+     (the window lies within the separations used in the fit).
+     Estimates are `NA` when the fit did not converge, limits also when
+     no draw converged.
+
+See Also:
+
+     [fit_association_decay()], [summarise_association_decay()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_decay_loss(
+       data_pairs = data_pairs,
+       data_decay_fit = data_decay_fit,
+       data_decay_bootstrap = data_decay_bootstrap,
+       min_separation = 2000,
+       vec_separation_window = c(2000, 10000)
+     )
+     ## End(Not run)

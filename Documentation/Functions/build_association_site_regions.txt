@@ -1,0 +1,51 @@
+Divide Sites Into Contiguous Regions of Equal Size
+
+Description:
+
+     Cuts the sites into strips from west to east and each strip into
+     parts from south to north, with the same number of sites in each
+     region.
+
+Usage:
+
+     build_association_site_regions(
+       data_coords,
+       n_strips = 5L,
+       n_regions_per_strip = 2L
+     )
+
+Arguments:
+
+data_coords: A data frame with one row per site and the columns
+          `dataset_name`, `coord_long` and `coord_lat` (degrees).
+
+n_strips: Positive integer. The number of strips from west to east
+          (default 5).
+
+n_regions_per_strip: Positive integer. The number of regions in each
+          strip (default 2).
+
+Details:
+
+     The regions are left out in turn to measure how much a result
+     depends on the sites (see
+     [compute_association_region_jackknife()]). Sizes differ by a few
+     sites at most. Sites with the same coordinate are separated by the
+     order of their names, so the result does not depend on the row
+     order.
+
+Value:
+
+     A tibble with `dataset_name` and `site_region` (1 to `n_strips`
+     times `n_regions_per_strip`), in the row order of `data_coords`.
+
+See Also:
+
+     [build_association_site_groups()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_site_regions(data_coords = data_coords)
+     ## End(Not run)

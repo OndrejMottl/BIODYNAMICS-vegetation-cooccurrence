@@ -1,0 +1,77 @@
+Build One Invented World With a Known Speed of Change
+
+Description:
+
+     Draws associations that change at a known rate, presence data at
+     the real sites and slices, and the true associations from two very
+     large independent sets of sites.
+
+Usage:
+
+     build_association_interval_check_world(
+       list_presence_slices,
+       seed,
+       change_rate,
+       loading_floor = 0,
+       spatial_share,
+       spatial_range,
+       persistence,
+       loading_strength,
+       n_factors,
+       n_sites_truth
+     )
+
+Arguments:
+
+list_presence_slices: The list from
+          [prepare_association_presence_slices()].
+
+    seed: Integer scalar. The seed of the world.
+
+change_rate: Non-negative number. The programmed loss of similarity per
+          kyr.
+
+loading_floor: Number from 0 to below 1. The share of the loadings that
+          never changes, so that the similarity levels off (default 0).
+
+spatial_share, spatial_range, persistence: Passed to
+          [build_invented_presence_slices()] for the real sites.
+
+loading_strength: Positive number. The standard deviation of the
+          loadings.
+
+n_factors: Positive integer. The number of latent factors.
+
+n_sites_truth: Positive integer. The number of sites of each large set.
+
+Details:
+
+     The large sets have no spatial structure and random positions, so
+     that their associations reflect the loadings only.
+
+Value:
+
+     A list with `list_slices` (as in `list_presence_slices`, with
+     invented presences) and `mat_truth_1` and `mat_truth_2`
+     (associations of the two large sets, pairs of taxa x slices).
+
+See Also:
+
+     [compute_association_interval_check()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_interval_check_world(
+       list_presence_slices = list_presence_slices,
+       seed = 1001L,
+       change_rate = 0.07,
+       spatial_share = 0.3,
+       spatial_range = 500,
+       persistence = 15000,
+       loading_strength = 0.7,
+       n_factors = 6L,
+       n_sites_truth = 6000L
+     )
+     ## End(Not run)

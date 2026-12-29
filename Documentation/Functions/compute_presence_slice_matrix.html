@@ -1,0 +1,94 @@
+<!DOCTYPE html><html><head><title>R: Compute the Stand-In Associations of Several Slices</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_presence_slice_matrix</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compute the Stand-In Associations of Several Slices</h2>
+
+<h3>Description</h3>
+
+<p>Computes [compute_presence_residual_correlation()] for every slice on
+selected sites and arranges the values as one matrix, with one row per
+pair of taxa and one column per slice.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_presence_slice_matrix(
+  list_slices,
+  mat_position,
+  vec_flag_sites,
+  mat_flag_taxa
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="list_slices">list_slices</code></td>
+<td>
+<p>List with one element per slice, each a list with 'mat_presence' (sites
+of the slice x all taxa) and 'vec_site_index' (the rows of
+'mat_position' these sites belong to).</p>
+</td></tr>
+<tr><td><code id="mat_position">mat_position</code></td>
+<td>
+<p>Numeric matrix with two columns, the position of all sites.</p>
+</td></tr>
+<tr><td><code id="vec_flag_sites">vec_flag_sites</code></td>
+<td>
+<p>Logical vector, one element per site: the sites to use.</p>
+</td></tr>
+<tr><td><code id="mat_flag_taxa">mat_flag_taxa</code></td>
+<td>
+<p>Logical matrix, taxa x slices: the taxa to use in each slice.</p>
+</td></tr>
+</table>
+
+
+<h3>Value</h3>
+
+<p>A numeric matrix, pairs of taxa x slices, 'NA' where a taxon is not
+used.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_slice_matrix()], which does the same for
+fitted models
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_presence_slice_matrix(
+  list_slices = list_slices,
+  mat_position = mat_position,
+  vec_flag_sites = vec_flag_sites,
+  mat_flag_taxa = mat_flag_taxa
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

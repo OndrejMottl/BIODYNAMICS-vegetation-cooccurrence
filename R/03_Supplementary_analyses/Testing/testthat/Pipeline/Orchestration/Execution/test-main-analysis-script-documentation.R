@@ -8,7 +8,7 @@ testthat::test_that(
         recursive = TRUE,
         full.names = TRUE
       )
-    testthat::expect_length(vec_scripts, 41L)
+    testthat::expect_length(vec_scripts, 44L)
 
     list_script_lines <-
       vec_scripts |>
@@ -181,7 +181,7 @@ testthat::test_that(
 )
 
 testthat::test_that(
-  "model fitting ends with the full stage of the ridge refits",
+  "model fitting ends with the full stage of both refit components",
   {
     text_master <-
       readr::read_file(
@@ -193,6 +193,11 @@ testthat::test_that(
     testthat::expect_match(
       text_master,
       "\"10_fit_paleo_penalised_ridge.R\" = \"full\"",
+      fixed = TRUE
+    )
+    testthat::expect_match(
+      text_master,
+      "\"11_fit_paleo_association_site_groups.R\" = \"full\"",
       fixed = TRUE
     )
     testthat::expect_match(
@@ -210,7 +215,7 @@ testthat::test_that(
       readr::read_file(
         here::here("R/02_Main_analyses/04_Synthesis/01_run_synthesis.R")
       ) |>
-      stringr::str_extract_all(pattern = "0[1-6]_(?!run_)[a-z_]+[.]R") |>
+      stringr::str_extract_all(pattern = "0[1-7]_(?!run_)[a-z_]+[.]R") |>
       purrr::chuck(1L)
 
     testthat::expect_equal(
@@ -221,7 +226,8 @@ testthat::test_that(
         "02_analyse_modern_spatial_patterns.R",
         "03_compare_paleo_modern.R",
         "04_analyse_paleo_temporal_patterns.R",
-        "06_analyse_paleo_temporal_association_decay.R"
+        "06_analyse_paleo_temporal_association_decay.R",
+        "07_analyse_paleo_association_change.R"
       )
     )
   }

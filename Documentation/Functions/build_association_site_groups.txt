@@ -1,0 +1,60 @@
+Divide Sites Into Two Groups That Cover the Same Area
+
+Description:
+
+     Pairs neighbouring sites (or neighbouring blocks of sites) and
+     puts one member of each pair, drawn at random, into each of two
+     groups, so that both groups cover the whole area.
+
+Usage:
+
+     build_association_site_groups(
+       data_coords,
+       split_type = base::c("sites", "blocks"),
+       seed,
+       n_blocks = 60L
+     )
+
+Arguments:
+
+data_coords: A data frame with one row per site and the columns
+          `dataset_name`, `coord_long` and `coord_lat` (degrees).
+
+split_type: `"sites"` (default) pairs single sites; `"blocks"` pairs
+          blocks of neighbouring sites, so that the groups lie further
+          apart.
+
+    seed: Integer scalar. The seed of the division.
+
+n_blocks: Positive integer. The number of blocks for `split_type =
+          "blocks"` (default 60).
+
+Details:
+
+     Pairs are formed one after another: a random unpaired site is
+     joined to its nearest unpaired neighbour. With an odd number, the
+     last site is put into a random group. Longitude is multiplied by
+     the cosine of the mean latitude, so that distances are about equal
+     in both directions. Blocks are k-means clusters of the sites,
+     paired by their centres. The draw runs under [withr::with_seed()]
+     and depends on the row order.
+
+Value:
+
+     A tibble with `dataset_name` and `site_group` (1 or 2), in the row
+     order of `data_coords`.
+
+See Also:
+
+     [build_association_site_regions()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_site_groups(
+       data_coords = data_coords,
+       split_type = "sites",
+       seed = 901001L
+     )
+     ## End(Not run)

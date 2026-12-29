@@ -1,0 +1,97 @@
+---
+format: html
+title: build_association_slice_matrix()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_association_slice_matrix</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Arrange the Associations of Several Slices as One Matrix</h2>
+
+<h3>Description</h3>
+
+<p>Puts the associations of the refits of several slices into one matrix
+with one row per pair of taxa and one column per slice.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_association_slice_matrix(
+  data_records,
+  data_records_reference = data_records,
+  vec_taxon_names,
+  min_n_minority = 5
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_records">data_records</code></td>
+<td>
+<p>Refit records with one row per slice and the columns 'age',
+'mat_residual_correlation' and 'vec_n_minority' (see
+[fit_association_site_group_model()]).</p>
+</td></tr>
+<tr><td><code id="data_records_reference">data_records_reference</code></td>
+<td>
+<p>Records with the same slices that decide which taxa are used. Default
+'data_records'. For refits with a region left out, this is the refit
+of the whole group, so that the taxa stay the same.</p>
+</td></tr>
+<tr><td><code id="vec_taxon_names">vec_taxon_names</code></td>
+<td>
+<p>Character vector. All taxa, in the order of the pairs.</p>
+</td></tr>
+<tr><td><code id="min_n_minority">min_n_minority</code></td>
+<td>
+<p>Positive number. A taxon is used in a slice when it has at least this
+many presences and this many absences in the reference (default 5).</p>
+</td></tr>
+</table>
+
+
+<h3>Value</h3>
+
+<p>A numeric matrix with the ages as column names. Pairs with a taxon that
+is not used, or not fitted, in a slice are 'NA' in that column.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[compute_association_slice_similarity()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_association_slice_matrix(
+  data_records = data_records,
+  vec_taxon_names = vec_taxon_names
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

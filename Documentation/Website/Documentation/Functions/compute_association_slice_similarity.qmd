@@ -1,0 +1,105 @@
+---
+format: html
+title: compute_association_slice_similarity()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>compute_association_slice_similarity</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Compare the Associations of All Pairs of Slices</h2>
+
+<h3>Description</h3>
+
+<p>Correlates the associations of every slice in one group of sites with
+those of every slice in the other group, and averages over divisions of
+the sites.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>compute_association_slice_similarity(
+  list_group_1,
+  list_group_2,
+  comparison = base::c("between_groups", "within_groups"),
+  method = base::c("pearson", "spearman")
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="list_group_1">list_group_1</code>, <code id="list_group_2">list_group_2</code></td>
+<td>
+<p>Lists with one matrix per division, from
+[build_association_slice_matrix()]: pairs of taxa in rows, slices in
+columns. Both lists hold the divisions, pairs and slices in the same
+order.</p>
+</td></tr>
+<tr><td><code id="comparison">comparison</code></td>
+<td>
+<p>'&quot;between_groups&quot;' (default) compares slices of different groups;
+'&quot;within_groups&quot;' compares slices of the same group, for reference
+only, because they share their sites.</p>
+</td></tr>
+<tr><td><code id="method">method</code></td>
+<td>
+<p>'&quot;pearson&quot;' (default) or '&quot;spearman&quot;'.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Each pair of slices uses the taxa that both hold. Between groups, a
+pair has two values (older slice in the first or in the second group),
+which are averaged. Slices of one group share chance patterns of their
+sites, which makes slices close in time look alike; slices of different
+groups share no site.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A symmetric matrix, slices x slices. Between groups, the diagonal is
+the agreement of the two groups about the same slice.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[fit_association_change_speed()],
+[compute_association_similarity_retained()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+compute_association_slice_similarity(
+  list_group_1 = list_group_1,
+  list_group_2 = list_group_2
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

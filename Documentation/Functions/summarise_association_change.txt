@@ -1,0 +1,68 @@
+Summarise the Change of Associations for Each Continent
+
+Description:
+
+     Computes the measures of change of every continent from the refits
+     on groups of sites, with intervals from the regions left out, and
+     the difference between two continents.
+
+Usage:
+
+     summarise_association_change(
+       data_records,
+       lag_retained,
+       min_lag,
+       age_boundary,
+       min_n_minority = 5,
+       method = "pearson",
+       vec_continents_difference = base::c("europe", "america")
+     )
+
+Arguments:
+
+data_records: Refit records of one split type from
+          [fit_association_site_group_model()], with the columns
+          `continent_id`, `age`, `division`, `site_group`,
+          `region_left_out`, `mat_residual_correlation` and
+          `vec_n_minority`.
+
+lag_retained, min_lag, age_boundary: Passed to
+          [compute_association_change_measures()].
+
+min_n_minority: Passed to [build_association_slice_matrix()] (default
+          5).
+
+  method: Passed to [compute_association_slice_similarity()].
+
+vec_continents_difference: Two continents; the second is subtracted
+          from the first. Default Europe minus North America.
+
+Details:
+
+     Without refits that leave a region out, the intervals are `NA`.
+
+Value:
+
+     A list with - `change`: one row per continent (and `difference`)
+     and measure, with intervals where regions were left out; -
+     `retained`: similarity retained by lag, with intervals; - `pairs`:
+     the similarity of every pair of slices between and within groups,
+     with the numbers of shared taxa; - `left_out`: the measures
+     without each region.
+
+See Also:
+
+     [compute_association_region_jackknife()],
+     [compute_association_continent_difference()]
+
+Examples:
+
+     ## Not run:
+
+     summarise_association_change(
+       data_records = data_records,
+       lag_retained = 5000,
+       min_lag = 2000,
+       age_boundary = 6000
+     )
+     ## End(Not run)

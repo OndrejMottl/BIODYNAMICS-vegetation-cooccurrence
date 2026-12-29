@@ -1,0 +1,43 @@
+Compute Fast Stand-In Associations From Presence Data
+
+Description:
+
+     Correlates the presence/absence of taxa after removing a quadratic
+     spatial trend. It stands in for the residual correlation of a
+     fitted sjSDM model where thousands of matrices are needed.
+
+Usage:
+
+     compute_presence_residual_correlation(mat_presence, mat_position)
+
+Arguments:
+
+mat_presence: Presence/absence matrix, sites x taxa, with named taxa.
+
+mat_position: Numeric matrix with two columns, the position of each
+          site.
+
+Details:
+
+     The stand-in follows the similarity between slices of the fitted
+     models closely, but not the single associations. It must not be
+     used to report associations.
+
+Value:
+
+     A taxa x taxa correlation matrix. A taxon without variation gives
+     `NA`.
+
+See Also:
+
+     [compute_association_interval_check()]
+
+Examples:
+
+     ## Not run:
+
+     compute_presence_residual_correlation(
+       mat_presence = mat_presence,
+       mat_position = mat_position
+     )
+     ## End(Not run)

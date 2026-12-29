@@ -1,0 +1,76 @@
+Build Invented Presence Data for a Series of Slices
+
+Description:
+
+     Draws presence/absence of taxa at sites through time from latent
+     factors with given loadings, so that the associations between taxa
+     are known.
+
+Usage:
+
+     build_invented_presence_slices(
+       array_loadings,
+       mat_prevalence,
+       vec_ages,
+       persistence,
+       n_sites,
+       mat_position = NULL,
+       spatial_share = 0,
+       spatial_range = 500
+     )
+
+Arguments:
+
+array_loadings: Numeric array, slices x taxa x factors: the loadings.
+
+mat_prevalence: Numeric matrix, taxa x slices: the expected share of
+          sites with the taxon, between 0 and 1.
+
+vec_ages: Numeric vector. The ages of the slices in years.
+
+persistence: Positive number, in years. The correlation of the values
+          of a site in two slices is `exp(-lag / persistence)`.
+
+ n_sites: Positive integer. The number of sites.
+
+mat_position: `NULL` (default) for sites without spatial structure, or
+          a matrix with the position of each site in degrees (longitude
+          already multiplied by the cosine of the latitude).
+
+spatial_share: Number from 0 to 1. The share of the factor variance
+          that is spatial. Default 0; needs `mat_position` when above
+          0.
+
+spatial_range: Positive number. The range of the spatial correlation in
+          km (default 500).
+
+Details:
+
+     A taxon is present where its value, factors plus independent noise
+     of variance 1, exceeds the threshold that gives its prevalence.
+     The function uses the current random-number state; the caller sets
+     the seed.
+
+Value:
+
+     A list with one presence/absence matrix (sites x taxa) per slice.
+
+See Also:
+
+     [build_association_interval_check_world()]
+
+Examples:
+
+     ## Not run:
+
+     withr::with_seed(
+       900723,
+       build_invented_presence_slices(
+         array_loadings = array_loadings,
+         mat_prevalence = mat_prevalence,
+         vec_ages = c(1000, 2000),
+         persistence = 15000,
+         n_sites = 100
+       )
+     )
+     ## End(Not run)

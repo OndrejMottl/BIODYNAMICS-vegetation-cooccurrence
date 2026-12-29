@@ -11,10 +11,13 @@
 #----------------------------------------------------------#
 # Draws how the similarity of residual association matrices decays with the
 # lag between time slices, and how many slice pairs exceed their own
-# permutation null. The main figure uses one similarity mode and all fitted
-# slices: those without a covariance penalty, and those refitted with a
-# ridge penalty. The same figure for the slices without a covariance
-# penalty, and a comparison of the three modes on them, are supplementary.
+# permutation null. All figures are supplementary: the slices share most of
+# their sites, which makes slices close in time look alike, and the decay
+# is not corrected for that (the main result is drawn by component 09). The
+# first figure uses one similarity mode and all fitted slices: those
+# without a covariance penalty, and those refitted with a ridge penalty.
+# The others show the slices without a covariance penalty, and the three
+# modes on them.
 # In the first two figures the main curve is the decay of the
 # ceiling-corrected similarity; the points, the null and the dotted curve
 # are uncorrected.
@@ -59,7 +62,7 @@ config_manuscript <-
 tag_date <-
   base::format(base::Sys.Date(), "%Y-%m-%d")
 
-# The similarity mode of the main figures (the mode of the preliminary
+# The similarity mode of the first two figures (that of the preliminary
 #   analysis); the other modes appear in the supplementary comparison.
 method_main <- "shared"
 
@@ -75,7 +78,8 @@ list_tables <-
     decay_curve = "paleo_temporal_association_decay_curve",
     null_by_lag = "paleo_temporal_association_null_by_lag",
     corrected_summary = "paleo_association_ceiling_corrected_decay_summary",
-    corrected_curve = "paleo_association_ceiling_corrected_decay_curve"
+    corrected_curve = "paleo_association_ceiling_corrected_decay_curve",
+    corrected_loss = "paleo_association_ceiling_corrected_decay_loss"
   ) |>
   purrr::map(
     .f = ~ resolve_latest_dated_file_path(
@@ -165,6 +169,21 @@ validate_manuscript_plot_data(
     "similarity_fitted",
     "lwr_95",
     "upr_95"
+  )
+)
+
+validate_manuscript_plot_data(
+  data_plot = purrr::chuck(list_tables, "corrected_loss"),
+  required_columns = base::c(
+    "continent_id",
+    "slice_set",
+    "method",
+    "separation_start",
+    "separation_end",
+    "loss_per_unit",
+    "loss_per_unit_lwr_95",
+    "loss_per_unit_upr_95",
+    "flag_window_in_fit"
   )
 )
 
@@ -313,6 +332,27 @@ data_curve_corrected_plot <-
     .data[["separation"]] >= 1000 * value_min_separation_kyr
   )
 
+# Written into the panels: the loss of similarity per kyr over a fixed
+#   window of lags.
+data_loss_plot <-
+  purrr::chuck(list_tables, "corrected_loss") |>
+  dplyr::filter(.data[["flag_window_in_fit"]]) |>
+  dplyr::mutate(
+    dplyr::across(
+      .cols = dplyr::starts_with("loss_per_unit"),
+      .fns = ~ scales::number(x = .x, accuracy = 0.001)
+    ),
+    label = stringr::str_c(
+      "Loss of similarity per kyr:\n",
+      .data[["loss_per_unit"]],
+      " (",
+      .data[["loss_per_unit_lwr_95"]],
+      " to ",
+      .data[["loss_per_unit_upr_95"]],
+      ")"
+    )
+  )
+
 data_null_plot <-
   purrr::chuck(list_tables, "null_by_lag")
 
@@ -351,8 +391,32 @@ data_decay_unidentifiable <-
   )
 
 #----------------------------------------------------------#
-# 3. Build the main figures -----
+# 3. Build the decay figures -----
 #----------------------------------------------------------#
+
+text_loss_window <-
+  data_loss_plot |>
+  dplyr::distinct(.data[["separation_start"]], .data[["separation_end"]]) |>
+  dplyr::mutate(
+    window = stringr::str_c(
+      .data[["separation_start"]] / 1000,
+      " to ",
+      .data[["separation_end"]] / 1000
+    )
+  ) |>
+  dplyr::pull("window")
+
+assertthat::assert_that(
+  base::length(text_loss_window) == 1L,
+  msg = "The loss per kyr must be given for one window of lags."
+)
+
+# Belongs to every figure of this script.
+text_shared_sites <-
+  stringr::str_c(
+    "Not corrected for shared sites: slices share most of their sites, ",
+    "which makes slices close in time look alike. "
+  )
 
 text_caption_main <-
   stringr::str_c(
@@ -363,7 +427,10 @@ text_caption_main <-
     "reproducibility of the matrices (lags of ",
     value_min_separation_kyr,
     " kyr or more, 95% bootstrap interval); dotted line, decay without that ",
-    "correction. Points and null are not corrected. ",
+    "correction. Points and null are not corrected. Text: loss of ",
+    "corrected similarity per kyr, averaged over lags of ",
+    text_loss_window,
+    " kyr. ",
     "B: share of pairs above the 97.5th percentile of their own null; ",
     "dashed line, the 2.5% expected by chance. ",
     text_identifiability_rule
@@ -425,7 +492,7 @@ list_figures_main <-
           base::nrow(data_unidentifiable_figure) > 0L
         ) {
           stringr::str_c(
-            " Corrected decay not identifiable: ",
+            " Half-life not identifiable: ",
             stringr::str_c(
               dplyr::pull(data_unidentifiable_figure, "continent_label"),
               " ",
@@ -471,6 +538,22 @@ list_figures_main <-
           separation_divisor = 1000,
           separation_label = "Lag between time slices (kyr)",
           base_size = 8
+        ) +
+        ggplot2::geom_text(
+          data = dplyr::filter(
+            data_loss_plot,
+            .data[["method"]] == method_main,
+            .data[["slice_set"]] == .x
+          ),
+          mapping = ggplot2::aes(
+            x = Inf,
+            y = Inf,
+            label = .data[["label"]]
+          ),
+          inherit.aes = FALSE,
+          hjust = 1.03,
+          vjust = 1.6,
+          size = 2.6
         )
 
       plot_exceedance <-
@@ -485,6 +568,7 @@ list_figures_main <-
         ggplot2::labs(
           caption = stringr::str_wrap(
             string = stringr::str_c(
+              text_shared_sites,
               text_slice_set,
               text_caption_main,
               text_unidentifiable
@@ -624,6 +708,7 @@ plot_modes <-
     y = "Similarity of residual associations",
     caption = stringr::str_wrap(
       string = stringr::str_c(
+        text_shared_sites,
         "Slices without a covariance penalty, similarity not corrected for ",
         "reproducibility. Points: mean similarity per ",
         value_lag_bin_kyr,

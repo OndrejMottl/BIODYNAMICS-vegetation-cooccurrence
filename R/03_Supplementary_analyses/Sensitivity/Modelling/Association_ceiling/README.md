@@ -65,18 +65,22 @@ The paper-level verdict is the pooled ceiling of each continent: the median of a
 
 The penalised contrast measures the half-lasso fits of production, whose matrices are nearly empty ([#238]). Its ceiling is a labelled contrast, not part of the verdict, and is not used for the correction: the association records replace these fits with ridge refits ([#252]).
 
-`analyse_association_ceiling.R` writes `Outputs/Tables/paleo_association_ceiling_*_<date>.csv` and figures in `Outputs/Figures/Association_ceiling/`. The ceiling-corrected decay is fitted for two slice sets (column `slice_set`): all fitted slices (`all_fitted`, the main result) and the slices without a covariance penalty (`unpenalised`). It applies only to the `union_zero` and `shared` statistics, which have a measured ceiling:
+`analyse_association_ceiling.R` writes `Outputs/Tables/paleo_association_ceiling_*_<date>.csv` and figures in `Outputs/Figures/Association_ceiling/`. The ceiling-corrected decay is fitted for two slice sets (column `slice_set`): all fitted slices (`all_fitted`) and the slices without a covariance penalty (`unpenalised`). It is supplementary: slices share most of their sites, and chance patterns at shared sites make slices close in time look alike, which the ceiling does not correct, because it compares refits of the same sites. The main result on the speed of change compares separate groups of sites (stage 04 component `07_analyse_paleo_association_change.R`). It applies only to the `union_zero` and `shared` statistics, which have a measured ceiling:
 
 - Each pair is divided by the square root of the product of its two ceilings.
 - Ceilings of slices without a covariance penalty that were not replicated are interpolated linearly in log(site count) between the replicated slices of the continent, and held at the nearest measured value outside that range.
 - Every ridge slice takes the ceiling measured on its own ridge refits (store `Data/targets/paleo_penalised_ridge`, up to ten seeds per slice) and does not enter that interpolation, because reproducibility depends on the penalty.
 - Ceiling uncertainty is reported as a range but not propagated.
 
-Three exploratory tables show how the main result depends on the penalty form:
+**Loss of similarity per kyr, not corrected for shared sites.** `paleo_association_ceiling_corrected_decay_loss_<date>.csv` gives the loss of corrected similarity per kyr, averaged over lags of 2 to 10 kyr (key `loss_separation_window`), with the half-life beside it. The word speed is kept for the main result of stage 04. The half-life is the lag over which the similarity above the fitted floor halves; half-life and floor compensate each other in the fit, so differences in half-life must not be read as differences in speed. The intervals use the converged bootstrap fits only, and are somewhat too narrow where many fits do not converge (North America).
+
+**Similarity at a fixed lag through time, exploratory and not corrected for shared sites.** `paleo_association_fixed_lag_by_age_<date>.csv` and the figure `association_fixed_lag_by_age_<date>` show the corrected similarity of slices 2 kyr apart against their age, as published and with no covariance penalty in any slice. The similarity follows the number of sites of the smaller slice closely (`paleo_association_fixed_lag_correlation_<date>.csv`), and the ceiling does not correct for few sites, because it compares refits of the same data. Low values must therefore not be read as fast change until the number of sites is controlled ([#186]).
+
+Three exploratory tables show how the decay on the main slice set of this analysis depends on the penalty form:
 
 - `paleo_association_penalty_form_similarity_<date>.csv`: mean similarity at lags of 2 to 6 kyr by the number of ridge slices in the pair, with those slices refitted with ridge or without a penalty (read from the pairs of the recovery analysis);
 - `paleo_association_penalty_form_covariates_<date>.csv`: the sensitivity covariate model of the stage 04 decay component (lag, sites, shared taxa, penalty class, data coverage), fitted to the corrected similarities; the baseline of the penalty class is the pair of two ridge slices;
-- `paleo_association_penalty_form_decay_<date>.csv`: the corrected decay of all fitted slices without the pairs of one ridge slice and one slice without a penalty.
+- `paleo_association_penalty_form_decay_<date>.csv`: the corrected decay and the loss per kyr of all fitted slices for two other sets of pairs (column `pair_set`): without the pairs of one ridge slice and one slice without a penalty (`without_mixed_pairs`), and with the ridge slices refitted without a penalty (`no_penalty_refits`).
 
 ## Regeneration and retirement
 

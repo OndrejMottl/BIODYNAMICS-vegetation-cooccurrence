@@ -55,6 +55,12 @@ project_paleo_association_ceiling_smoke:
       min_half_lives_spanned: 2
       long_separation_range: !expr c(13500, 20000)
       curve_step: 100
+      # Window of lags (years) for the loss of similarity per kyr. Every
+      #   slice set has data over the whole window.
+      loss_separation_window: !expr c(2000, 10000)
+    # Lag (years) at which the similarity is shown against age: the
+    #   shortest lag of the decay fit.
+    fixed_lag_by_age: 2000
     # Lags (years) at which the similarity is compared between penalty
     #   forms (exploratory).
     penalty_form_lag_range: !expr c(2000, 6000)

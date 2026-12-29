@@ -1,0 +1,95 @@
+---
+format: html
+title: build_association_site_regions()
+---
+
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_association_site_regions</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Divide Sites Into Contiguous Regions of Equal Size</h2>
+
+<h3>Description</h3>
+
+<p>Cuts the sites into strips from west to east and each strip into parts
+from south to north, with the same number of sites in each region.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_association_site_regions(
+  data_coords,
+  n_strips = 5L,
+  n_regions_per_strip = 2L
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_coords">data_coords</code></td>
+<td>
+<p>A data frame with one row per site and the columns 'dataset_name',
+'coord_long' and 'coord_lat' (degrees).</p>
+</td></tr>
+<tr><td><code id="n_strips">n_strips</code></td>
+<td>
+<p>Positive integer. The number of strips from west to east (default 5).</p>
+</td></tr>
+<tr><td><code id="n_regions_per_strip">n_regions_per_strip</code></td>
+<td>
+<p>Positive integer. The number of regions in each strip (default 2).</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>The regions are left out in turn to measure how much a result depends
+on the sites (see [compute_association_region_jackknife()]). Sizes
+differ by a few sites at most. Sites with the same coordinate are
+separated by the order of their names, so the result does not depend on
+the row order.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with 'dataset_name' and 'site_region' (1 to 'n_strips' times
+'n_regions_per_strip'), in the row order of 'data_coords'.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[build_association_site_groups()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_association_site_regions(data_coords = data_coords)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

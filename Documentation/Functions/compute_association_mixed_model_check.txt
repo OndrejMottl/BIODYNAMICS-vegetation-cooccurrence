@@ -1,0 +1,60 @@
+Fit the Mixed Models to One Invented World
+
+Description:
+
+     Builds one invented world with a known speed of change, compares
+     the slices between two groups of sites as in the main analysis,
+     and fits the models of [fit_association_change_mixed_models()].
+
+Usage:
+
+     compute_association_mixed_model_check(
+       list_presence_slices,
+       seed,
+       list_world,
+       min_lag = 2000,
+       min_n_minority = 5
+     )
+
+Arguments:
+
+list_presence_slices: The list from
+          [prepare_association_presence_slices()].
+
+    seed: Integer scalar. The seed of the world.
+
+list_world: Named list with the other arguments of
+          [build_association_interval_check_world()].
+
+ min_lag: Non-negative number. The shortest lag used, in years (default
+          2000).
+
+min_n_minority: Positive number. A taxon is used in a slice and group
+          with at least this many presences and absences (default 5).
+
+Details:
+
+     With the same seed and settings, the world and the similarities
+     are those of [compute_association_interval_check()], so that the
+     truth can be taken from its results. The world does not depend on
+     the number of sites that define the truth.
+
+Value:
+
+     The table of [fit_association_change_mixed_models()] with the
+     column `seed`.
+
+See Also:
+
+     [compute_association_interval_check()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_mixed_model_check(
+       list_presence_slices = list_presence_slices,
+       seed = 1001L,
+       list_world = list_world
+     )
+     ## End(Not run)

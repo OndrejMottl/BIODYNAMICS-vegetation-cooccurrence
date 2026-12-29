@@ -1,0 +1,62 @@
+Check the Intervals of Change on One Invented World
+
+Description:
+
+     Builds one invented world with a known speed of change, analyses
+     it as the real data are analysed (two groups of sites, regions
+     left out in turn), and returns the estimates beside the truth.
+
+Usage:
+
+     compute_association_interval_check(
+       list_presence_slices,
+       seed,
+       list_world,
+       list_measures,
+       min_n_minority = 5
+     )
+
+Arguments:
+
+list_presence_slices: The list from
+          [prepare_association_presence_slices()].
+
+    seed: Integer scalar. The seed of the world.
+
+list_world: Named list with the other arguments of
+          [build_association_interval_check_world()].
+
+list_measures: Named list with `lag_retained`, `min_lag` and
+          `age_boundary`, passed to
+          [compute_association_change_measures()].
+
+min_n_minority: Positive number. A taxon is used in a slice and group
+          with at least this many presences and absences (default 5).
+
+Details:
+
+     The associations are the fast stand-in
+     [compute_presence_residual_correlation()], not fitted models. The
+     truth is the same measure from two very large sets of sites, for
+     the taxa that the analysis uses.
+
+Value:
+
+     The table of [compute_association_region_jackknife()] with the
+     columns `truth` and `seed`.
+
+See Also:
+
+     [summarise_association_interval_coverage()]
+
+Examples:
+
+     ## Not run:
+
+     compute_association_interval_check(
+       list_presence_slices = list_presence_slices,
+       seed = 1001L,
+       list_world = list_world,
+       list_measures = list_measures
+     )
+     ## End(Not run)

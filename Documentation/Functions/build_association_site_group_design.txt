@@ -1,0 +1,53 @@
+Build the Design of the Refits on Groups of Sites
+
+Description:
+
+     Lists one refit per slice, division and group of sites, and one
+     more per region that is left out.
+
+Usage:
+
+     build_association_site_group_design(data_source_records, list_config)
+
+Arguments:
+
+data_source_records: Association records with one row per model and the
+          columns `record_id`, `model_family`, `continent_id`,
+          `resolution_id`, `age`, `store_path`,
+          `related_target_suffix`, `regularization_target_name`,
+          `record_status` and `lambda_cov`.
+
+list_config: The design block of the profile; see
+          [build_association_site_group_table()]. It also holds `seed`,
+          `config_target_name`, `flag_regions_left_out` per split type,
+          and `left_out` in the block `regions`: the regions to leave
+          out. The optional `ages_refitted` restricts the refits to
+          some of the `ages`, while all ages define the sites.
+
+Details:
+
+     Every slice must be fitted without a covariance penalty in
+     production, because association strength is comparable only within
+     one penalty form; any other slice stops the function.
+
+Value:
+
+     A tibble with one row per refit and the columns that
+     [fit_association_site_group_model()] reads. `region_left_out` is
+     `NA` for the refit on all sites of the group. Refits with a region
+     left out exist only for split types with `flag_regions_left_out`.
+
+See Also:
+
+     [build_association_site_group_table()],
+     [fit_association_site_group_model()]
+
+Examples:
+
+     ## Not run:
+
+     build_association_site_group_design(
+       data_source_records = data_source_records,
+       list_config = list_config
+     )
+     ## End(Not run)

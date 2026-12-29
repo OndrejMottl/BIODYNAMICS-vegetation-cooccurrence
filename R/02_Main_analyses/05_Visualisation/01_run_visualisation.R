@@ -44,7 +44,10 @@ vec_synthesis_patterns <- base::c(
   "^paleo_temporal_association_decay_curve_.*[.]csv$",
   "^paleo_temporal_association_null_by_lag_.*[.]csv$",
   "^paleo_association_ceiling_corrected_decay_summary_.*[.]csv$",
-  "^paleo_association_ceiling_corrected_decay_curve_.*[.]csv$"
+  "^paleo_association_ceiling_corrected_decay_curve_.*[.]csv$",
+  "^paleo_association_ceiling_corrected_decay_loss_.*[.]csv$",
+  "^paleo_association_change_[0-9].*[.]csv$",
+  "^paleo_association_change_retained_.*[.]csv$"
 )
 vec_synthesis_files <-
   vec_synthesis_patterns |>
@@ -132,7 +135,8 @@ vec_component_files <-
     "05_plot_matched_paleo_modern_comparison.R",
     "06_plot_functional_type_comparison.R",
     "07_plot_paleo_temporal_trajectories.R",
-    "08_plot_paleo_temporal_association_decay.R"
+    "08_plot_paleo_temporal_association_decay.R",
+    "09_plot_paleo_association_change.R"
   )
 data_components <-
   tibble::tibble(

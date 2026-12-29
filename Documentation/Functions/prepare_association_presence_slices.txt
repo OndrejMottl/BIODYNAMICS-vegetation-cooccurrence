@@ -1,0 +1,57 @@
+Prepare the Presence Data and Site Groups of One Continent
+
+Description:
+
+     Brings the presence data of all slices of a continent to one set
+     of taxa and sites, with the group and the region of every site.
+
+Usage:
+
+     prepare_association_presence_slices(
+       data_source_records,
+       data_site_groups,
+       continent_id,
+       split_type = "sites"
+     )
+
+Arguments:
+
+data_source_records: Association records with the columns
+          `continent_id`, `age`, `mat_community` and `data_sample_ids`,
+          restricted to the slices to use.
+
+data_site_groups: The table from
+          [build_association_site_group_table()].
+
+continent_id: Character scalar. The continent.
+
+split_type: Character scalar. The split type of the site groups
+          (default `"sites"`).
+
+Details:
+
+     Sites and taxa are in alphabetical order. A taxon that a slice
+     does not hold has no presence there.
+
+Value:
+
+     A list with `vec_ages`; `list_slices` (per slice `mat_presence`,
+     sites x all taxa, and `vec_site_index`); `mat_position` (degrees)
+     and `mat_position_flat` (longitude multiplied by the cosine of the
+     mean latitude); `mat_site_group` (sites x divisions); and
+     `vec_site_region`.
+
+See Also:
+
+     [compute_association_interval_check()]
+
+Examples:
+
+     ## Not run:
+
+     prepare_association_presence_slices(
+       data_source_records = data_source_records,
+       data_site_groups = data_site_groups,
+       continent_id = "europe"
+     )
+     ## End(Not run)

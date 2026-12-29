@@ -1,0 +1,53 @@
+Compute the Stand-In Associations of Several Slices
+
+Description:
+
+     Computes [compute_presence_residual_correlation()] for every slice
+     on selected sites and arranges the values as one matrix, with one
+     row per pair of taxa and one column per slice.
+
+Usage:
+
+     compute_presence_slice_matrix(
+       list_slices,
+       mat_position,
+       vec_flag_sites,
+       mat_flag_taxa
+     )
+
+Arguments:
+
+list_slices: List with one element per slice, each a list with
+          `mat_presence` (sites of the slice x all taxa) and
+          `vec_site_index` (the rows of `mat_position` these sites
+          belong to).
+
+mat_position: Numeric matrix with two columns, the position of all
+          sites.
+
+vec_flag_sites: Logical vector, one element per site: the sites to use.
+
+mat_flag_taxa: Logical matrix, taxa x slices: the taxa to use in each
+          slice.
+
+Value:
+
+     A numeric matrix, pairs of taxa x slices, `NA` where a taxon is
+     not used.
+
+See Also:
+
+     [build_association_slice_matrix()], which does the same for fitted
+     models
+
+Examples:
+
+     ## Not run:
+
+     compute_presence_slice_matrix(
+       list_slices = list_slices,
+       mat_position = mat_position,
+       vec_flag_sites = vec_flag_sites,
+       mat_flag_taxa = mat_flag_taxa
+     )
+     ## End(Not run)

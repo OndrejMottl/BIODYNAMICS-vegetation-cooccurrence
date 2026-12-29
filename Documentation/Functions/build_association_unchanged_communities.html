@@ -1,0 +1,128 @@
+<!DOCTYPE html><html><head><title>R: Build Invented Communities Whose Associations Never Change</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.css">
+<script type="text/javascript">
+const macros = { "\\R": "\\textsf{R}", "\\mbox": "\\text", "\\code": "\\texttt"};
+function processMathHTML() {
+    var l = document.getElementsByClassName('reqn');
+    for (let e of l) { katex.render(e.textContent, e, { throwOnError: false, macros }); }
+    return;
+}</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.15.3/dist/katex.min.js"
+    onload="processMathHTML();"></script>
+<link rel="stylesheet" type="text/css" href="R.css" />
+</head><body><div class="container"><main>
+
+<table style="width: 100%;"><tr><td>build_association_unchanged_communities</td><td style="text-align: right;">R Documentation</td></tr></table>
+
+<h2>Build Invented Communities Whose Associations Never Change</h2>
+
+<h3>Description</h3>
+
+<p>Draws presence/absence for all slices of one continent from latent
+factors and responses to climate that are the same in every slice.
+</p>
+
+
+<h3>Usage</h3>
+
+<pre><code class='language-R'>build_association_unchanged_communities(
+  data_slice_inputs,
+  data_coords,
+  seed,
+  loading_strength,
+  climate_effect,
+  n_factors,
+  persistence,
+  spatial_share,
+  spatial_range
+)
+</code></pre>
+
+
+<h3>Arguments</h3>
+
+<table role = "presentation">
+<tr><td><code id="data_slice_inputs">data_slice_inputs</code></td>
+<td>
+<p>Rows of [load_association_slice_inputs()] of one continent.</p>
+</td></tr>
+<tr><td><code id="data_coords">data_coords</code></td>
+<td>
+<p>A data frame with 'dataset_name', 'coord_long' and 'coord_lat' of all
+sites.</p>
+</td></tr>
+<tr><td><code id="seed">seed</code></td>
+<td>
+<p>Integer scalar. The seed of the data set.</p>
+</td></tr>
+<tr><td><code id="loading_strength">loading_strength</code>, <code id="climate_effect">climate_effect</code></td>
+<td>
+<p>Positive numbers. The standard deviations of the loadings and of the
+responses to climate.</p>
+</td></tr>
+<tr><td><code id="n_factors">n_factors</code></td>
+<td>
+<p>Positive integer. The number of latent factors.</p>
+</td></tr>
+<tr><td><code id="persistence">persistence</code></td>
+<td>
+<p>Positive number, in years. The correlation of the values of a site in
+two slices is 'exp(-lag / persistence)'.</p>
+</td></tr>
+<tr><td><code id="spatial_share">spatial_share</code></td>
+<td>
+<p>Number from 0 to 1. The share of the factor variance that is spatial.</p>
+</td></tr>
+<tr><td><code id="spatial_range">spatial_range</code></td>
+<td>
+<p>Positive number. The range of the spatial correlation in km.</p>
+</td></tr>
+</table>
+
+
+<h3>Details</h3>
+
+<p>Every taxon has exactly as many presences in a slice as in the real
+data: it is present at the sites with its highest values. The true
+similarity of the associations of any two slices is 1, so a method that
+finds change in these data creates it.
+</p>
+
+
+<h3>Value</h3>
+
+<p>A tibble with one row per slice: 'continent_id', 'age' and the list
+column 'mat_community', with the samples and taxa of the real slice.
+</p>
+
+
+<h3>See Also</h3>
+
+<p>[summarise_association_unchanged_check()]
+</p>
+
+
+<h3>Examples</h3>
+
+<pre><code class='language-R'>## Not run:
+build_association_unchanged_communities(
+  data_slice_inputs = data_slice_inputs,
+  data_coords = data_coords,
+  seed = 5101L,
+  loading_strength = 0.7,
+  climate_effect = 0.5,
+  n_factors = 6L,
+  persistence = 15000,
+  spatial_share = 0.3,
+  spatial_range = 500
+)
+
+## End(Not run)
+</code></pre>
+
+</main>
+
+</div>
+</body></html>

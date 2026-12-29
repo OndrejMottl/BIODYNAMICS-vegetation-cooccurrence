@@ -1,0 +1,39 @@
+Load the Presence Data and Predictors of Production Models
+
+Description:
+
+     Reads the community, the abiotic predictors and the sites of
+     production models from their stores.
+
+Usage:
+
+     load_association_slice_inputs(
+       data_models,
+       read_target_fn = targets::tar_read_raw
+     )
+
+Arguments:
+
+data_models: A data frame with one row per model and the columns
+          `continent_id`, `age`, `store_path` and `target_suffix`.
+
+read_target_fn: Function with the arguments `name` and `store` that
+          reads one target. Default [targets::tar_read_raw()]; injected
+          in tests.
+
+Value:
+
+     A tibble with one row per model: `continent_id`, `age` and the
+     list columns `mat_community` (presence/absence), `mat_abiotic`
+     (predictors as fitted, without age) and `vec_sites`.
+
+See Also:
+
+     [build_association_unchanged_communities()]
+
+Examples:
+
+     ## Not run:
+
+     load_association_slice_inputs(data_models = data_models)
+     ## End(Not run)
