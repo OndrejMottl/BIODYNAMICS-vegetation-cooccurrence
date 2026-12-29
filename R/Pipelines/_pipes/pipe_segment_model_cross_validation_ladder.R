@@ -137,12 +137,20 @@ pipe_segment_model_cross_validation_ladder <-
         )
       )
     ),
+    targets::tar_target(
+      description = "Folds of the search; none when data are too few",
+      name = "data_sjsdm_ladder_assignments",
+      command = select_sjsdm_ladder_assignments(
+        data_assignments = data_cross_validation_assignments,
+        data_feasibility = data_cross_validation_feasibility
+      )
+    ),
     # Round 1: common strengths
     targets::tar_target(
       description = "Fits of ladder round 1",
       name = "data_sjsdm_ladder_work_items_round_1",
       command = build_sjsdm_ladder_work_items(
-        data_assignments = data_cross_validation_assignments,
+        data_assignments = data_sjsdm_ladder_assignments,
         data_candidates = data_sjsdm_regularization_candidates,
         data_tuning_summary = NULL,
         round_id = 1L,
@@ -222,7 +230,7 @@ pipe_segment_model_cross_validation_ladder <-
       description = "Fits of ladder round 2",
       name = "data_sjsdm_ladder_work_items_round_2",
       command = build_sjsdm_ladder_work_items(
-        data_assignments = data_cross_validation_assignments,
+        data_assignments = data_sjsdm_ladder_assignments,
         data_candidates = data_sjsdm_regularization_candidates,
         data_tuning_summary = data_sjsdm_ladder_summary_round_1,
         round_id = 2L,
@@ -303,7 +311,7 @@ pipe_segment_model_cross_validation_ladder <-
       description = "Fits of ladder round 3",
       name = "data_sjsdm_ladder_work_items_round_3",
       command = build_sjsdm_ladder_work_items(
-        data_assignments = data_cross_validation_assignments,
+        data_assignments = data_sjsdm_ladder_assignments,
         data_candidates = data_sjsdm_regularization_candidates,
         data_tuning_summary = data_sjsdm_ladder_summary_round_2,
         round_id = 3L,
@@ -385,7 +393,7 @@ pipe_segment_model_cross_validation_ladder <-
       description = "Fits of ladder round 4",
       name = "data_sjsdm_ladder_work_items_round_4",
       command = build_sjsdm_ladder_work_items(
-        data_assignments = data_cross_validation_assignments,
+        data_assignments = data_sjsdm_ladder_assignments,
         data_candidates = data_sjsdm_regularization_candidates,
         data_tuning_summary = data_sjsdm_ladder_summary_round_3,
         round_id = 4L,
